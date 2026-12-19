@@ -1,0 +1,63 @@
+# Decisions
+
+Every decision, dated, with a one-line reason. Newest at the bottom of each section. Add new entries; don't rewrite old ones (mark them superseded instead).
+
+## Interview answers (2026-12-19)
+
+| # | Topic | Answer | Reason / note |
+|---|---|---|---|
+| 1 | Phone | Android, Chrome, recent Android (12+) | Main target; iPhone Safari only needs to work for friends. |
+| 2 | Goal | General fitness | Weekly balance across muscle groups matters more than max strength. |
+| 3 | Schedule | 4–5 days a week, 60–90 min | Shapes the phase 2 split and session-length cap. |
+| 4 | Injuries | None | No movements excluded. |
+| 5 | Gym plan (*scheda*) | None | Discovery week will be free-form logging. |
+| 6 | Language | English | Simpler; exercise names can be renamed. |
+| 7 | Muscle groups | Keep the 13-group list unchanged | Enough for a weekly overview; changing it later needs a migration. |
+| 8 | Secondary muscles in weekly totals | Don't count (0) | User's choice; only main muscles count. Easy to change later since totals are calculated (data rule 1). |
+| 9 | Weekly set target | 8 per muscle group (placeholder) | Lighter starting point; adjustable per group in Settings. |
+| 10 | Rest timer | 90 s, vibration plus a short beep (beep can be switched off) | Default from the handoff. |
+| 11 | RPE | Optional, hidden by default (tap to show) | Doesn't slow logging. |
+| 12 | Body measurements | Weight plus waist (cm) | Only what the user will actually measure; more can be added as new optional fields. |
+| 13 | Equipment | Machines, dumbbells + benches, barbells + racks, cables + pull-up bar | All types enabled by default. |
+| 14 | Starter library | ~30 exercises as listed in VISION section 8 | User can add their own mid-workout. |
+| 15 | Repository | `CristopherErazo/gym-tracker` (public) | App address: `https://cristophererazo.github.io/gym-tracker/`. |
+| 16 | Publishing | Pull requests that the user merges | User sees and approves each change. |
+| 17 | Friend | Maybe later | Equipment setting stays in v1, no extra emphasis. |
+| 18 | Other changes | None | Build v1 as specified. |
+
+## Technical decisions (2026-12-19)
+
+- **ES modules, no build step.** Browser loads `js/*.js` as modules; Node tests import the same files. A tiny `package.json` with `"type": "module"` exists only so Node treats `.js` as ES modules (no dependencies).
+- **Pure logic lives in `js/logic/`** (no DOM, no IndexedDB) so it can be tested with `node --test`.
+- **Workout record holds an ordered `exercises: [{ exerciseId, note }]` list** next to `sets`. Reason: v1 needs "reorder exercises", per-exercise notes, and exercises added before their first set; set order is still taken from each set's `at`.
+- **Deletes are tombstones** (`deleted: true` plus a new `updatedAt`) for workouts, body entries and user exercises. Reason: otherwise importing an older backup would bring deleted records back. Tombstones are hidden in the UI and kept in exports.
+- **Merge granularity is the whole record** (a workout including its sets). Newer `updatedAt` wins. Sets still have their own IDs for future finer syncing.
+- **Library exercise IDs are fixed readable strings** (e.g. `lib-lat-pulldown`), not UUIDs. Reason: they ship with the app and must be identical on every phone. User exercises use UUIDs.
+- **Library exercises are read-only; the user's note and archived flag for them are stored as an overlay** record in the user's `exercises` store with the same ID and `source: "library"`.
+- **`fedbId`** on library entries links to the matching free-exercise-db entry (for phase 3 images). Optional.
+- **Equipment filter uses the exercise `type`** (machine, dumbbell, barbell, cable, bodyweight, other). Finer per-machine lists can be added later.
+- **Weeks start on Monday in the phone's local time** (Europe/Rome). "Recently trained" = a working set within the last 48 hours.
+- **The in-progress workout is a normal workout with `end: null`**; only one can be open at a time.
+- **App version** lives in `js/version.js` and must match the cache name in `sw.js`.
+
+### Muscle mapping from free-exercise-db (2026-12-19)
+
+| free-exercise-db | ours |
+|---|---|
+| abdominals | core |
+| abductors | glutes |
+| adductors | quads (closest; revisit if it matters) |
+| biceps | biceps |
+| calves | calves |
+| chest | chest |
+| forearms | forearms |
+| glutes | glutes |
+| hamstrings | hamstrings |
+| lats | lats |
+| lower back | lower_back |
+| middle back | upper_back |
+| traps | upper_back |
+| neck | (ignored) |
+| quadriceps | quads |
+| shoulders | shoulders |
+| triceps | triceps |

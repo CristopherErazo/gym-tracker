@@ -95,3 +95,7 @@ Every decision, dated, with a one-line reason. Newest at the bottom of each sect
 - **The chosen values stay the default for every following set** until changed (before, each set was pre-filled from the matching set last time). Setup starts from the last working set of last time.
 - **The workout overview** lists exercises with a sets summary and Start/Continue; reordering, notes and removing are in each exercise's ⋯ menu.
 - No data change: this only changes the UI.
+
+## v0.2.1: bigger text (2026-12-19)
+
+- Text sizes raised and made relative to the phone's own font setting (percent of the browser default, so Android's font size adds on top): A ≈ 17px, **A+ ≈ 20px (default)**, A++ ≈ 23px, A+++ ≈ 26px (new). Reason: the user still found the text too small. Checked on a 360px-wide phone: no sideways scrolling at any size.

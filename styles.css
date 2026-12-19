@@ -1,8 +1,11 @@
 /* Sizes are in rem so the whole UI scales with Settings → Text size (font-size on <html>). */
-html { font-size: 18.5px; }
-html[data-size="normal"] { font-size: 16px; }
-html[data-size="large"] { font-size: 18.5px; }
-html[data-size="xl"] { font-size: 21px; }
+/* Percentages so Android's own font-size setting still adds on top. 100% = 16px by default. */
+html { font-size: 125%; }
+html[data-size="normal"] { font-size: 106.25%; }  /* ~17px */
+html[data-size="large"] { font-size: 125%; }      /* ~20px (default) */
+html[data-size="xl"] { font-size: 143.75%; }      /* ~23px */
+html[data-size="xxl"] { font-size: 162.5%; }      /* ~26px */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 :root {
   --bg: #f2f4f7; --card: #ffffff; --text: #111418; --muted: #5b6472; --line: #dde2e8; --soft: #eef1f5;
@@ -35,13 +38,13 @@ body {
   overscroll-behavior-y: contain;
 }
 body.has-rest { padding-bottom: calc(var(--nav-h) + 4.4rem + env(safe-area-inset-bottom) + .5rem); }
-main { max-width: 40rem; margin: 0 auto; padding: .75rem .75rem 0; outline: none; }
+main { overflow-wrap: anywhere; max-width: 40rem; margin: 0 auto; padding: .75rem .75rem 0; outline: none; }
 h1 { font-size: 1.6rem; margin: .4rem .2rem .8rem; line-height: 1.2; }
 h2 { font-size: .85rem; margin: 1.3rem .3rem .5rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
 h3 { font-size: 1.15rem; margin: 0; line-height: 1.25; }
 p { margin: .4rem 0; }
 .muted { color: var(--muted); }
-.small { font-size: .88rem; }
+.small { font-size: .92rem; }
 .pad { padding: .75rem; }
 .row { display: flex; gap: .5rem; align-items: center; }
 .row.wrap { flex-wrap: wrap; }
@@ -183,7 +186,7 @@ nav#nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; background: var(--card); border-top: 1px solid var(--line);
   height: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
 }
-nav#nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); text-decoration: none; font-size: .78rem; gap: .2rem; font-weight: 600; position: relative; }
+nav#nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); text-decoration: none; font-size: .8rem; gap: .2rem; font-weight: 600; position: relative; }
 nav#nav a svg { width: 1.6rem; height: 1.6rem; }
 nav#nav a.on { color: var(--accent); }
 nav#nav a.on::before { content: ""; position: absolute; top: 0; left: 25%; right: 25%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
@@ -214,7 +217,7 @@ table.kv td:last-child { text-align: right; }
 .empty { text-align: center; padding: 1.5rem 1rem; }
 .empty .ico { font-size: 2.4rem; }
 .seg { display: flex; gap: .4rem; }
-.seg button { flex: 1; }
+.seg button { flex: 1; min-width: 0; padding: 0 .3rem; }
 .seg button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 700; }
 
 /* Exercise focus screen (setup → sets → rest) */

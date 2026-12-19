@@ -84,3 +84,14 @@ Every decision, dated, with a one-line reason. Newest at the bottom of each sect
 | Text size | Setting `textSize`: normal / **large (default)** / xl. Whole UI in rem so everything scales. | User found the UI too small. |
 | Guidance | "How it works" guide (first launch + ? buttons), status pills on Today (Done / Resting / N to go / Not yet), step hint in the logger, ⓘ tips, consistent colors: blue = start/navigate, green = save/done, purple = rest/recovering, orange = warm-up/behind. | User didn't understand how to use the app. |
 | RPE label | Shown as "How hard?" with a 6–10 scale and explanation. | Plainer than "RPE". |
+
+## Exercise flow: setup → sets → rest (2026-12-19)
+
+- **Each exercise opens on its own screen** (`#workout/<now|id>/<exerciseId>`), with three phases:
+  1. **Setup** (first time in a workout): last time, machine setup note (saved on the exercise as `notes`), weight and reps, then "Start sets".
+  2. **Sets**: only the next set's values in big type and a big green Done button. "Change weight / reps" and "More options" (warm-up, how hard, notes) are folded away.
+  3. **Rest**: a full-size countdown with what's next; it returns to Sets when the rest ends. The small bottom rest bar is hidden on this screen.
+  Reason: the user wants to set things up once and have a clean screen during sets.
+- **The chosen values stay the default for every following set** until changed (before, each set was pre-filled from the matching set last time). Setup starts from the last working set of last time.
+- **The workout overview** lists exercises with a sets summary and Start/Continue; reordering, notes and removing are in each exercise's ⋯ menu.
+- No data change: this only changes the UI.

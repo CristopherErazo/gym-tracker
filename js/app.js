@@ -1,6 +1,6 @@
 import * as store from './store.js';
 import { state, activeWorkout } from './store.js';
-import { initTimer } from './timer.js';
+import { initTimer, onRestTick } from './timer.js';
 import { setWakeLock } from './wakelock.js';
 import { $, $$, esc, closeSheet, sheetOpen, safely, setAfterSheetClose } from './ui/common.js';
 import { exportJson, backupDue } from './actions.js';
@@ -15,18 +15,20 @@ let waitingWorker = null;
 let updateRequested = false;
 
 function parseRoute() {
-  const [tab = 'today', arg = null] = location.hash.replace(/^#/, '').split('/');
-  return { tab: tab || 'today', arg };
+  const [tab = 'today', arg = null, arg2 = null] = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+  return { tab: tab || 'today', arg, arg2 };
 }
 
 export function route() {
   if (sheetOpen()) closeSheet({ fromPop: true });
-  const { tab, arg } = parseRoute();
+  const { tab, arg, arg2 } = parseRoute();
   const view = $('#view');
   view.onclick = view.oninput = view.onchange = null;
+  document.body.classList.remove('rest-big');
+  onRestTick(null);
   const screens = {
     today: () => renderToday(view),
-    workout: () => renderWorkout(view, arg),
+    workout: () => renderWorkout(view, arg, arg2),
     history: () => renderHistory(view),
     body: () => renderBody(view),
     settings: () => (arg === 'exercises' ? renderExerciseManager(view) : renderSettings(view)),
@@ -34,7 +36,7 @@ export function route() {
   applyTextSize();
   (screens[tab] || screens.today)();
   const active = activeWorkout();
-  setWakeLock(tab === 'workout' && !arg && !!active && state.settings.keepScreenOn);
+  setWakeLock(tab === 'workout' && (!arg || arg === 'now') && !!active && state.settings.keepScreenOn);
   updateNav();
   renderBanners();
 }

@@ -7,6 +7,14 @@ let getSettings = () => ({});
 let audio = null;
 let tickId = null;
 let doneShownAt = 0;
+let listener = null;
+
+// The workout focus screen shows the timer big. It subscribes here; the bottom bar hides meanwhile.
+export function onRestTick(fn) { listener = fn; tick(); }
+export function getRest() {
+  const r = load();
+  return r ? { ...r, left: (r.endsAt - Date.now()) / 1000 } : null;
+}
 
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const store = (v) => (v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY));
@@ -80,6 +88,7 @@ export function stopRest() {
   clearInterval(tickId);
   tickId = null;
   render(null);
+  listener?.(null);
 }
 
 function startTicking() {
@@ -90,7 +99,7 @@ function startTicking() {
 
 function tick() {
   const r = load();
-  if (!r) { render(null); return; }
+  if (!r) { render(null); listener?.(null); return; }
   const left = (r.endsAt - Date.now()) / 1000;
   if (left <= 0 && !r.fired) {
     r.fired = true;
@@ -103,6 +112,7 @@ function tick() {
   // Keep "Rest over" visible for a few seconds, then hide.
   if (r.fired && Date.now() - Math.max(doneShownAt, r.endsAt) > 8000) { stopRest(); return; }
   render(r, left);
+  listener?.({ ...r, left });
 }
 
 function render(r, left) {

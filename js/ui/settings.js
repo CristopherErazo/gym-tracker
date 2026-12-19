@@ -10,17 +10,25 @@ import { pickFile, shareOrDownload } from '../files.js';
 import { openExerciseForm } from './exercise-form.js';
 import { wakeLockSupported } from '../wakelock.js';
 import { APP_VERSION } from '../version.js';
+import { openHelp } from './help.js';
 
 export function renderSettings(root) {
   const s = state.settings;
   const m = state.meta;
   const persist = m.persistGranted === true ? 'Granted ✓' : m.persistGranted === false ? 'Not granted (install the app to the home screen)' : 'Unknown';
-  root.innerHTML = `<h1>Settings</h1>
+  root.innerHTML = `<div class="page-head"><h1>Settings</h1><button class="help-btn" data-act="help" aria-label="How it works">?</button></div>
+    <h2>Display</h2>
+    <div class="card stack">
+      <label style="margin:0">Text size</label>
+      <div class="seg">${[['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']].map(([v, l]) => `<button data-size="${v}" class="${(s.textSize || 'large') === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <button class="block" data-act="help">📖 How it works (guide)</button>
+      <p class="small muted">Weight unit (kg or lb) is chosen per exercise: use the kg | lb switch while logging, or ✎ Exercise.</p>
+    </div>
     <h2>Backup</h2>
     <div class="card stack">
       <p class="small muted">Your data is stored only on this phone. Export a backup regularly (e.g. to Google Drive) — clearing Chrome's data or losing the phone deletes it.</p>
-      <button class="primary block" data-act="export">Export backup (JSON)</button>
-      <button class="block" data-act="import">Import backup…</button>
+      <button class="primary block" data-act="export">⬆ Export backup (JSON)</button>
+      <button class="block" data-act="import">⬇ Import backup…</button>
       <button class="block" data-act="csv">Export CSV (for spreadsheets)</button>
       <table class="kv small">
         <tr><td>Last backup</td><td>${m.lastExportAt ? esc(fmtDate(m.lastExportAt, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })) : 'Never'}</td></tr>
@@ -73,6 +81,9 @@ export function renderSettings(root) {
     if (a === 'import') safely(importFlow);
     if (a === 'exercises') location.hash = '#settings/exercises';
     if (a === 'backups') safely(showBackups);
+    if (a === 'help') openHelp('start');
+    const size = e.target.closest('[data-size]')?.dataset.size;
+    if (size) safely(() => saveSettings({ textSize: size }));
   };
   root.onchange = (e) => safely(async () => {
     const t = e.target;

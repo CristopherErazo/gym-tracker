@@ -1,6 +1,6 @@
 import * as store from './store.js';
 import { state, activeWorkout } from './store.js';
-import { initTimer } from './timer.js';
+import { initTimer, onRestTick } from './timer.js';
 import { setWakeLock } from './wakelock.js';
 import { $, $$, esc, closeSheet, sheetOpen, safely, setAfterSheetClose } from './ui/common.js';
 import { exportJson, backupDue } from './actions.js';
@@ -9,32 +9,42 @@ import { renderWorkout } from './ui/workout.js';
 import { renderHistory } from './ui/history.js';
 import { renderBody } from './ui/body.js';
 import { renderSettings, renderExerciseManager } from './ui/settings.js';
+import { openHelp, helpSeen } from './ui/help.js';
 
 let waitingWorker = null;
 let updateRequested = false;
 
 function parseRoute() {
-  const [tab = 'today', arg = null] = location.hash.replace(/^#/, '').split('/');
-  return { tab: tab || 'today', arg };
+  const [tab = 'today', arg = null, arg2 = null] = location.hash.replace(/^#/, '').split('/').map(decodeURIComponent);
+  return { tab: tab || 'today', arg, arg2 };
 }
 
 export function route() {
   if (sheetOpen()) closeSheet({ fromPop: true });
-  const { tab, arg } = parseRoute();
+  const { tab, arg, arg2 } = parseRoute();
   const view = $('#view');
   view.onclick = view.oninput = view.onchange = null;
+  document.body.classList.remove('rest-big');
+  onRestTick(null);
   const screens = {
     today: () => renderToday(view),
-    workout: () => renderWorkout(view, arg),
+    workout: () => renderWorkout(view, arg, arg2),
     history: () => renderHistory(view),
     body: () => renderBody(view),
     settings: () => (arg === 'exercises' ? renderExerciseManager(view) : renderSettings(view)),
   };
+  applyTextSize();
   (screens[tab] || screens.today)();
   const active = activeWorkout();
-  setWakeLock(tab === 'workout' && !arg && !!active && state.settings.keepScreenOn);
+  setWakeLock(tab === 'workout' && (!arg || arg === 'now') && !!active && state.settings.keepScreenOn);
   updateNav();
   renderBanners();
+}
+
+function applyTextSize() {
+  const size = state.settings?.textSize || 'large';
+  document.documentElement.dataset.size = size;
+  try { localStorage.setItem('gt.textSize', size); } catch { /* ignore */ }
 }
 
 // Re-render the current screen after data changes, unless the user is typing in a field.
@@ -117,6 +127,7 @@ async function main() {
   setAfterSheetClose(rerender);
   store.onChange(() => { if (!sheetOpen()) rerender(); else { updateNav(); renderBanners(); } });
   route();
+  if (!helpSeen() && !state.workouts.length) openHelp('start');
   registerSW();
   requestPersist().catch(() => {});
 }

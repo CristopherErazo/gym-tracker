@@ -1,4 +1,5 @@
 import { toMs } from './time.js';
+import { toDisplay } from './units.js';
 
 export function csvCell(v) {
   if (v === null || v === undefined) return '';
@@ -12,6 +13,7 @@ const toCsv = (header, rows) =>
 export const SETS_HEADER = [
   'workout_id', 'workout_start', 'workout_end', 'set_id', 'at', 'exercise_id', 'exercise_name',
   'exercise_type', 'primary_muscles', 'secondary_muscles', 'kg', 'reps', 'sec', 'warmup', 'rpe', 'note',
+  'entered_unit', 'weight_in_entered_unit',
 ];
 
 // One row per set, oldest first. Deleted workouts are left out.
@@ -26,6 +28,7 @@ export function setsCsv(workouts, exMap) {
         w.id, w.start, w.end ?? '', s.id, s.at, s.exerciseId, ex?.name ?? '', ex?.type ?? '',
         ex?.primaryMuscles ?? [], ex?.secondaryMuscles ?? [], s.kg ?? '', s.reps ?? '', s.sec ?? '',
         s.warmup ? 1 : 0, s.rpe ?? '', s.note ?? '',
+        s.unit ?? 'kg', toDisplay(s.kg, s.unit ?? 'kg'),
       ]);
     }
   }

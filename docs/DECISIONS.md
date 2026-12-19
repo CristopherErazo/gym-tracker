@@ -71,3 +71,27 @@ Every decision, dated, with a one-line reason. Newest at the bottom of each sect
 - **Rest timer state** lives in `localStorage` (UI state, not log data). Notification when rest ends only fires if the app is in the background and the user enabled it; Chrome may delay timers in the background, so the wake-lock toggle (on by default) is the reliable option.
 - **Body entries** store `date` as a full ISO timestamp: the current time for today, 08:00 for a past day.
 - **Pre-migration backups** are kept in the `backups` IndexedDB store and can be saved from Settings → About → Automatic backups.
+
+## v0.2.0: clarity, text size, pounds (2026-12-19)
+
+| Topic | Decision | Reason |
+|---|---|---|
+| Pounds | **Per exercise**: `exercise.unit` = `"kg"` (default) or `"lb"`; for library exercises it's stored in the user overlay. Toggle on the exercise card or in ✎ Exercise. | User's choice: some machines/dumbbells are labeled in lb. |
+| Storage | Weight is still stored in **kg** (`set.kg`, 4 decimals so lb values round-trip exactly). New optional `set.unit` records the unit it was entered in. No schema bump: fields are only added and missing means kg. | Data rule 7 and 5. |
+| Body weight | Stays kg. | User's choice. |
+| Steps in lb | 5 lb (2.5 lb bodyweight). | Common lb plate/stack steps. |
+| CSV | Two columns added at the end: `entered_unit`, `weight_in_entered_unit`. `kg` column unchanged. | Rule 4: never change a field's meaning. |
+| Text size | Setting `textSize`: normal / **large (default)** / xl. Whole UI in rem so everything scales. | User found the UI too small. |
+| Guidance | "How it works" guide (first launch + ? buttons), status pills on Today (Done / Resting / N to go / Not yet), step hint in the logger, ⓘ tips, consistent colors: blue = start/navigate, green = save/done, purple = rest/recovering, orange = warm-up/behind. | User didn't understand how to use the app. |
+| RPE label | Shown as "How hard?" with a 6–10 scale and explanation. | Plainer than "RPE". |
+
+## Exercise flow: setup → sets → rest (2026-12-19)
+
+- **Each exercise opens on its own screen** (`#workout/<now|id>/<exerciseId>`), with three phases:
+  1. **Setup** (first time in a workout): last time, machine setup note (saved on the exercise as `notes`), weight and reps, then "Start sets".
+  2. **Sets**: only the next set's values in big type and a big green Done button. "Change weight / reps" and "More options" (warm-up, how hard, notes) are folded away.
+  3. **Rest**: a full-size countdown with what's next; it returns to Sets when the rest ends. The small bottom rest bar is hidden on this screen.
+  Reason: the user wants to set things up once and have a clean screen during sets.
+- **The chosen values stay the default for every following set** until changed (before, each set was pre-filled from the matching set last time). Setup starts from the last working set of last time.
+- **The workout overview** lists exercises with a sets summary and Start/Continue; reordering, notes and removing are in each exercise's ⋯ menu.
+- No data change: this only changes the UI.

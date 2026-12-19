@@ -12,10 +12,13 @@ Before testing a release that changes the data format: **export a backup first**
 
 ## Full workout
 - [ ] Start a workout. Add 5 exercises, 3 sets each. Create one new exercise mid-session (about 15 s).
-- [ ] Repeated sets need no typing: kg/reps are pre-filled, one tap on "Log set".
+- [ ] Each exercise starts with Setup (machine note, weight, reps) → "Start sets".
+- [ ] Sets screen shows only the next set and a big Done button; repeated sets need no typing.
+- [ ] After Done, the big rest countdown fills the screen and returns to the next set by itself.
+- [ ] "Change weight / reps" changes the values for the following sets.
 - [ ] Rest timer starts after each working set; the phone vibrates (and beeps) at the end.
 - [ ] Toggle warm-up: warm-up sets are marked "W" and don't start the timer or count on Today.
-- [ ] Edit a set (tap it), delete a set, reorder exercises (↑ ↓), add a note.
+- [ ] Edit a set (tap its chip), delete a set, reorder exercises (⋯ menu in the list), add a note.
 - [ ] Close the app mid-workout (swipe it away), reopen: workout and sets are all there; "Resume workout" on Today.
 - [ ] Finish: the summary is right. Today shows the right sets per muscle.
 - [ ] Next workout: "Last time" shows the previous sets and the values are pre-filled from them.
@@ -31,3 +34,8 @@ Before testing a release that changes the data format: **export a backup first**
 
 ## Look
 - [ ] Light and dark mode (phone setting) both readable. Usable with one thumb.
+- [ ] Settings → Text size: Normal, Large, Extra large all fit without overlapping.
+
+## Pounds
+- [ ] On an exercise, switch kg | lb: the weight converts, "Last time" shows in lb, next session pre-fills in lb.
+- [ ] Today and CSV still work (CSV has kg plus the entered unit).

@@ -1,0 +1,71 @@
+// "How it works" guide. Opens on first launch and from the ? buttons.
+import { openSheet, closeSheet, $ } from './common.js';
+
+const SEEN = 'gt.helpSeen';
+
+const SECTIONS = {
+  start: {
+    title: 'Getting started',
+    html: `<ol class="steps">
+      <li><span><b>Tap “Start workout”</b>when you arrive at the gym (on Today).</span></li>
+      <li><span><b>Add an exercise</b>Search by name or tap a muscle. Missing one? “New exercise” takes 15 seconds.</span></li>
+      <li><span><b>Setup</b>Write the machine setting (seat, pads…), choose weight and reps once, tap “Start sets”.</span></li>
+      <li class="c-go"><span><b>Do a set, tap the big green “Done”</b>The same weight and reps are used for the next set.</span></li>
+      <li class="c-rest"><span><b>Rest</b>The screen shows a big timer. The phone vibrates when it's time for the next set.</span></li>
+      <li><span><b>Next exercise</b>Tap “Next exercise” and repeat.</span></li>
+      <li class="c-go"><span><b>Finish</b>Back in the list, tap “Finish workout”. Today then shows what you trained this week.</span></li>
+    </ol>`,
+  },
+  log: {
+    title: 'During an exercise',
+    html: `<ol class="steps">
+      <li><span><b>Setup (once)</b>The blue box shows what you did last time. Note the machine setting and choose weight and reps.</span></li>
+      <li class="c-go"><span><b>Sets</b>The screen shows only the next set and a big green Done button.</span></li>
+      <li class="c-rest"><span><b>Rest</b>Big countdown. −15 / +15 / Skip if you need.</span></li>
+      <li class="c-warn"><span><b>Need to change something?</b>Open “Change weight / reps” (e.g. heavier, or fewer reps). Tap a finished set to fix it.</span></li>
+    </ol>
+    <p class="small muted">Weight: dumbbells per hand (2 × 20 kg → 20). Machines can show kg or lb: use the kg | lb switch. Assisted pull-ups: assistance as negative weight.</p>`,
+  },
+  today: {
+    title: 'The Today screen',
+    html: `<p>Each muscle group shows how many <b>working sets</b> it got this week (Monday–Sunday), out of your weekly target.</p>
+    <div class="legend">
+      <div><span class="pill met">✓ Done</span><span>Weekly target reached.</span></div>
+      <div><span class="pill recent">Resting</span><span>Trained in the last 48 hours. Let it recover.</span></div>
+      <div><span class="pill behind">5 to go</span><span>Trained this week but below target.</span></div>
+      <div><span class="pill none">Not yet</span><span>No sets this week. Good candidate for today!</span></div>
+    </div>
+    <p class="small muted">Only an exercise's main muscles count. Warm-up sets don't count. Change targets in Settings.</p>`,
+  },
+  extras: {
+    title: 'Rest timer, warm-up, “How hard?”',
+    html: `<div class="legend">
+      <div><span class="pill recent">Rest</span><span>Starts by itself after each saved set. Use −15 / +15 or Skip. Change the default in Settings.</span></div>
+      <div><span class="pill behind">Warm-up</span><span>Turn on for light practice sets before the real ones. They're saved but don't count and don't start the timer.</span></div>
+      <div><span class="pill none">How hard?</span><span>Optional. 10 = no more reps possible, 8 = about 2 left, 6 = easy. Skip it if unsure.</span></div>
+    </div>`,
+  },
+  backup: {
+    title: 'Keep your data safe',
+    html: `<p>Everything is stored <b>only on this phone</b>. Clearing Chrome's data or losing the phone deletes it.</p>
+    <p>Every week or so: Settings → <b>Export backup</b> → save to Google Drive. To restore: Settings → Import backup.</p>`,
+  },
+};
+
+export function openHelp(first = 'start') {
+  const order = [first, ...Object.keys(SECTIONS).filter((k) => k !== first)];
+  const sheet = openSheet(`
+    <div class="sheet-head"><h3 class="grow">How it works</h3><button class="ghost icon-btn" data-x="close" aria-label="Close">✕</button></div>
+    ${order.map((k, i) => `<details class="card" ${i === 0 ? 'open' : ''}><summary><b>${SECTIONS[k].title}</b></summary><div style="margin-top:.6rem">${SECTIONS[k].html}</div></details>`).join('')}
+    <button class="primary big" data-x="close">Got it</button>`, { onClose: () => localStorage.setItem(SEEN, '1') });
+  sheet.onclick = (e) => { if (e.target.closest('[data-x="close"]')) closeSheet(); };
+}
+
+export const helpSeen = () => localStorage.getItem(SEEN) === '1';
+
+// Short inline explanations for the ⓘ buttons.
+export const TIPS = {
+  warmup: 'Warm-up: light sets before the real ones. Saved, but not counted and no rest timer.',
+  rpe: 'How hard? 10 = no more reps possible, 8 = about 2 left. Optional.',
+  unit: 'Shows this exercise in kg or lb (e.g. a machine labeled in lb). Saved for next time.',
+};

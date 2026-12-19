@@ -19,14 +19,14 @@ const fmtDelta = (d, unit) => {
 export function renderBody(root) {
   const list = liveBody().sort((a, b) => toMs(b.date) - toMs(a.date));
   const last = list[0];
-  root.innerHTML = `<h1>Body</h1>
+  root.innerHTML = `<div class="page-head"><h1>Body</h1></div>
     <form class="card stack" id="bf">
       <div class="grid2">
         <div><label>Date</label><input type="date" name="date" value="${localDateKey()}" max="${localDateKey()}"></div>
         <div><label>Weight (kg)</label><input name="kg" inputmode="decimal" placeholder="${last?.kg ?? 'e.g. 75.2'}"></div>
       </div>
       <div><label>Waist (cm, optional)</label><input name="waist" inputmode="decimal" placeholder="${last?.measurements?.waistCm ?? ''}"></div>
-      <button class="primary big">Save</button>
+      <button class="go big">✓ Save</button>
     </form>
     ${list.length ? `<div class="card">${list.map((b, i) => {
       const prev = list.slice(i + 1).find((x) => Number.isFinite(x.kg));

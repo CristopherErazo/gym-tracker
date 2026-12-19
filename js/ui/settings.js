@@ -19,8 +19,8 @@ export function renderSettings(root) {
   root.innerHTML = `<div class="page-head"><h1>Settings</h1><button class="help-btn" data-act="help" aria-label="How it works">?</button></div>
     <h2>Display</h2>
     <div class="card stack">
-      <label style="margin:0">Text size</label>
-      <div class="seg">${[['normal', 'Normal'], ['large', 'Large'], ['xl', 'Extra large']].map(([v, l]) => `<button data-size="${v}" class="${(s.textSize || 'large') === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <label style="margin:0">Text size (A+ is the default)</label>
+      <div class="seg">${[['normal', 'A'], ['large', 'A+'], ['xl', 'A++'], ['xxl', 'A+++']].map(([v, l]) => `<button data-size="${v}" class="${(s.textSize || 'large') === v ? 'on' : ''}">${l}</button>`).join('')}</div>
       <button class="block" data-act="help">📖 How it works (guide)</button>
       <p class="small muted">Weight unit (kg or lb) is chosen per exercise: use the kg | lb switch while logging, or ✎ Exercise.</p>
     </div>

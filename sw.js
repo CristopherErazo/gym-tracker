@@ -1,0 +1,85 @@
+// Offline cache. CACHE_VERSION must match APP_VERSION in js/version.js and change on every release,
+// otherwise phones keep running the old version.
+const CACHE_VERSION = '0.1.0';
+const CACHE = `gym-tracker-${CACHE_VERSION}`;
+
+// Every file the app needs offline. tests/sw.test.js checks this list against the repository.
+const FILES = [
+  './',
+  'index.html',
+  'styles.css',
+  'manifest.json',
+  'data/exercises.json',
+  'icons/icon.svg',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png',
+  'js/app.js',
+  'js/actions.js',
+  'js/db.js',
+  'js/files.js',
+  'js/store.js',
+  'js/timer.js',
+  'js/version.js',
+  'js/wakelock.js',
+  'js/logic/backup.js',
+  'js/logic/constants.js',
+  'js/logic/csv.js',
+  'js/logic/exercises.js',
+  'js/logic/ids.js',
+  'js/logic/merge.js',
+  'js/logic/migrate.js',
+  'js/logic/stats.js',
+  'js/logic/time.js',
+  'js/ui/body.js',
+  'js/ui/common.js',
+  'js/ui/exercise-form.js',
+  'js/ui/history.js',
+  'js/ui/settings.js',
+  'js/ui/today.js',
+  'js/ui/workout.js',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => cache.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))),
+  );
+  // No skipWaiting here: the app shows "New version available" and the user decides when to reload.
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('gym-tracker-') && k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    if (req.mode === 'navigate') {
+      const index = await cache.match('index.html');
+      if (index) return index;
+    }
+    return fetch(req);
+  })());
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (all.length) return all[0].focus();
+    return self.clients.openWindow('./#workout');
+  })());
+});

@@ -1,0 +1,124 @@
+// Everything here is calculated from the log (data rule 1). Nothing is stored.
+import { MUSCLES, RECENT_HOURS } from './constants.js';
+import { toMs, weekStart } from './time.js';
+
+export const liveWorkouts = (workouts) => workouts.filter((w) => !w.deleted);
+
+export const isWorkingSet = (s) => !s.warmup;
+
+export function targetFor(settings, muscle) {
+  const v = settings?.weeklyTargets?.[muscle];
+  return Number.isFinite(v) ? v : settings?.weeklyTargetDefault ?? 8;
+}
+
+// Working sets per muscle group in the week containing `now`.
+// Main muscles count 1; secondary muscles count `secondaryWeight` (0 by decision, see DECISIONS.md).
+export function weeklyMuscleSets(workouts, exMap, { now = new Date(), weekStartsOn = 1, secondaryWeight = 0 } = {}) {
+  const from = weekStart(now, weekStartsOn).getTime();
+  const to = now.getTime();
+  const totals = Object.fromEntries(MUSCLES.map((m) => [m, 0]));
+  for (const w of liveWorkouts(workouts)) {
+    for (const s of w.sets || []) {
+      if (!isWorkingSet(s)) continue;
+      const t = toMs(s.at);
+      if (!(t >= from && t <= to)) continue;
+      const ex = exMap.get(s.exerciseId);
+      if (!ex) continue;
+      for (const m of ex.primaryMuscles || []) if (m in totals) totals[m] += 1;
+      if (secondaryWeight) for (const m of ex.secondaryMuscles || []) if (m in totals) totals[m] += secondaryWeight;
+    }
+  }
+  return totals;
+}
+
+// Most recent working set time (ms) per muscle group (main muscles only), or null.
+export function lastTrained(workouts, exMap, { now = new Date() } = {}) {
+  const last = Object.fromEntries(MUSCLES.map((m) => [m, null]));
+  const nowMs = now.getTime();
+  for (const w of liveWorkouts(workouts)) {
+    for (const s of w.sets || []) {
+      if (!isWorkingSet(s)) continue;
+      const t = toMs(s.at);
+      if (!Number.isFinite(t) || t > nowMs) continue;
+      const ex = exMap.get(s.exerciseId);
+      if (!ex) continue;
+      for (const m of ex.primaryMuscles || []) if (m in last && (last[m] === null || t > last[m])) last[m] = t;
+    }
+  }
+  return last;
+}
+
+// 'met' | 'recent' | 'behind'
+export function muscleStatus({ sets, target, lastMs, now = new Date(), recentHours = RECENT_HOURS }) {
+  if (sets >= target) return 'met';
+  if (lastMs !== null && now.getTime() - lastMs < recentHours * 3600000) return 'recent';
+  return 'behind';
+}
+
+// Sets of an exercise in the most recent other workout that has it, ordered by time.
+export function previousSets(workouts, exerciseId, { excludeWorkoutId = null, before = null } = {}) {
+  let best = null;
+  let bestMs = -Infinity;
+  for (const w of liveWorkouts(workouts)) {
+    if (w.id === excludeWorkoutId) continue;
+    const sets = (w.sets || []).filter((s) => s.exerciseId === exerciseId);
+    if (!sets.length) continue;
+    const ms = Math.max(...sets.map((s) => toMs(s.at)));
+    if (before !== null && ms >= before) continue;
+    if (ms > bestMs) { bestMs = ms; best = sets; }
+  }
+  return best ? [...best].sort((a, b) => toMs(a.at) - toMs(b.at)) : [];
+}
+
+// "45 × 10, 10, 9" (working sets; consecutive equal weights are grouped).
+export function formatSetsShort(sets, { timed = false } = {}) {
+  const work = sets.filter(isWorkingSet);
+  if (!work.length) return '';
+  const groups = [];
+  for (const s of work) {
+    const val = timed ? `${s.sec ?? 0}s` : `${s.reps ?? 0}`;
+    const g = groups[groups.length - 1];
+    if (g && g.kg === s.kg) g.vals.push(val);
+    else groups.push({ kg: s.kg, vals: [val] });
+  }
+  return groups.map((g) => `${fmtKg(g.kg)} × ${g.vals.join(', ')}`).join(' · ');
+}
+
+export function fmtKg(kg) {
+  const n = Number(kg) || 0;
+  return `${Math.round(n * 100) / 100}`;
+}
+
+// Pre-fill for the next set: the matching working set from last time,
+// else the last set logged now, else the last working set from last time, else defaults.
+export function prefill({ current = [], previous = [], warmup = false, timed = false }) {
+  const cur = current.filter((s) => !!s.warmup === warmup);
+  const prev = previous.filter((s) => !!s.warmup === warmup);
+  const pick = prev[cur.length] ?? cur[cur.length - 1] ?? prev[prev.length - 1]
+    ?? (warmup ? null : current[current.length - 1]) ?? null;
+  if (pick) return { kg: pick.kg ?? 0, reps: pick.reps ?? 10, sec: pick.sec ?? 30 };
+  return { kg: 0, reps: timed ? 0 : 10, sec: 30 };
+}
+
+export function workoutSummary(w, exMap) {
+  const work = (w.sets || []).filter(isWorkingSet);
+  const muscles = new Set();
+  const exIds = new Set();
+  let volume = 0;
+  for (const s of work) {
+    exIds.add(s.exerciseId);
+    const ex = exMap.get(s.exerciseId);
+    for (const m of ex?.primaryMuscles || []) muscles.add(m);
+    if (s.kg > 0 && s.reps > 0) volume += s.kg * s.reps;
+  }
+  const startMs = toMs(w.start);
+  const endMs = w.end ? toMs(w.end) : Date.now();
+  return {
+    workingSets: work.length,
+    warmupSets: (w.sets || []).length - work.length,
+    exercises: exIds.size,
+    muscles: MUSCLES.filter((m) => muscles.has(m)),
+    durationMs: endMs - startMs,
+    volumeKg: Math.round(volume),
+  };
+}

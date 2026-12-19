@@ -1,0 +1,546 @@
+{
+ "version": 1,
+ "exercises": [
+  {
+   "id": "lib-chest-press-machine",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Chest press (machine)",
+   "type": "machine",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "triceps"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Leverage_Chest_Press"
+  },
+  {
+   "id": "lib-db-bench-press",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Dumbbell bench press",
+   "type": "dumbbell",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "triceps"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Dumbbell_Bench_Press"
+  },
+  {
+   "id": "lib-incline-db-press",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Incline dumbbell press",
+   "type": "dumbbell",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "triceps"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Incline_Dumbbell_Press"
+  },
+  {
+   "id": "lib-barbell-bench-press",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Barbell bench press",
+   "type": "barbell",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "triceps"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Barbell_Bench_Press_-_Medium_Grip"
+  },
+  {
+   "id": "lib-pec-deck",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Pec deck (machine fly)",
+   "type": "machine",
+   "primaryMuscles": [
+    "chest"
+   ],
+   "secondaryMuscles": [
+    "shoulders"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Butterfly"
+  },
+  {
+   "id": "lib-lat-pulldown",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Lat pulldown",
+   "type": "cable",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "upper_back"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Wide-Grip_Lat_Pulldown"
+  },
+  {
+   "id": "lib-seated-cable-row",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Seated cable row",
+   "type": "cable",
+   "primaryMuscles": [
+    "upper_back",
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "biceps"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Seated_Cable_Rows"
+  },
+  {
+   "id": "lib-machine-row",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Row (machine)",
+   "type": "machine",
+   "primaryMuscles": [
+    "upper_back",
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "biceps"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Leverage_High_Row"
+  },
+  {
+   "id": "lib-db-row",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "One-arm dumbbell row",
+   "type": "dumbbell",
+   "primaryMuscles": [
+    "upper_back",
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "biceps"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "One-Arm_Dumbbell_Row"
+  },
+  {
+   "id": "lib-pull-up",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Pull-up",
+   "type": "bodyweight",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "upper_back"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Pullups"
+  },
+  {
+   "id": "lib-assisted-pull-up",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Assisted pull-up (machine)",
+   "type": "machine",
+   "primaryMuscles": [
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "biceps",
+    "upper_back"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Band_Assisted_Pull-Up",
+   "assisted": true
+  },
+  {
+   "id": "lib-shoulder-press-machine",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Shoulder press (machine)",
+   "type": "machine",
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "triceps"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Leverage_Shoulder_Press"
+  },
+  {
+   "id": "lib-db-shoulder-press",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Dumbbell shoulder press",
+   "type": "dumbbell",
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "triceps"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Dumbbell_Shoulder_Press"
+  },
+  {
+   "id": "lib-lateral-raise",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Lateral raise (dumbbell)",
+   "type": "dumbbell",
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Side_Lateral_Raise"
+  },
+  {
+   "id": "lib-rear-delt-fly",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Rear delt fly (machine)",
+   "type": "machine",
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "upper_back"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Reverse_Machine_Flyes"
+  },
+  {
+   "id": "lib-db-curl",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Biceps curl (dumbbell)",
+   "type": "dumbbell",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [
+    "forearms"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Dumbbell_Bicep_Curl"
+  },
+  {
+   "id": "lib-cable-curl",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Biceps curl (cable)",
+   "type": "cable",
+   "primaryMuscles": [
+    "biceps"
+   ],
+   "secondaryMuscles": [
+    "forearms"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Standing_Biceps_Cable_Curl"
+  },
+  {
+   "id": "lib-triceps-pushdown",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Triceps pushdown (cable)",
+   "type": "cable",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Triceps_Pushdown"
+  },
+  {
+   "id": "lib-overhead-triceps-ext",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Overhead triceps extension (cable)",
+   "type": "cable",
+   "primaryMuscles": [
+    "triceps"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Cable_Rope_Overhead_Triceps_Extension"
+  },
+  {
+   "id": "lib-wrist-curl",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Wrist curl (dumbbell)",
+   "type": "dumbbell",
+   "primaryMuscles": [
+    "forearms"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench"
+  },
+  {
+   "id": "lib-leg-press",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Leg press",
+   "type": "machine",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "calves"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Leg_Press"
+  },
+  {
+   "id": "lib-leg-extension",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Leg extension",
+   "type": "machine",
+   "primaryMuscles": [
+    "quads"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Leg_Extensions"
+  },
+  {
+   "id": "lib-lying-leg-curl",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Lying leg curl",
+   "type": "machine",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Lying_Leg_Curls"
+  },
+  {
+   "id": "lib-seated-leg-curl",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Seated leg curl",
+   "type": "machine",
+   "primaryMuscles": [
+    "hamstrings"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Seated_Leg_Curl"
+  },
+  {
+   "id": "lib-goblet-squat",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Goblet squat",
+   "type": "dumbbell",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "core"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Goblet_Squat"
+  },
+  {
+   "id": "lib-barbell-squat",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Barbell back squat",
+   "type": "barbell",
+   "primaryMuscles": [
+    "quads",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings",
+    "lower_back"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Barbell_Squat"
+  },
+  {
+   "id": "lib-db-rdl",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Romanian deadlift (dumbbell)",
+   "type": "dumbbell",
+   "primaryMuscles": [
+    "hamstrings",
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "lower_back"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Stiff-Legged_Dumbbell_Deadlift"
+  },
+  {
+   "id": "lib-hip-thrust",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Hip thrust (barbell)",
+   "type": "barbell",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Barbell_Hip_Thrust"
+  },
+  {
+   "id": "lib-glute-machine",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Glute kickback (machine)",
+   "type": "machine",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false
+  },
+  {
+   "id": "lib-calf-raise-machine",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Calf raise (machine)",
+   "type": "machine",
+   "primaryMuscles": [
+    "calves"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Standing_Calf_Raises"
+  },
+  {
+   "id": "lib-back-extension",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Back extension",
+   "type": "bodyweight",
+   "primaryMuscles": [
+    "lower_back"
+   ],
+   "secondaryMuscles": [
+    "glutes",
+    "hamstrings"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Hyperextensions_Back_Extensions"
+  },
+  {
+   "id": "lib-plank",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Plank",
+   "type": "bodyweight",
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Plank",
+   "measure": "time"
+  },
+  {
+   "id": "lib-cable-crunch",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Cable crunch",
+   "type": "cable",
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Cable_Crunch"
+  },
+  {
+   "id": "lib-hanging-knee-raise",
+   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "name": "Hanging knee raise",
+   "type": "bodyweight",
+   "primaryMuscles": [
+    "core"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "fedbId": "Hanging_Leg_Raise"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "gym-tracker",
+  "private": true,
+  "type": "module",
+  "description": "No dependencies. This file only tells Node to treat .js files as ES modules for `node --test`.",
+  "scripts": { "test": "node --test" }
+}

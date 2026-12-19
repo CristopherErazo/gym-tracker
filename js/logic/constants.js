@@ -1,0 +1,40 @@
+// Fixed list for v1. Changing it requires a migration (see CLAUDE.md).
+export const MUSCLES = [
+  'chest', 'upper_back', 'lats', 'lower_back', 'shoulders', 'biceps', 'triceps',
+  'forearms', 'quads', 'hamstrings', 'glutes', 'calves', 'core',
+];
+
+export const MUSCLE_LABELS = {
+  chest: 'Chest', upper_back: 'Upper back', lats: 'Lats', lower_back: 'Lower back',
+  shoulders: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms',
+  quads: 'Quads', hamstrings: 'Hamstrings', glutes: 'Glutes', calves: 'Calves', core: 'Core',
+};
+
+export const EXERCISE_TYPES = ['machine', 'dumbbell', 'barbell', 'cable', 'bodyweight', 'other'];
+
+export const TYPE_LABELS = {
+  machine: 'Machine', dumbbell: 'Dumbbell', barbell: 'Barbell', cable: 'Cable',
+  bodyweight: 'Bodyweight', other: 'Other',
+};
+
+export const SCHEMA_VERSION = 1;
+
+export const SETTINGS_ID = 'settings';
+
+export const RECENT_HOURS = 48;
+
+export function defaultSettings(now) {
+  return {
+    id: SETTINGS_ID,
+    updatedAt: now,
+    availableEquipment: [...EXERCISE_TYPES],
+    restTimerSec: 90,
+    restBeep: true,
+    restNotify: false,
+    keepScreenOn: true,
+    units: 'kg',
+    weekStartsOn: 1, // Monday
+    weeklyTargetDefault: 8,
+    weeklyTargets: {}, // per-muscle overrides: { chest: 10 }
+  };
+}

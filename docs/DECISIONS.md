@@ -61,3 +61,13 @@ Every decision, dated, with a one-line reason. Newest at the bottom of each sect
 | quadriceps | quads |
 | shoulders | shoulders |
 | triceps | triceps |
+
+## Built in v1 (2026-12-19)
+
+- **Timed exercises** (`measure: "time"` on the exercise, e.g. plank) log seconds in a new optional set field `sec`, so `reps` never changes meaning (data rule 4).
+- **Assisted exercises** have `assisted: true`; the kg field then accepts negative values (assistance).
+- **+/− step** for kg: 1 kg for dumbbell and bodyweight, 2.5 kg for others. The field can also be typed. Configurable steps belong to phase 2.
+- **Settings that were never saved** count as the oldest possible version, so importing a backup on a new phone always restores the user's settings.
+- **Rest timer state** lives in `localStorage` (UI state, not log data). Notification when rest ends only fires if the app is in the background and the user enabled it; Chrome may delay timers in the background, so the wake-lock toggle (on by default) is the reliable option.
+- **Body entries** store `date` as a full ISO timestamp: the current time for today, 08:00 for a past day.
+- **Pre-migration backups** are kept in the `backups` IndexedDB store and can be saved from Settings → About → Automatic backups.

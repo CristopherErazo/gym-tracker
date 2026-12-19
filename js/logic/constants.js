@@ -36,5 +36,6 @@ export function defaultSettings(now) {
     weekStartsOn: 1, // Monday
     weeklyTargetDefault: 8,
     weeklyTargets: {}, // per-muscle overrides: { chest: 10 }
+    textSize: 'large', // normal | large | xl
   };
 }

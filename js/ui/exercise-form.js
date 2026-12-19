@@ -14,7 +14,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', onSaved =
     <div class="sheet-head"><h3 class="grow">${exercise ? (isLib ? esc(e.name) : 'Edit exercise') : 'New exercise'}</h3>
       <button class="ghost icon-btn" data-x="close" aria-label="Close">✕</button></div>
     <form class="stack" novalidate>
-      ${isLib ? `<p class="muted small">Library exercise: name and muscles are fixed. You can add a note (e.g. seat setting) or archive it.</p>` : `
+      ${isLib ? `<p class="muted small">Library exercise: name and muscles are fixed. You can choose kg or lb, add a note (e.g. seat setting) or archive it.</p>` : `
       <div><label>Name</label><input name="name" required value="${esc(e.name)}" placeholder="e.g. Hack squat" autocomplete="off"></div>
       <div><label>Type</label><div class="chips">${EXERCISE_TYPES.map((t) => chip('type', t, e.type === t, typeLabel(t))).join('')}</div></div>
       <div><label>Main muscles</label><div class="chips">${MUSCLES.map((m) => chip('primary', m, e.primaryMuscles.includes(m), muscleLabel(m))).join('')}</div></div>
@@ -24,15 +24,16 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', onSaved =
         <label class="check"><input type="checkbox" name="timed" ${e.measure === 'time' ? 'checked' : ''}> Timed (log seconds, e.g. plank)</label>
         <label class="check"><input type="checkbox" name="assisted" ${e.assisted ? 'checked' : ''}> Assisted (log the assistance as negative kg)</label>
       </details>`}
+      <div><label>Weight unit (what the machine or dumbbells are labeled in)</label><div class="chips">${['kg', 'lb'].map((u) => chip('unit', u, (e.unit === 'lb' ? 'lb' : 'kg') === u, u)).join('')}</div></div>
       <div><label>Note (e.g. seat 4, pin on 3rd hole)</label><input name="notes" value="${esc(e.notes || '')}" autocomplete="off"></div>
       ${exercise ? `<label class="check"><input type="checkbox" name="archived" ${e.archived ? 'checked' : ''}> Archived (hidden from the add list; history is kept)</label>` : ''}
-      <button class="primary big" type="submit">${exercise ? 'Save' : 'Add exercise'}</button>
+      <button class="go big" type="submit">${exercise ? 'Save' : 'Add exercise'}</button>
     </form>`);
 
   sheet.onclick = (ev) => {
     const c = ev.target.closest('.chip');
     if (c) {
-      if (c.dataset.group === 'type') $$('.chip[data-group="type"]', sheet).forEach((x) => x.classList.toggle('on', x === c));
+      if (c.dataset.group === 'type' || c.dataset.group === 'unit') $$(`.chip[data-group="${c.dataset.group}"]`, sheet).forEach((x) => x.classList.toggle('on', x === c));
       else c.classList.toggle('on');
     }
     if (ev.target.closest('[data-x="close"]')) closeSheet();
@@ -46,7 +47,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', onSaved =
       let rec;
       if (isLib) {
         const prev = state.exercises.find((x) => x.id === e.id) || { id: e.id, source: 'library' };
-        rec = { ...prev, notes: f.notes.value.trim(), archived: f.archived.checked };
+        rec = { ...prev, notes: f.notes.value.trim(), archived: f.archived.checked, unit: picked('unit')[0] || 'kg' };
       } else {
         const name = f.name.value.trim();
         const primary = picked('primary');
@@ -61,6 +62,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', onSaved =
           secondaryMuscles: picked('secondary').filter((m) => !primary.includes(m)),
           notes: f.notes.value.trim(),
           archived: exercise ? f.archived.checked : false,
+          unit: picked('unit')[0] || 'kg',
         };
         delete rec.createdAt;
         if (f.timed.checked) rec.measure = 'time'; else if (rec.measure) rec.measure = 'reps';

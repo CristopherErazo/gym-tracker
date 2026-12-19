@@ -4,6 +4,15 @@ import { weeklyMuscleSets, lastTrained, muscleStatus, targetFor, workoutSummary 
 import { weekStart, formatDuration } from '../logic/time.js';
 import { esc, muscleLabel, agoText, fmtDate } from './common.js';
 import { startWorkout } from '../actions.js';
+import { openHelp } from './help.js';
+
+// 'met' | 'recent' | 'behind' | 'none' (behind with zero sets this week)
+function pill(st, sets, target) {
+  if (st === 'met') return '<span class="pill met">✓ Done</span>';
+  if (st === 'recent') return '<span class="pill recent">Resting</span>';
+  if (sets === 0) return '<span class="pill none">Not yet</span>';
+  return `<span class="pill behind">${Math.ceil(target - sets)} to go</span>`;
+}
 
 export function renderToday(root) {
   const now = new Date();
@@ -18,37 +27,38 @@ export function renderToday(root) {
   const rows = MUSCLES.map((m) => {
     const target = targetFor(s, m);
     const sets = totals[m];
-    const st = muscleStatus({ sets, target, lastMs: last[m], now });
+    let st = muscleStatus({ sets, target, lastMs: last[m], now });
+    const cls = st === 'behind' && sets === 0 ? 'none' : st;
     const pct = target > 0 ? Math.min(100, (sets / target) * 100) : 100;
-    return `<div class="muscle st-${st}">
-      <span>${esc(muscleLabel(m))}</span>
-      <span class="bar" title="${st}"><span style="width:${pct}%"></span></span>
-      <span class="count">${sets}/${target}</span>
-      <span class="ago">${agoText(last[m], now)}</span>
-    </div>`;
-  }).join('');
+    return { m, html: `<div class="muscle st-${cls}">
+      <div class="top"><span class="name">${esc(muscleLabel(m))}</span>${pill(st, sets, target)}</div>
+      <div class="sub"><span class="bar"><span style="width:${pct}%"></span></span><span>${sets} of ${target} sets · ${last[m] === null ? 'never' : agoText(last[m], now)}</span></div>
+    </div>`, st, met: st === 'met' };
+  });
+  const metCount = rows.filter((r) => r.met).length;
+  const anyData = state.workouts.some((w) => !w.deleted && (w.sets || []).length);
 
   root.innerHTML = `
-    <h1>Today</h1>
+    <div class="page-head"><h1>Today</h1><button class="help-btn" data-act="help" aria-label="How it works">?</button></div>
     ${active
-      ? `<button class="primary big" data-act="resume">Resume workout</button>
-         <p class="muted small pad">Started ${formatDuration(now - new Date(active.start))} ago · ${sum.workingSets} sets</p>`
-      : `<button class="primary big" data-act="start">Start workout</button>`}
-    <h2>This week · ${fmtDate(ws, { day: 'numeric', month: 'short' })}–${fmtDate(we, { day: 'numeric', month: 'short' })}</h2>
-    <div class="card">
-      <div class="muscle small muted" style="padding-top:0"><span>Muscle</span><span>This week</span><span class="count">Sets</span><span class="ago">Last</span></div>
-      ${rows}
-      <div class="legend">
-        <span><span class="dot" style="background:var(--ok)"></span>Target met</span>
-        <span><span class="dot" style="background:var(--info)"></span>Trained &lt;48 h ago</span>
-        <span><span class="dot" style="background:var(--warn)"></span>Behind target</span>
-      </div>
+      ? `<button class="go big" data-act="resume">▶ Resume workout</button>
+         <p class="muted small pad" style="text-align:center">In progress · ${formatDuration(now - new Date(active.start))} · ${sum.workingSets} sets so far</p>`
+      : `<button class="primary big" data-act="start">▶ Start workout</button>`}
+    ${anyData ? '' : `<div class="card" style="margin-top:.7rem"><p><b>New here?</b> Tap Start workout when you're at the gym. The colored list below fills in as you log sets.</p>
+       <button class="block" data-act="help">How it works</button></div>`}
+    <h2>This week · ${fmtDate(ws, { day: 'numeric', month: 'short' })} – ${fmtDate(we, { day: 'numeric', month: 'short' })}</h2>
+    <div class="card summary">
+      <span class="big-num">${metCount}<span class="muted" style="font-size:1.1rem;font-weight:600">/${MUSCLES.length}</span></span>
+      <span class="grow">muscle groups reached their weekly target</span>
+      <button class="info-btn" data-act="legend" aria-label="What do the colors mean?">ⓘ</button>
     </div>
-    <p class="muted small pad">Main muscles only; warm-ups don't count. Targets are in Settings.</p>`;
+    <div class="card">${rows.map((r) => r.html).join('')}</div>`;
 
   root.onclick = (e) => {
     const a = e.target.closest('[data-act]')?.dataset.act;
     if (a === 'start') startWorkout();
     if (a === 'resume') location.hash = '#workout';
+    if (a === 'help') openHelp('start');
+    if (a === 'legend') openHelp('today');
   };
 }

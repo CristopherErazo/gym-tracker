@@ -31,3 +31,8 @@ Before testing a release that changes the data format: **export a backup first**
 
 ## Look
 - [ ] Light and dark mode (phone setting) both readable. Usable with one thumb.
+- [ ] Settings → Text size: Normal, Large, Extra large all fit without overlapping.
+
+## Pounds
+- [ ] On an exercise, switch kg | lb: the weight converts, "Last time" shows in lb, next session pre-fills in lb.
+- [ ] Today and CSV still work (CSV has kg plus the entered unit).

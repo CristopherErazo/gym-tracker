@@ -1,0 +1,29 @@
+// Weight is always stored in kg (data rule 7). Exercises may be *shown* in lb (exercise.unit = "lb").
+export const KG_PER_LB = 0.45359237;
+export const WEIGHT_UNITS = ['kg', 'lb'];
+
+export const unitOf = (ex) => (ex?.unit === 'lb' ? 'lb' : 'kg');
+
+// Stored kg → number shown to the user, rounded for display.
+export function toDisplay(kg, unit = 'kg') {
+  const n = Number(kg) || 0;
+  const v = unit === 'lb' ? n / KG_PER_LB : n;
+  return Math.round(v * 100) / 100;
+}
+
+// Number typed by the user → kg to store. 4 decimals keep lb values exact on the way back.
+export function fromDisplay(value, unit = 'kg') {
+  const n = Number(value) || 0;
+  const kg = unit === 'lb' ? n * KG_PER_LB : n;
+  return Math.round(kg * 10000) / 10000;
+}
+
+export const fmtNum = (v) => `${Math.round(v * 100) / 100}`;
+export const fmtWeight = (kg, unit = 'kg') => `${fmtNum(toDisplay(kg, unit))} ${unit}`;
+
+// +/− step in the exercise's display unit.
+export function stepFor(ex) {
+  const bodyweight = ex?.type === 'bodyweight';
+  if (unitOf(ex) === 'lb') return bodyweight ? 2.5 : 5;
+  return bodyweight || ex?.type === 'dumbbell' ? 1 : 2.5;
+}

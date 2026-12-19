@@ -1,8 +1,9 @@
 // Workout screen: the in-progress workout, or a past one opened from History (#workout/<id>).
 import { state, save, activeWorkout } from '../store.js';
 import { MUSCLES } from '../logic/constants.js';
-import { previousSets, formatSetsShort, prefill, workoutSummary, fmtKg } from '../logic/stats.js';
+import { previousSets, formatSetsShort, prefill, workoutSummary } from '../logic/stats.js';
 import { searchExercises } from '../logic/exercises.js';
+import { unitOf, toDisplay, fromDisplay, fmtNum, fmtWeight, stepFor } from '../logic/units.js';
 import { isoLocal, toMs, formatDuration } from '../logic/time.js';
 import { uuid } from '../logic/ids.js';
 import {
@@ -10,14 +11,15 @@ import {
   toLocalInput, fromLocalInput, num, go,
 } from './common.js';
 import { openExerciseForm } from './exercise-form.js';
+import { openHelp, TIPS } from './help.js';
 import { startRest, stopRest, unlockAudio } from '../timer.js';
 import { startWorkout } from '../actions.js';
 
 // UI-only state (not data): which exercise card is open, and the values typed for the next set.
+// Drafts keep weight in kg (like the log); it's converted only for display.
 const ui = { workoutId: null, activeEx: null, drafts: {}, picker: { query: '', muscle: '' } };
 
 const isTimed = (ex) => ex?.measure === 'time';
-const kgStep = (ex) => (ex?.type === 'dumbbell' || ex?.type === 'bodyweight' ? 1 : 2.5);
 
 function entries(w) {
   const list = [...(w.exercises || [])];
@@ -45,10 +47,15 @@ function draftFor(w, exId, reset = false) {
 export function renderWorkout(root, id) {
   const w = id ? state.workouts.find((x) => x.id === id && !x.deleted) : activeWorkout();
   if (!w) {
-    root.innerHTML = id
-      ? `<h1>Workout</h1><div class="card"><p>This workout was not found (maybe deleted).</p></div>`
-      : `<h1>Workout</h1><div class="card stack"><p>No workout in progress.</p><button class="primary big" data-act="start">Start workout</button></div>`;
-    root.onclick = (e) => { if (e.target.closest('[data-act="start"]')) startWorkout(); };
+    root.innerHTML = `<div class="page-head"><h1>Workout</h1><button class="help-btn" data-act="help" aria-label="How it works">?</button></div>` + (id
+      ? `<div class="card"><p>This workout was not found (maybe deleted).</p></div>`
+      : `<div class="card empty stack"><div class="ico">🏋️</div><p><b>No workout in progress.</b></p><p class="muted">Start one when you're at the gym. You'll add exercises as you go.</p>
+         <button class="primary big" data-act="start">▶ Start workout</button></div>`);
+    root.onclick = (e) => {
+      const a = e.target.closest('[data-act]')?.dataset.act;
+      if (a === 'start') startWorkout();
+      if (a === 'help') openHelp('start');
+    };
     return;
   }
   if (ui.workoutId !== w.id) { ui.workoutId = w.id; ui.activeEx = null; }
@@ -58,18 +65,21 @@ export function renderWorkout(root, id) {
   const sum = workoutSummary(w, state.exMap);
 
   root.innerHTML = `
-    <div class="row" style="margin:8px 4px 12px">
+    <div class="page-head">
       <div class="grow">
         <h1 style="margin:0">${past ? esc(fmtDate(w.start)) : 'Workout'}</h1>
-        <div class="muted small">${past ? `${fmtTime(w.start)}–${fmtTime(w.end)} · ` : `Started ${fmtTime(w.start)} · <span id="elapsed">${formatDuration(Date.now() - toMs(w.start))}</span> · `}${sum.workingSets} sets</div>
+        <div class="muted small">${past ? `${fmtTime(w.start)}–${fmtTime(w.end)} · ` : `<span id="elapsed">${formatDuration(Date.now() - toMs(w.start))}</span> · `}${sum.exercises} exercises · ${sum.workingSets} sets</div>
       </div>
-      <button class="icon-btn" data-act="details" aria-label="Workout details">⋯</button>
-      ${past ? `<button class="primary" data-act="done">Done</button>` : `<button class="primary" data-act="finish">Finish</button>`}
+      <button class="help-btn" data-act="help" aria-label="How it works">?</button>
+      <button class="icon-btn" data-act="details" aria-label="Workout notes and details">⋯</button>
     </div>
     ${w.notes ? `<div class="card small" data-act="details">📝 ${esc(w.notes)}</div>` : ''}
+    ${list.length ? '' : `<div class="card empty"><div class="ico">👇</div><p><b>Step 1: add your first exercise</b></p><p class="muted small">Search by name or pick a muscle. Missing one? Create it in a few seconds.</p></div>`}
     ${list.map((e, i) => card(w, e, i, list.length, past)).join('')}
-    <button class="big" data-act="add">＋ Add exercise</button>
-    ${list.length ? '' : `<p class="muted pad small">Add your first exercise. Search the library or create your own in a few seconds.</p>`}
+    <button class="big add-ex" data-act="add">＋ Add exercise</button>
+    ${past
+      ? `<button class="primary big" data-act="done" style="margin-top:.7rem">Done editing</button>`
+      : `<button class="go big" data-act="finish" style="margin-top:.7rem" ${list.length ? '' : 'hidden'}>🏁 Finish workout</button>`}
   `;
 
   root.onclick = (ev) => onClick(ev, w);
@@ -78,14 +88,8 @@ export function renderWorkout(root, id) {
     if (!f) return;
     const exId = ev.target.closest('[data-ex]').dataset.ex;
     const d = draftFor(w, exId);
-    if (f === 'warmup') {
-      // Switching warm-up on/off re-fills kg/reps from the matching kind of set.
-      d.warmup = ev.target.checked;
-      draftFor(w, exId, true);
-      rerenderSelf(root, w);
-      return;
-    }
-    d[f] = num(ev.target.value, d[f]);
+    if (f === 'kg') d.kg = fromDisplay(num(ev.target.value, toDisplay(d.kg, unitOf(state.exMap.get(exId)))), unitOf(state.exMap.get(exId)));
+    else d[f] = num(ev.target.value, d[f]);
   };
   clearInterval(ui.clock);
   if (!past) ui.clock = setInterval(() => {
@@ -99,28 +103,36 @@ function rerenderSelf(root, w) {
   renderWorkout(root, w.end ? w.id : null);
 }
 
+function setText(s, ex) {
+  const unit = unitOf(ex);
+  if (isTimed(ex)) return `${s.sec ?? 0} sec${s.kg ? ` · ${fmtWeight(s.kg, unit)}` : ''}`;
+  return `${fmtWeight(s.kg, unit)} × ${s.reps ?? 0}`;
+}
+
 function card(w, entry, index, count, past) {
   const exId = entry.exerciseId;
   const ex = state.exMap.get(exId);
   const timed = isTimed(ex);
+  const unit = unitOf(ex);
   const sets = setsOf(w, exId);
+  const working = sets.filter((s) => !s.warmup).length;
   const prev = previousSets(state.workouts, exId, { excludeWorkoutId: w.id, before: past ? toMs(w.start) : null });
   const active = ui.activeEx === exId;
   let n = 0;
   const setRows = sets.map((s) => {
     const label = s.warmup ? 'W' : String(++n);
-    const val = timed ? `${s.sec ?? 0} s${s.kg ? ` · ${fmtKg(s.kg)} kg` : ''}` : `${fmtKg(s.kg)} kg × ${s.reps ?? 0}`;
-    return `<li data-set="${s.id}"><span class="n">${label}</span><span class="grow">${val}${s.warmup ? ' <span class="tag warm">warm-up</span>' : ''}${s.rpe ? ` <span class="tag">RPE ${s.rpe}</span>` : ''}${s.note ? ' 📝' : ''}</span><span class="muted small">${fmtTime(s.at)}</span></li>`;
+    return `<li data-set="${s.id}"><span class="n${s.warmup ? ' w' : ''}">${label}</span><span class="grow">${esc(setText(s, ex))}${s.rpe ? ` <span class="tag">hard ${s.rpe}</span>` : ''}${s.note ? ' 📝' : ''}</span><span class="edit">✎</span></li>`;
   }).join('');
 
-  return `<div class="card ex${active ? ' active' : ''}" data-ex="${esc(exId)}">
-    <div class="ex-head"><div class="grow" data-act="focus">
+  return `<div class="card ex${active ? ' active' : ''}${working && !active ? ' done' : ''}" data-ex="${esc(exId)}">
+    <div class="ex-head" data-act="focus"><div class="grow">
       <h3>${esc(exName(exId))}</h3>
-      <div class="small muted">${esc(typeLabel(ex?.type))} · ${esc(musclesText(ex?.primaryMuscles))}${ex?.assisted ? ' · assistance as −kg' : ''}</div>
-    </div>${active ? '' : `<span class="muted small">${sets.filter((s) => !s.warmup).length} sets</span>`}</div>
-    ${ex?.notes ? `<div class="note">📌 ${esc(ex.notes)}</div>` : ''}
-    ${entry.note ? `<div class="note">📝 ${esc(entry.note)}</div>` : ''}
-    ${prev.length ? `<div class="last">Last time (${esc(fmtDate(prev[0].at, { day: 'numeric', month: 'short' }))}): ${esc(formatSetsShort(prev, { timed }))}</div>` : `<div class="last">First time</div>`}
+      <div class="ex-meta">${esc(typeLabel(ex?.type))} · ${esc(musclesText(ex?.primaryMuscles))}${ex?.assisted ? ' · assistance as − weight' : ''}</div>
+    </div>${active ? '' : working ? `<span class="tag ok">✓ ${working} set${working > 1 ? 's' : ''}</span>` : '<span class="tag">tap to log</span>'}</div>
+    ${active || !working ? `
+      ${ex?.notes ? `<div class="note">📌 ${esc(ex.notes)}</div>` : ''}
+      ${entry.note ? `<div class="note">📝 ${esc(entry.note)}</div>` : ''}
+      <div class="last">${prev.length ? `Last time (${esc(fmtDate(prev[0].at, { day: 'numeric', month: 'short' }))}): <b>${esc(formatSetsShort(prev, { timed, unit }))}</b>${timed ? '' : ` <span class="muted">${unit} × reps</span>`}` : 'First time doing this one. Pick a weight you can lift with good form.'}</div>` : ''}
     ${sets.length ? `<ul class="sets">${setRows}</ul>` : ''}
     ${active ? logger(w, exId, ex, n, index, count) : ''}
   </div>`;
@@ -129,34 +141,52 @@ function card(w, entry, index, count, past) {
 function logger(w, exId, ex, workingCount, index, count) {
   const d = draftFor(w, exId);
   const timed = isTimed(ex);
-  const rpeChips = d.showRpe
-    ? `<div class="chips" style="margin-top:8px">${[6, 7, 8, 9, 10].map((r) => `<button class="chip${d.rpe === r ? ' on' : ''}" data-rpe="${r}">RPE ${r}</button>`).join('')}</div>`
-    : '';
-  return `
-    <div class="stepper"><span class="lbl">kg</span>
+  const unit = unitOf(ex);
+  const what = d.warmup ? 'warm-up set' : `set ${workingCount + 1}`;
+  return `<div class="logger">
+    <div class="title"><span class="grow">${d.warmup ? '🔸 Warm-up set' : `Set ${workingCount + 1}`}</span></div>
+    ${workingCount === 0 && !d.warmup ? `<div class="hint">Do the set, then tap the green button to save it.</div>` : ''}
+    <div class="field-lbl"><span>Weight${ex?.type === 'dumbbell' ? ' (per hand)' : ''}</span>
+      <span class="row" style="gap:.3rem"><span class="unit-toggle" role="group" aria-label="Unit">
+        <button data-unit="kg" class="${unit === 'kg' ? 'on' : ''}">kg</button><button data-unit="lb" class="${unit === 'lb' ? 'on' : ''}">lb</button>
+      </span><button class="info-btn ghost" data-tip="unit" aria-label="About units">ⓘ</button></span></div>
+    <div class="stepper">
       <button data-step="kg:-1" aria-label="Less weight">−</button>
-      <input data-field="kg" inputmode="decimal" value="${fmtKg(d.kg)}" aria-label="Weight in kg">
+      <input data-field="kg" inputmode="decimal" value="${fmtNum(toDisplay(d.kg, unit))}" aria-label="Weight in ${unit}">
       <button data-step="kg:1" aria-label="More weight">+</button></div>
     ${timed
-      ? `<div class="stepper"><span class="lbl">sec</span><button data-step="sec:-1">−</button><input data-field="sec" inputmode="numeric" value="${d.sec}" aria-label="Seconds"><button data-step="sec:1">+</button></div>`
-      : `<div class="stepper"><span class="lbl">reps</span><button data-step="reps:-1">−</button><input data-field="reps" inputmode="numeric" value="${d.reps}" aria-label="Reps"><button data-step="reps:1">+</button></div>`}
-    <div class="row wrap" style="margin-top:6px">
-      <label class="check"><input type="checkbox" data-field="warmup" ${d.warmup ? 'checked' : ''}> Warm-up</label>
-      <button class="ghost right small" data-act="rpe">${d.showRpe ? 'Hide RPE' : 'RPE…'}</button>
+      ? `<div class="field-lbl"><span>Seconds</span></div><div class="stepper"><button data-step="sec:-1" aria-label="Fewer seconds">−</button><input data-field="sec" inputmode="numeric" value="${d.sec}" aria-label="Seconds"><button data-step="sec:1" aria-label="More seconds">+</button></div>`
+      : `<div class="field-lbl"><span>Reps</span></div><div class="stepper"><button data-step="reps:-1" aria-label="Fewer reps">−</button><input data-field="reps" inputmode="numeric" value="${d.reps}" aria-label="Reps"><button data-step="reps:1" aria-label="More reps">+</button></div>`}
+    <div class="options">
+      <button class="toggle-chip warm${d.warmup ? ' on' : ''}" data-act="warmup" aria-pressed="${d.warmup}">${d.warmup ? '✓ ' : ''}Warm-up</button>
+      <button class="info-btn ghost" data-tip="warmup" aria-label="About warm-up">ⓘ</button>
+      <button class="toggle-chip rpe${d.showRpe ? ' on' : ''}" data-act="rpe">How hard?${d.rpe ? ` ${d.rpe}` : ''}</button>
+      <button class="info-btn ghost" data-tip="rpe" aria-label="About how hard">ⓘ</button>
     </div>
-    ${rpeChips}
-    <button class="primary big" data-act="log" style="margin-top:8px">✓ Log ${d.warmup ? 'warm-up' : `set ${workingCount + 1}`}</button>
+    ${d.showRpe ? `<div class="rpe-box"><div class="chips">${[6, 7, 8, 9, 10].map((r) => `<button class="chip${d.rpe === r ? ' on' : ''}" data-rpe="${r}">${r}</button>`).join('')}</div>
+      <div class="row small muted" style="justify-content:space-between;margin-top:.3rem"><span>6 easy</span><span>8 ≈ 2 reps left</span><span>10 max</span></div></div>` : ''}
+    <button class="go big" data-act="log" style="margin-top:.8rem">✓ Save ${what}</button>
     <div class="ex-tools">
-      <button data-act="up" ${index === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
-      <button data-act="down" ${index === count - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
-      <button data-act="note">Note</button>
-      <button data-act="exnote">Edit exercise</button>
+      <button data-act="up" ${index === 0 ? 'disabled' : ''} aria-label="Move up">↑ Up</button>
+      <button data-act="down" ${index === count - 1 ? 'disabled' : ''} aria-label="Move down">↓ Down</button>
+      <button data-act="note">📝 Note</button>
+      <button data-act="exnote">✎ Exercise</button>
       <button data-act="remove" class="danger">Remove</button>
-    </div>`;
+    </div>
+  </div>`;
 }
 
 async function persist(w) {
   return safely(() => save('workouts', w));
+}
+
+// Saves the exercise's display unit (an overlay for library exercises, see DECISIONS.md).
+async function setExerciseUnit(exId, unit) {
+  const ex = state.exMap.get(exId);
+  if (!ex || unitOf(ex) === unit) return;
+  const rec = state.exercises.find((x) => x.id === exId) || { id: exId, source: 'library' };
+  await safely(() => save('exercises', { ...rec, unit }));
+  toast(`${ex.name}: now in ${unit}`);
 }
 
 function onClick(ev, w) {
@@ -166,16 +196,28 @@ function onClick(ev, w) {
   const act = t.closest('[data-act]')?.dataset.act;
   const root = $('#view');
 
+  const tip = t.closest('[data-tip]')?.dataset.tip;
+  if (tip) { toast(TIPS[tip], 5000); return; }
+  const unit = t.closest('[data-unit]')?.dataset.unit;
+  if (unit && exId) { setExerciseUnit(exId, unit); return; }
+
   const step = t.closest('[data-step]')?.dataset.step;
   if (step && exId) {
     const [field, dir] = step.split(':');
     const d = draftFor(w, exId);
     const ex = state.exMap.get(exId);
-    const inc = field === 'kg' ? kgStep(ex) : field === 'sec' ? 5 : 1;
-    let v = Math.round((num(d[field]) + Number(dir) * inc) * 100) / 100;
-    if (field !== 'kg' || !ex?.assisted) v = Math.max(0, v);
-    d[field] = v;
-    exEl.querySelector(`[data-field="${field}"]`).value = field === 'kg' ? fmtKg(v) : v;
+    const input = exEl.querySelector(`[data-field="${field}"]`);
+    if (field === 'kg') {
+      const u = unitOf(ex);
+      let v = Math.round((toDisplay(d.kg, u) + Number(dir) * stepFor(ex)) * 100) / 100;
+      if (!ex?.assisted) v = Math.max(0, v);
+      d.kg = fromDisplay(v, u);
+      input.value = fmtNum(v);
+    } else {
+      const v = Math.max(0, num(d[field]) + Number(dir) * (field === 'sec' ? 5 : 1));
+      d[field] = v;
+      input.value = v;
+    }
     return;
   }
   const rpe = t.closest('[data-rpe]')?.dataset.rpe;
@@ -189,9 +231,17 @@ function onClick(ev, w) {
   if (li) { openSetEditor(w, li.dataset.set); return; }
 
   switch (act) {
-    case 'focus': ui.activeEx = exId; rerenderSelf(root, w); break;
+    case 'focus': ui.activeEx = ui.activeEx === exId ? null : exId; rerenderSelf(root, w); break;
     case 'add': openPicker(w); break;
     case 'log': logSet(w, exId); break;
+    case 'warmup': {
+      // Switching warm-up on/off re-fills weight/reps from the matching kind of set.
+      const d = draftFor(w, exId);
+      d.warmup = !d.warmup;
+      draftFor(w, exId, true);
+      rerenderSelf(root, w);
+      break;
+    }
     case 'rpe': { const d = draftFor(w, exId); d.showRpe = !d.showRpe; rerenderSelf(root, w); break; }
     case 'up': case 'down': moveExercise(w, exId, act === 'up' ? -1 : 1); break;
     case 'note': editEntryNote(w, exId); break;
@@ -200,6 +250,7 @@ function onClick(ev, w) {
     case 'details': openDetails(w); break;
     case 'finish': finishWorkout(w); break;
     case 'done': go('#history'); break;
+    case 'help': openHelp(w.sets?.length ? 'log' : 'start'); break;
     default:
   }
 }
@@ -207,12 +258,15 @@ function onClick(ev, w) {
 async function logSet(w, exId) {
   unlockAudio();
   const ex = state.exMap.get(exId);
+  const unit = unitOf(ex);
   const d = draftFor(w, exId);
   // Read typed values too, in case an input event was missed.
   const card = document.querySelector(`[data-ex="${CSS.escape(exId)}"]`);
-  for (const f of ['kg', 'reps', 'sec']) {
+  const kgEl = card?.querySelector('[data-field="kg"]');
+  if (kgEl) d.kg = fromDisplay(num(kgEl.value, toDisplay(d.kg, unit)), unit);
+  for (const f of ['reps', 'sec']) {
     const el = card?.querySelector(`[data-field="${f}"]`);
-    if (el) d[f] = num(el.value, d[f]);
+    if (el) d[f] = Math.max(0, Math.round(num(el.value, d[f])));
   }
   let at = isoLocal();
   if (w.end) {
@@ -222,14 +276,18 @@ async function logSet(w, exId) {
     if (toMs(at) > toMs(w.end)) w.end = at;
   }
   const set = { id: uuid(), exerciseId: exId, kg: d.kg, warmup: !!d.warmup, at };
+  if (unit !== 'kg') set.unit = unit; // unit the weight was entered in (kg is still the stored value)
   if (isTimed(ex)) set.sec = d.sec; else set.reps = d.reps;
   if (d.rpe) set.rpe = d.rpe;
   w.sets = [...(w.sets || []), set];
   if (!w.exercises.some((e) => e.exerciseId === exId)) w.exercises.push({ exerciseId: exId, note: '' });
+  const number = setsOf(w, exId).filter((s) => !s.warmup).length;
   draftFor(w, exId, true); // pre-fill the next set before the screen re-renders
   const ok = await persist(w);
   if (!ok) { w.sets = w.sets.filter((s) => s.id !== set.id); draftFor(w, exId, true); return; }
-  if (!w.end && !set.warmup) startRest(state.settings.restTimerSec);
+  const rest = !w.end && !set.warmup && state.settings.restTimerSec > 0;
+  if (rest) startRest(state.settings.restTimerSec);
+  toast(set.warmup ? '✓ Warm-up saved' : `✓ Set ${number} saved${rest ? ' · rest started' : ''}`, 1800);
   if (navigator.vibrate) navigator.vibrate(30);
 }
 
@@ -274,23 +332,28 @@ function openSetEditor(w, setId) {
   if (!s) return;
   const ex = state.exMap.get(s.exerciseId);
   const timed = isTimed(ex);
+  const unit = unitOf(ex);
   const sheet = openSheet(`
     <div class="sheet-head"><h3 class="grow">Edit set · ${esc(exName(s.exerciseId))}</h3><button class="ghost icon-btn" data-x="close">✕</button></div>
     <div class="stack">
       <div class="grid2">
-        <div><label>kg${ex?.type === 'dumbbell' ? ' (per hand)' : ''}</label><input id="kg" inputmode="decimal" value="${fmtKg(s.kg)}"></div>
+        <div><label>Weight, ${unit}${ex?.type === 'dumbbell' ? ' (per hand)' : ''}</label><input id="kg" inputmode="decimal" value="${fmtNum(toDisplay(s.kg, unit))}"></div>
         ${timed ? `<div><label>Seconds</label><input id="sec" inputmode="numeric" value="${s.sec ?? 0}"></div>`
                 : `<div><label>Reps</label><input id="reps" inputmode="numeric" value="${s.reps ?? 0}"></div>`}
       </div>
       <label class="check"><input type="checkbox" id="warm" ${s.warmup ? 'checked' : ''}> Warm-up</label>
-      <div><label>RPE (optional)</label><select id="rpe"><option value="">—</option>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => `<option ${s.rpe === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+      <div><label>How hard? (optional, 10 = max)</label><select id="rpe"><option value="">—</option>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => `<option ${s.rpe === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
       <div><label>Note</label><input id="note" value="${esc(s.note || '')}"></div>
-      <button class="primary big" id="save">Save</button>
+      <button class="go big" id="save">Save changes</button>
       <button class="block danger" id="del">Delete set</button>
     </div>`);
   sheet.onclick = (e) => { if (e.target.closest('[data-x="close"]')) closeSheet(); };
   $('#save', sheet).onclick = async () => {
-    s.kg = num($('#kg', sheet).value, s.kg);
+    const typed = num($('#kg', sheet).value, NaN);
+    if (Number.isFinite(typed) && typed !== toDisplay(s.kg, unit)) {
+      s.kg = fromDisplay(typed, unit);
+      if (unit !== 'kg') s.unit = unit; else delete s.unit;
+    }
     if (timed) s.sec = Math.max(0, Math.round(num($('#sec', sheet).value, s.sec))); else s.reps = Math.max(0, Math.round(num($('#reps', sheet).value, s.reps)));
     s.warmup = $('#warm', sheet).checked;
     const rpe = $('#rpe', sheet).value;

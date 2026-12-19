@@ -9,6 +9,7 @@ import { renderWorkout } from './ui/workout.js';
 import { renderHistory } from './ui/history.js';
 import { renderBody } from './ui/body.js';
 import { renderSettings, renderExerciseManager } from './ui/settings.js';
+import { openHelp, helpSeen } from './ui/help.js';
 
 let waitingWorker = null;
 let updateRequested = false;
@@ -30,11 +31,18 @@ export function route() {
     body: () => renderBody(view),
     settings: () => (arg === 'exercises' ? renderExerciseManager(view) : renderSettings(view)),
   };
+  applyTextSize();
   (screens[tab] || screens.today)();
   const active = activeWorkout();
   setWakeLock(tab === 'workout' && !arg && !!active && state.settings.keepScreenOn);
   updateNav();
   renderBanners();
+}
+
+function applyTextSize() {
+  const size = state.settings?.textSize || 'large';
+  document.documentElement.dataset.size = size;
+  try { localStorage.setItem('gt.textSize', size); } catch { /* ignore */ }
 }
 
 // Re-render the current screen after data changes, unless the user is typing in a field.
@@ -117,6 +125,7 @@ async function main() {
   setAfterSheetClose(rerender);
   store.onChange(() => { if (!sheetOpen()) rerender(); else { updateNav(); renderBanners(); } });
   route();
+  if (!helpSeen() && !state.workouts.length) openHelp('start');
   registerSW();
   requestPersist().catch(() => {});
 }

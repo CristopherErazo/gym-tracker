@@ -1,6 +1,7 @@
 // Everything here is calculated from the log (data rule 1). Nothing is stored.
 import { MUSCLES, RECENT_HOURS } from './constants.js';
 import { toMs, weekStart } from './time.js';
+import { toDisplay, fmtNum } from './units.js';
 
 export const liveWorkouts = (workouts) => workouts.filter((w) => !w.deleted);
 
@@ -70,8 +71,8 @@ export function previousSets(workouts, exerciseId, { excludeWorkoutId = null, be
   return best ? [...best].sort((a, b) => toMs(a.at) - toMs(b.at)) : [];
 }
 
-// "45 × 10, 10, 9" (working sets; consecutive equal weights are grouped).
-export function formatSetsShort(sets, { timed = false } = {}) {
+// "45 × 10, 10, 9" (working sets; consecutive equal weights are grouped). Weights in `unit` (kg or lb).
+export function formatSetsShort(sets, { timed = false, unit = 'kg' } = {}) {
   const work = sets.filter(isWorkingSet);
   if (!work.length) return '';
   const groups = [];
@@ -81,7 +82,7 @@ export function formatSetsShort(sets, { timed = false } = {}) {
     if (g && g.kg === s.kg) g.vals.push(val);
     else groups.push({ kg: s.kg, vals: [val] });
   }
-  return groups.map((g) => `${fmtKg(g.kg)} × ${g.vals.join(', ')}`).join(' · ');
+  return groups.map((g) => `${fmtNum(toDisplay(g.kg, unit))} × ${g.vals.join(', ')}`).join(' · ');
 }
 
 export function fmtKg(kg) {

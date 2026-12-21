@@ -99,3 +99,10 @@ Every decision, dated, with a one-line reason. Newest at the bottom of each sect
 ## v0.2.1: bigger text (2026-12-19)
 
 - Text sizes raised and made relative to the phone's own font setting (percent of the browser default, so Android's font size adds on top): A ≈ 17px, **A+ ≈ 20px (default)**, A++ ≈ 23px, A+++ ≈ 26px (new). Reason: the user still found the text too small. Checked on a 360px-wide phone: no sideways scrolling at any size.
+
+## v0.3.0: developer notes (2026-12-21)
+
+- **Developer mode** (setting `devMode`, off by default) shows a 💡 button on every screen. One tap opens a sheet: text (keyboard dictation works), optional tags (bug / idea / confusing / design), Save. Reason: the user wants to capture ideas mid-workout with minimal effort.
+- **Context is captured automatically** (route, screen, exercise, step, open panel, app version, text size, viewport) so notes can stay short and still be actionable.
+- **New IndexedDB store `feedback`** (IndexedDB version 1 → 2, which only adds the store; existing data untouched). Included in JSON backups and merged on import like other records. No `schemaVersion` change: nothing existing changes meaning.
+- **Export for Claude as Markdown** (share a `.md` file or copy to clipboard): a brief, tag summary, each open note with short id and context. Notes are marked done after a release; never deleted automatically. See `docs/FEEDBACK.md`.

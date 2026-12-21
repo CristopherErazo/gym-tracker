@@ -1,8 +1,8 @@
 // Thin IndexedDB wrapper. The IndexedDB version here describes the *stores*;
 // the data format version is `schemaVersion` in the meta store (data rule 3).
 const DB_NAME = 'gym-tracker';
-const DB_VERSION = 1;
-export const DATA_STORES = ['settings', 'exercises', 'workouts', 'body'];
+const DB_VERSION = 2; // 2: added the feedback store (developer notes)
+export const DATA_STORES = ['settings', 'exercises', 'workouts', 'body', 'feedback'];
 
 let dbp = null;
 

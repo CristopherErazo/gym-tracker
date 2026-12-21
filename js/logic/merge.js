@@ -1,7 +1,7 @@
 // Import merges by id; the newer updatedAt wins. Safe to repeat (data rule 2).
 import { toMs } from './time.js';
 
-export const STORES = ['settings', 'exercises', 'workouts', 'body'];
+export const STORES = ['settings', 'exercises', 'workouts', 'body', 'feedback'];
 
 export function mergeRecords(local = [], incoming = []) {
   const byId = new Map(local.map((r) => [r.id, r]));

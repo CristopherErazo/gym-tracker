@@ -4,6 +4,8 @@ Gym Tracker: an offline-first Progressive Web App for logging gym workouts and s
 
 Long-term vision and roadmap: `docs/VISION.md`. Dated decisions and interview answers: `docs/DECISIONS.md` (add an entry for every new decision).
 
+The user's in-app notes (developer mode) arrive as a Markdown export: handle them as described in `docs/FEEDBACK.md`.
+
 ## Architecture
 
 - Plain HTML, CSS and JavaScript (ES modules). **No framework, no build step, no backend, no runtime npm dependencies, no CDNs.** Third-party code is copied into `vendor/`.

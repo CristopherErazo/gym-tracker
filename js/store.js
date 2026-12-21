@@ -15,6 +15,7 @@ export const state = {
   exercises: [], // user records: own exercises + overlays on library entries
   workouts: [],
   body: [],
+  feedback: [], // developer-mode notes about the app (not training data)
   meta: {},
   exMap: new Map(),
   readOnly: false,
@@ -54,6 +55,7 @@ export async function init() {
   state.exercises = data.exercises;
   state.workouts = data.workouts;
   state.body = data.body;
+  state.feedback = data.feedback || [];
   const stored = data.settings.find((s) => s.id === SETTINGS_ID);
   // Defaults fill in fields that older records don't have (missing = unknown, data rule 5).
   // Unsaved defaults get the oldest possible timestamp so imported settings always win over them.
@@ -69,7 +71,7 @@ function assertWritable() {
   if (state.readOnly) throw new Error(state.readOnlyReason);
 }
 
-const LIST = { exercises: 'exercises', workouts: 'workouts', body: 'body' };
+const LIST = { exercises: 'exercises', workouts: 'workouts', body: 'body', feedback: 'feedback' };
 
 // Save one record: stamps updatedAt, writes to IndexedDB, updates memory.
 export async function save(store, record) {
@@ -106,6 +108,7 @@ export function dataForExport() {
     exercises: state.exercises,
     workouts: state.workouts,
     body: state.body,
+    feedback: state.feedback,
   };
 }
 
@@ -117,6 +120,7 @@ export async function applyImport(toWrite) {
   state.exercises = data.exercises;
   state.workouts = data.workouts;
   state.body = data.body;
+  state.feedback = data.feedback || [];
   const s = data.settings.find((x) => x.id === SETTINGS_ID);
   if (s) state.settings = { ...defaultSettings(NEVER), ...s };
   rebuildExMap();

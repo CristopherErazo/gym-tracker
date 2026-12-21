@@ -253,3 +253,12 @@ details.fold > .body { padding: 0 1rem 1rem; }
 .ex-row { display: flex; align-items: center; gap: .6rem; }
 .ex-row .grow { cursor: pointer; }
 .ex-sum { font-size: .9rem; color: var(--muted); margin-top: .2rem; }
+
+/* Developer mode notes button */
+#fab {
+  position: fixed; right: .9rem; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + .9rem); z-index: 25;
+  width: 3.6rem; height: 3.6rem; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.6rem;
+  background: var(--warn-bg); border: 2px solid var(--warn); box-shadow: 0 4px 14px rgba(0,0,0,.25);
+}
+body.has-rest:not(.rest-big) #fab { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 5.3rem); }
+body.dev main { padding-bottom: 4.5rem; }

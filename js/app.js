@@ -10,6 +10,7 @@ import { renderHistory } from './ui/history.js';
 import { renderBody } from './ui/body.js';
 import { renderSettings, renderExerciseManager } from './ui/settings.js';
 import { openHelp, helpSeen } from './ui/help.js';
+import { renderNotes, updateFab, initFab } from './ui/feedback.js';
 
 let waitingWorker = null;
 let updateRequested = false;
@@ -31,9 +32,10 @@ export function route() {
     workout: () => renderWorkout(view, arg, arg2),
     history: () => renderHistory(view),
     body: () => renderBody(view),
-    settings: () => (arg === 'exercises' ? renderExerciseManager(view) : renderSettings(view)),
+    settings: () => (arg === 'exercises' ? renderExerciseManager(view) : arg === 'notes' ? renderNotes(view) : renderSettings(view)),
   };
   applyTextSize();
+  updateFab();
   (screens[tab] || screens.today)();
   const active = activeWorkout();
   setWakeLock(tab === 'workout' && (!arg || arg === 'now') && !!active && state.settings.keepScreenOn);
@@ -105,6 +107,7 @@ async function requestPersist() {
 
 async function main() {
   initTimer(() => state.settings || {});
+  initFab();
   $('#banners').addEventListener('click', (e) => {
     const a = e.target.closest('[data-banner]')?.dataset.banner;
     if (a === 'export') safely(exportJson);

@@ -36,7 +36,7 @@ export function defaultSettings(now) {
     weekStartsOn: 1, // Monday
     weeklyTargetDefault: 8,
     weeklyTargets: {}, // per-muscle overrides: { chest: 10 }
-    textSize: 'large', // normal | large | xl | xxl
+    textSize: 'large', // normal | large | xl (old xxl is shown as xl)
     devMode: false, // shows the 💡 notes button
     defaultTargetSets: 4, // planned working sets per exercise unless the exercise has its own targetSets
   };

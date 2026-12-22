@@ -122,3 +122,7 @@ From the user's notes export of 2026-12-22 (note ids in brackets) and their answ
 - **Louder rest alarm** [650db63b]: square-wave tones near full volume, two rounds of three (≈2 s), through a compressor. The phone's media volume still applies.
 - **Tiny text** [22093a1a]: every note reported a 980px-wide screen, which is Chrome's "Desktop site" mode (it ignores the phone layout, so text size changes the page width instead). The app now shows a banner telling the user to untick it.
 - **Data**: only new optional fields; `schemaVersion` stays 1 and older data needs no migration. Older app versions ignore the new fields.
+
+## v0.4.1: smaller text sizes (2026-12-22)
+
+- With Chrome's "Desktop site" mode turned off, the earlier sizes (picked while that mode shrank everything) were far too big. Now three sizes: **A ≈ 14px, A+ ≈ 16px (default), A++ ≈ 18px**. The old A+++ (`xxl`) is no longer offered; a saved `xxl` is shown as A++. No data change.

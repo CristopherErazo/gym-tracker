@@ -1,10 +1,9 @@
 /* Sizes are in rem so the whole UI scales with Settings → Text size (font-size on <html>). */
 /* Percentages so Android's own font-size setting still adds on top. 100% = 16px by default. */
 html { font-size: 125%; }
-html[data-size="normal"] { font-size: 106.25%; }  /* ~17px */
-html[data-size="large"] { font-size: 125%; }      /* ~20px (default) */
-html[data-size="xl"] { font-size: 143.75%; }      /* ~23px */
-html[data-size="xxl"] { font-size: 162.5%; }      /* ~26px */
+html[data-size="normal"] { font-size: 87.5%; }   /* A   ~14px */
+html[data-size="large"] { font-size: 100%; }      /* A+  ~16px (default) */
+html[data-size="xl"], html[data-size="xxl"] { font-size: 112.5%; } /* A++ ~18px; old "xxl" (A+++) is shown as A++ */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 :root {

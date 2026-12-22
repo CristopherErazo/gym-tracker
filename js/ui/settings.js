@@ -20,7 +20,7 @@ export function renderSettings(root) {
     <h2>Display</h2>
     <div class="card stack">
       <label style="margin:0">Text size (A+ is the default)</label>
-      <div class="seg">${[['normal', 'A'], ['large', 'A+'], ['xl', 'A++'], ['xxl', 'A+++']].map(([v, l]) => `<button data-size="${v}" class="${(s.textSize || 'large') === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="seg">${[['normal', 'A'], ['large', 'A+'], ['xl', 'A++']].map(([v, l]) => `<button data-size="${v}" class="${((s.textSize === 'xxl' ? 'xl' : s.textSize) || 'large') === v ? 'on' : ''}">${l}</button>`).join('')}</div>
       <button class="block" data-act="help">📖 How it works (guide)</button>
       <p class="small muted">Weight unit (kg or lb) is chosen per exercise: use the kg | lb switch while logging, or ✎ Exercise.</p>
     </div>

@@ -1,2 +1,2 @@
 // Must match CACHE_VERSION in sw.js. Bump both on every release.
-export const APP_VERSION = '0.4.0';
+export const APP_VERSION = '0.4.1';

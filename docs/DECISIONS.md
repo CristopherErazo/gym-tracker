@@ -106,3 +106,19 @@ Every decision, dated, with a one-line reason. Newest at the bottom of each sect
 - **Context is captured automatically** (route, screen, exercise, step, open panel, app version, text size, viewport) so notes can stay short and still be actionable.
 - **New IndexedDB store `feedback`** (IndexedDB version 1 → 2, which only adds the store; existing data untouched). Included in JSON backups and merged on import like other records. No `schemaVersion` change: nothing existing changes meaning.
 - **Export for Claude as Markdown** (share a `.md` file or copy to clipboard): a brief, tag summary, each open note with short id and context. Notes are marked done after a release; never deleted automatically. See `docs/FEEDBACK.md`.
+
+## v0.4.0: notes from the gym (2026-12-22)
+
+From the user's notes export of 2026-12-22 (note ids in brackets) and their answers:
+
+- **Sets per exercise** [9f701575, 4defacb4]. Each exercise has a planned number of working sets: **4 by default** (setting `defaultTargetSets`), changeable on the setup screen and then **remembered per exercise** (new optional field `exercise.targetSets`, also on library overlays). Progress dots and "Set 2 of 4" show it like a checklist. "Sets planned today" in More options changes it for today only.
+- **After the last planned set: no rest timer**, a green "Exercise complete" screen with a big "Next: <exercise> ›" (the next unfinished exercise in the list, otherwise the add list), plus "One more set" and "All exercises". "Exercise done" became "Finish early". Reason: the app shouldn't keep adding sets or make the user skip the rest.
+- **Machine setup is no longer lost** [115bd5ba, 8ce24bc4]. Bug: changing kg/lb on the setup screen re-drew it and wiped the typed setup. The typed text now lives in the screen's draft and survives re-draws.
+- **Two notes, clearer names** [3a60f2be]: 📌 **Machine setup** = remembered on the exercise and shown every time (seat, pads, pin); 📝 **Note for today** = only for this workout. The 📌 line on the sets screen is tappable to edit it without leaving.
+- **Assisted machines** [69ae4300] are shown as a positive **"Assistance"** with "less = stronger" (e.g. "27.5 kg assist"). Still **stored as negative kg** (data rule 7), so nothing changes in the data.
+- **Cardio** [4621f331]: new exercise kind `measure: "cardio"` (library: Treadmill, Stationary bike, Elliptical, Rowing machine; or tick "Cardio" when creating one). One entry with optional time, distance (km), speed (km/h), incline (%), calories and average heart rate, stored on the set as new optional fields `sec`, `distanceKm`, `speedKmh`, `inclinePct`, `kcal`, `hrAvg` (and `kg: 0`). Cardio doesn't count as sets for muscles or the "sets" total; the summary shows cardio minutes. The empty workout offers "🏃 Warming up on the treadmill? Log it". CSV export gets matching columns.
+- **Weigh-in reminder** [d3e332b9]: at the start of a workout, a card asks for today's body weight until it's logged that day or "Not today" is tapped (remembered for the day only, in localStorage).
+- **Workout clock** [f464f5c7]: a live ⏱ m:ss clock (h:mm:ss after an hour) on the workout list and on every exercise screen.
+- **Louder rest alarm** [650db63b]: square-wave tones near full volume, two rounds of three (≈2 s), through a compressor. The phone's media volume still applies.
+- **Tiny text** [22093a1a]: every note reported a 980px-wide screen, which is Chrome's "Desktop site" mode (it ignores the phone layout, so text size changes the page width instead). The app now shows a banner telling the user to untick it.
+- **Data**: only new optional fields; `schemaVersion` stays 1 and older data needs no migration. Older app versions ignore the new fields.

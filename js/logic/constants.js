@@ -38,5 +38,6 @@ export function defaultSettings(now) {
     weeklyTargets: {}, // per-muscle overrides: { chest: 10 }
     textSize: 'large', // normal | large | xl | xxl
     devMode: false, // shows the 💡 notes button
+    defaultTargetSets: 4, // planned working sets per exercise unless the exercise has its own targetSets
   };
 }

@@ -75,7 +75,7 @@ test('exercise library is valid and IDs are unique', () => {
     assert.ok(!ids.has(e.id), `duplicate ${e.id}`);
     ids.add(e.id);
     assert.ok(EXERCISE_TYPES.includes(e.type), e.id);
-    assert.ok(e.primaryMuscles.length > 0, e.id);
+    assert.ok(e.primaryMuscles.length > 0 || e.measure === 'cardio', e.id); // cardio doesn't count toward muscle sets
     for (const m of [...e.primaryMuscles, ...e.secondaryMuscles]) assert.ok(MUSCLES.includes(m), `${e.id}: ${m}`);
   }
   for (const m of MUSCLES) assert.ok(lib.some((e) => e.primaryMuscles.includes(m)), `no exercise for ${m}`);

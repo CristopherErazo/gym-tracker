@@ -39,3 +39,15 @@ Before testing a release that changes the data format: **export a backup first**
 ## Pounds
 - [ ] On an exercise, switch kg | lb: the weight converts, "Last time" shows in lb, next session pre-fills in lb.
 - [ ] Today and CSV still work (CSV has kg plus the entered unit).
+
+## Sets, cardio and reminders (v0.4)
+
+- [ ] Start a workout: the ⚖️ weigh-in card shows; save a weight → it disappears and appears on Body. "Not today" hides it until tomorrow.
+- [ ] The ⏱ clock counts every second on the list and on an exercise.
+- [ ] Setup: type a machine setup, switch kg → lb → kg: the text is still there. Set sets to 3, Start sets → "Set 1 of 3" and 📌 line.
+- [ ] Sets 1–2 start the rest; set 3 shows "Exercise complete" with no rest. "One more set" → "Set 4 of 4". "Next: …" opens the next unfinished exercise.
+- [ ] Next workout: the same exercise starts with 3 sets and the machine setup filled in.
+- [ ] Assisted pull-up: label "Assistance (less = stronger)", value positive, history shows "assist 30 × 8".
+- [ ] Treadmill: fill only time and distance, save → complete screen, no rest. Overview shows "12 min · 1.6 km".
+- [ ] Rest alarm is clearly audible with media volume at half.
+- [ ] Chrome ⋮ → tick Desktop site → banner "Text looks tiny?" appears; untick → gone.

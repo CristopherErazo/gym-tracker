@@ -2,6 +2,7 @@
 import { MUSCLES, RECENT_HOURS } from './constants.js';
 import { toMs, weekStart } from './time.js';
 import { toDisplay, fmtNum } from './units.js';
+import { isCardio, cardioText } from './cardio.js';
 
 export const liveWorkouts = (workouts) => workouts.filter((w) => !w.deleted);
 
@@ -72,9 +73,10 @@ export function previousSets(workouts, exerciseId, { excludeWorkoutId = null, be
 }
 
 // "45 × 10, 10, 9" (working sets; consecutive equal weights are grouped). Weights in `unit` (kg or lb).
-export function formatSetsShort(sets, { timed = false, unit = 'kg' } = {}) {
+export function formatSetsShort(sets, { timed = false, unit = 'kg', assisted = false, cardio = false } = {}) {
   const work = sets.filter(isWorkingSet);
   if (!work.length) return '';
+  if (cardio) return work.map(cardioText).join(' | ');
   const groups = [];
   for (const s of work) {
     const val = timed ? `${s.sec ?? 0}s` : `${s.reps ?? 0}`;
@@ -82,7 +84,8 @@ export function formatSetsShort(sets, { timed = false, unit = 'kg' } = {}) {
     if (g && g.kg === s.kg) g.vals.push(val);
     else groups.push({ kg: s.kg, vals: [val] });
   }
-  return groups.map((g) => `${fmtNum(toDisplay(g.kg, unit))} × ${g.vals.join(', ')}`).join(' · ');
+  const w = (kg) => { const v = toDisplay(kg, unit) * (assisted ? -1 : 1); return fmtNum(v === 0 ? 0 : v); };
+  return groups.map((g) => `${assisted ? 'assist ' : ''}${w(g.kg)} × ${g.vals.join(', ')}`).join(' · ');
 }
 
 export function fmtKg(kg) {
@@ -106,20 +109,36 @@ export function workoutSummary(w, exMap) {
   const muscles = new Set();
   const exIds = new Set();
   let volume = 0;
+  let strengthSets = 0;
+  let cardioSec = 0;
   for (const s of work) {
     exIds.add(s.exerciseId);
     const ex = exMap.get(s.exerciseId);
+    if (isCardio(ex)) { cardioSec += Number(s.sec) || 0; continue; }
+    strengthSets++;
     for (const m of ex?.primaryMuscles || []) muscles.add(m);
     if (s.kg > 0 && s.reps > 0) volume += s.kg * s.reps;
   }
   const startMs = toMs(w.start);
   const endMs = w.end ? toMs(w.end) : Date.now();
   return {
-    workingSets: work.length,
+    workingSets: strengthSets, // cardio entries are not counted as sets
+    cardioSec,
     warmupSets: (w.sets || []).length - work.length,
     exercises: exIds.size,
     muscles: MUSCLES.filter((m) => muscles.has(m)),
     durationMs: endMs - startMs,
     volumeKg: Math.round(volume),
   };
+}
+
+export const DEFAULT_TARGET_SETS = 4;
+
+// Planned working sets for an exercise: its own target, else the settings default, else 4. Cardio: 1 entry.
+export function targetSetsFor(ex, settings) {
+  if (isCardio(ex)) return 1;
+  const own = Number(ex?.targetSets);
+  if (Number.isInteger(own) && own > 0) return own;
+  const def = Number(settings?.defaultTargetSets);
+  return Number.isInteger(def) && def > 0 ? def : DEFAULT_TARGET_SETS;
 }

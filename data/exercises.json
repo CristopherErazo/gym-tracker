@@ -541,6 +541,54 @@
    "source": "library",
    "archived": false,
    "fedbId": "Hanging_Leg_Raise"
+  },
+  {
+   "id": "lib-treadmill",
+   "updatedAt": "2026-12-22T00:00:00+01:00",
+   "name": "Treadmill",
+   "type": "machine",
+   "primaryMuscles": [],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "measure": "cardio"
+  },
+  {
+   "id": "lib-stationary-bike",
+   "updatedAt": "2026-12-22T00:00:00+01:00",
+   "name": "Stationary bike",
+   "type": "machine",
+   "primaryMuscles": [],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "measure": "cardio"
+  },
+  {
+   "id": "lib-elliptical",
+   "updatedAt": "2026-12-22T00:00:00+01:00",
+   "name": "Elliptical",
+   "type": "machine",
+   "primaryMuscles": [],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "measure": "cardio"
+  },
+  {
+   "id": "lib-rowing-machine",
+   "updatedAt": "2026-12-22T00:00:00+01:00",
+   "name": "Rowing machine",
+   "type": "machine",
+   "primaryMuscles": [],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "measure": "cardio"
   }
  ]
 }

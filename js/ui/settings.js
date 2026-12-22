@@ -40,6 +40,8 @@ export function renderSettings(root) {
     <div class="card stack">
       <div class="row"><label class="grow" style="margin:0;color:var(--text)">Default rest (seconds)</label>
         <input style="width:6rem;text-align:center" data-set="restTimerSec" inputmode="numeric" value="${s.restTimerSec}"></div>
+      <div class="row"><label class="grow" style="margin:0;color:var(--text)">Sets per exercise (default; each exercise can have its own)</label>
+        <input style="width:6rem;text-align:center" data-set="defaultTargetSets" inputmode="numeric" value="${s.defaultTargetSets ?? 4}"></div>
       <label class="check"><input type="checkbox" data-set="restBeep" ${s.restBeep ? 'checked' : ''}> Beep when rest ends (vibration is always on)</label>
       ${wakeLockSupported() ? `<label class="check"><input type="checkbox" data-set="keepScreenOn" ${s.keepScreenOn ? 'checked' : ''}> Keep screen on during a workout</label>` : ''}
       ${'Notification' in window ? `<label class="check"><input type="checkbox" data-set="restNotify" ${s.restNotify ? 'checked' : ''}> Notify when rest ends while the app is in the background</label>` : ''}
@@ -104,7 +106,8 @@ export function renderSettings(root) {
         await saveSettings({ [key]: t.checked });
       } else {
         const v = Math.round(num(t.value, s[key]));
-        await saveSettings({ [key]: Math.max(0, Math.min(900, v)) });
+        const [lo, hi] = key === 'defaultTargetSets' ? [1, 20] : [0, 900];
+        await saveSettings({ [key]: Math.max(lo, Math.min(hi, v)) });
       }
     } else if (t.dataset.eq) {
       const eq = $$('[data-eq]', root).filter((x) => x.checked).map((x) => x.dataset.eq);

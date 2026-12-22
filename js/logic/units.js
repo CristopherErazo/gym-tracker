@@ -27,3 +27,19 @@ export function stepFor(ex) {
   if (unitOf(ex) === 'lb') return bodyweight ? 2.5 : 5;
   return bodyweight || ex?.type === 'dumbbell' ? 1 : 2.5;
 }
+
+// Assisted exercises (assisted pull-up, dips): stored as negative kg (data rule 7),
+// shown to the user as a positive "assistance" number, where less means stronger.
+export const isAssisted = (ex) => !!ex?.assisted;
+
+// Stored kg → number shown on screen for this exercise (unit and assistance applied).
+export function shownWeight(kg, ex) {
+  const v = toDisplay(kg, unitOf(ex));
+  const out = isAssisted(ex) ? -v : v;
+  return out === 0 ? 0 : out; // no "-0"
+}
+
+// Number typed on screen → kg to store for this exercise.
+export const storedWeight = (value, ex) => fromDisplay(isAssisted(ex) ? -(Number(value) || 0) : value, unitOf(ex));
+
+export const fmtLoad = (kg, ex) => `${fmtNum(shownWeight(kg, ex))} ${unitOf(ex)}${isAssisted(ex) ? ' assist' : ''}`;

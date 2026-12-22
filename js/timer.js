@@ -43,17 +43,24 @@ export function unlockAudio() {
 function beep() {
   if (!audio || !getSettings().restBeep) return;
   try {
+    // Loud: square waves near full volume, two rounds of three tones (about 2 s).
+    // A compressor keeps it from clipping. The phone's media volume still applies.
     const t = audio.currentTime;
-    for (const [i, f] of [[0, 880], [0.25, 880], [0.5, 1320]]) {
+    const comp = audio.createDynamicsCompressor();
+    comp.connect(audio.destination);
+    const tones = [[0, 1047], [0.3, 1047], [0.6, 1568], [1.2, 1047], [1.5, 1047], [1.8, 1568]];
+    for (const [i, f] of tones) {
       const o = audio.createOscillator();
       const g = audio.createGain();
+      o.type = 'square';
       o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t + i);
-      g.gain.exponentialRampToValueAtTime(0.3, t + i + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + i + 0.18);
-      o.connect(g).connect(audio.destination);
+      g.gain.exponentialRampToValueAtTime(0.9, t + i + 0.01);
+      g.gain.setValueAtTime(0.9, t + i + 0.2);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i + 0.26);
+      o.connect(g).connect(comp);
       o.start(t + i);
-      o.stop(t + i + 0.2);
+      o.stop(t + i + 0.28);
     }
   } catch { /* ignore */ }
 }

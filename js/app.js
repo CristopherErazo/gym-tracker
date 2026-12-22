@@ -72,6 +72,13 @@ function renderBanners() {
     const txt = last ? `Last backup ${Math.floor((Date.now() - new Date(last)) / 86400000)} days ago.` : 'No backup yet.';
     out.push(`<div class="banner warn"><span class="grow">${txt} Your data lives only on this phone.</span><button data-banner="export">Export</button></div>`);
   }
+  // Chrome's "Desktop site" mode makes a phone pretend to be a 980px-wide screen: everything looks tiny
+  // and text size can't help. Touch screen + very wide layout = almost certainly that mode.
+  const touchOnly = matchMedia('(pointer: coarse)').matches;
+  const desktopUA = !/Android|iPhone|iPad|Mobile/.test(navigator.userAgent);
+  if (touchOnly && window.innerWidth >= 900 && (screen.width < 900 || desktopUA)) {
+    out.push(`<div class="banner warn"><span class="grow"><b>Text looks tiny?</b> Chrome's “Desktop site” is on. Tap Chrome's ⋮ menu and untick <b>Desktop site</b>.</span></div>`);
+  }
   const el = $('#banners');
   const html = out.join('');
   if (el.dataset.html !== html) { el.innerHTML = html; el.dataset.html = html; }

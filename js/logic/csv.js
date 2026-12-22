@@ -14,6 +14,7 @@ export const SETS_HEADER = [
   'workout_id', 'workout_start', 'workout_end', 'set_id', 'at', 'exercise_id', 'exercise_name',
   'exercise_type', 'primary_muscles', 'secondary_muscles', 'kg', 'reps', 'sec', 'warmup', 'rpe', 'note',
   'entered_unit', 'weight_in_entered_unit',
+  'distance_km', 'speed_kmh', 'incline_pct', 'kcal', 'hr_avg',
 ];
 
 // One row per set, oldest first. Deleted workouts are left out.
@@ -29,6 +30,7 @@ export function setsCsv(workouts, exMap) {
         ex?.primaryMuscles ?? [], ex?.secondaryMuscles ?? [], s.kg ?? '', s.reps ?? '', s.sec ?? '',
         s.warmup ? 1 : 0, s.rpe ?? '', s.note ?? '',
         s.unit ?? 'kg', toDisplay(s.kg, s.unit ?? 'kg'),
+        s.distanceKm ?? '', s.speedKmh ?? '', s.inclinePct ?? '', s.kcal ?? '', s.hrAvg ?? '',
       ]);
     }
   }

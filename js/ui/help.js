@@ -9,22 +9,22 @@ const SECTIONS = {
     html: `<ol class="steps">
       <li><span><b>Tap “Start workout”</b>when you arrive at the gym (on Today).</span></li>
       <li><span><b>Add an exercise</b>Search by name or tap a muscle. Missing one? “New exercise” takes 15 seconds.</span></li>
-      <li><span><b>Setup</b>Write the machine setting (seat, pads…), choose weight and reps once, tap “Start sets”.</span></li>
+      <li><span><b>Setup</b>Write the 📌 machine setup (seat, pads…), choose weight, reps and number of sets (4 by default), tap “Start sets”.</span></li>
       <li class="c-go"><span><b>Do a set, tap the big green “Done”</b>The same weight and reps are used for the next set.</span></li>
       <li class="c-rest"><span><b>Rest</b>The screen shows a big timer. The phone vibrates when it's time for the next set.</span></li>
-      <li><span><b>Next exercise</b>Tap “Next exercise” and repeat.</span></li>
+      <li><span><b>Exercise complete</b>After the last set there's no rest timer: tap “Next exercise”. Need an extra set? Tap “One more set”.</span></li>
       <li class="c-go"><span><b>Finish</b>Back in the list, tap “Finish workout”. Today then shows what you trained this week.</span></li>
     </ol>`,
   },
   log: {
     title: 'During an exercise',
     html: `<ol class="steps">
-      <li><span><b>Setup (once)</b>The blue box shows what you did last time. Note the machine setting and choose weight and reps.</span></li>
-      <li class="c-go"><span><b>Sets</b>The screen shows only the next set and a big green Done button.</span></li>
+      <li><span><b>Setup (once)</b>The blue box shows what you did last time. 📌 Machine setup is remembered for next time. Choose weight, reps and sets.</span></li>
+      <li class="c-go"><span><b>Sets</b>The screen shows the next set (e.g. “Set 2 of 4”), dots for your progress and a big green Done button.</span></li>
       <li class="c-rest"><span><b>Rest</b>Big countdown. −15 / +15 / Skip if you need.</span></li>
       <li class="c-warn"><span><b>Need to change something?</b>Open “Change weight / reps” (e.g. heavier, or fewer reps). Tap a finished set to fix it.</span></li>
     </ol>
-    <p class="small muted">Weight: dumbbells per hand (2 × 20 kg → 20). Machines can show kg or lb: use the kg | lb switch. Assisted pull-ups: assistance as negative weight.</p>`,
+    <p class="small muted">Weight: dumbbells per hand (2 × 20 kg → 20). Machines can show kg or lb: use the kg | lb switch. Assisted machines: enter the assistance; less assistance = stronger. 📌 Machine setup is remembered; 📝 Note for today is only for this workout.</p>`,
   },
   today: {
     title: 'The Today screen',

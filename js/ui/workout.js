@@ -305,6 +305,8 @@ function renderFocus(root, w, exId) {
         <div>${weightBlock(ex, d)}</div>
         <div><div class="field-lbl"><span>Sets <span class="muted small" style="text-transform:none;letter-spacing:0">(remembered)</span></span></div>
           <div class="stepper"><button data-step="target:-1" aria-label="Fewer sets">−</button><input data-field="target" inputmode="numeric" value="${d.target}" aria-label="Sets planned"><button data-step="target:1" aria-label="More sets">+</button></div></div>
+        <div class="options"><button class="toggle-chip warm${d.warmupFirst ? ' on' : ''}" data-act="warmup-first" aria-pressed="${!!d.warmupFirst}">${d.warmupFirst ? '✓ ' : ''}🔥 Start with a warm-up set</button>
+          <button class="info-btn ghost" data-tip="warmup" aria-label="About warm-up">ⓘ</button></div>
         <p class="hint">These values are used for every set. You can still change them between sets.</p>
       </div>
       <button class="primary huge" data-act="start-sets">Start sets ›</button>`;
@@ -356,12 +358,13 @@ function renderFocus(root, w, exId) {
         <div class="label">${fired ? '⏰ Rest over · ' : ''}${esc(nextLabel)}</div>
         <div class="value">${target}</div>
         ${dots}
+        ${working === 0 ? `<button class="toggle-chip warm${d.warmup ? ' on' : ''}" data-act="warmup" aria-pressed="${d.warmup}" style="margin-top:.6rem">${d.warmup ? '✓ 🔥 Warm-up set · tap for a real set' : '🔥 Make this a warm-up set'}</button>` : ''}
         ${setupLine}
         ${todayLine}
         ${doneSets}
       </div>
       <button class="go huge" data-act="log">✓ Done · save ${d.warmup ? 'warm-up' : working + 1 >= d.target ? `last set (${working + 1})` : `set ${working + 1}`}</button>
-      <p class="hint" style="text-align:center">${working ? 'Tap a set above to fix it.' : 'Do the set, then tap Done. The rest timer starts by itself.'}</p>
+      <p class="hint" style="text-align:center">${d.warmup ? 'Warm-ups are saved but not counted, and don\'t start the rest timer.' : working ? 'Tap a set above to fix it.' : 'Do the set, then tap Done. The rest timer starts by itself.'}</p>
       ${changeFold()}
       ${moreFold}
       <div class="grid2" style="margin-top:.4rem">
@@ -400,6 +403,17 @@ function renderFocus(root, w, exId) {
     const f = ev.target.dataset.field;
     if (f && f !== 'setupNote' && !f.startsWith('c:') && !needsSetup(w, exId)) rerenderFocus(root, w, exId);
   };
+}
+
+// Next set becomes a warm-up: remember the working values (restored after it) and suggest about half the weight.
+function startWarmup(d, ex) {
+  d.work = { kg: d.kg, reps: d.reps, sec: d.sec };
+  d.warmup = true;
+  if (d.kg > 0 && !isAssisted(ex)) {
+    const step = stepFor(ex);
+    const half = Math.max(0, Math.round(shownWeight(d.kg, ex) / 2 / step) * step);
+    d.kg = storedWeight(half, ex);
+  }
 }
 
 const clampTarget = (n) => Math.max(1, Math.min(20, Math.round(Number(n) || 1)));
@@ -510,6 +524,7 @@ async function onFocusClick(ev, root, w, exId) {
       if (note !== (ex?.notes || '')) patch.notes = note;
       if (d.target !== targetSetsFor(ex, state.settings)) patch.targetSets = d.target;
       ui.setupDone.add(setupKey(w, exId));
+      if (d.warmupFirst && !d.warmup) startWarmup(d, ex);
       if (Object.keys(patch).length) await patchExercise(exId, patch);
       unlockAudio();
       renderFocus(root, w, exId);
@@ -518,8 +533,13 @@ async function onFocusClick(ev, root, w, exId) {
     case 'log': readInputs(root, w, exId); logSet(w, exId); break;
     case 'warmup':
       readInputs(root, w, exId);
-      if (!d.warmup) { d.work = { kg: d.kg, reps: d.reps, sec: d.sec }; d.warmup = true; } else { Object.assign(d, d.work || {}); d.warmup = false; d.work = null; }
+      if (!d.warmup) startWarmup(d, ex); else { Object.assign(d, d.work || {}); d.warmup = false; d.work = null; }
       rerenderFocus(root, w, exId);
+      break;
+    case 'warmup-first':
+      readInputs(root, w, exId);
+      d.warmupFirst = !d.warmupFirst;
+      renderFocus(root, w, exId);
       break;
     case 'rest-add': addRest(15); break;
     case 'rest-sub': addRest(-15); break;

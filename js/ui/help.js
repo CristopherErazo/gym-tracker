@@ -65,7 +65,7 @@ export const helpSeen = () => localStorage.getItem(SEEN) === '1';
 
 // Short inline explanations for the ⓘ buttons.
 export const TIPS = {
-  warmup: 'Warm-up: light sets before the real ones. Saved, but not counted and no rest timer.',
+  warmup: 'Warm-up: a light set before the real ones (starts at about half the weight; change it if you like). Saved, but not counted and no rest timer.',
   rpe: 'How hard? 10 = no more reps possible, 8 = about 2 left. Optional.',
   unit: 'Shows this exercise in kg or lb (e.g. a machine labeled in lb). Saved for next time.',
 };

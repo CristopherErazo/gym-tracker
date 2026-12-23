@@ -126,3 +126,8 @@ From the user's notes export of 2026-12-22 (note ids in brackets) and their answ
 ## v0.4.1: smaller text sizes (2026-12-22)
 
 - With Chrome's "Desktop site" mode turned off, the earlier sizes (picked while that mode shrank everything) were far too big. Now three sizes: **A ≈ 14px, A+ ≈ 16px (default), A++ ≈ 18px**. The old A+++ (`xxl`) is no longer offered; a saved `xxl` is shown as A++. No data change.
+
+## v0.4.2: warm-up first, softer beep with volume (2026-12-23)
+
+- **Warm-up as the first set** [769407bd]: "🔥 Start with a warm-up set" on the setup screen, and a visible "🔥 Make this a warm-up set" button on the sets screen until the first working set is saved (it was hidden in More options). A warm-up starts at about half the working weight (rounded to the exercise's step; assisted exercises keep their value), doesn't count, starts no rest timer, and afterwards the working values come back.
+- **Rest beep** [c27dcc47]: the v0.4.0 loud square-wave alarm was annoying. Back to the original three soft tones, now with a **Beep volume** setting (`restVolume`, 0–100, default 60; 30 = the original loudness) and a 🔊 Test button in Settings → Workout. No data change.

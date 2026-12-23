@@ -51,3 +51,5 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Treadmill: fill only time and distance, save → complete screen, no rest. Overview shows "12 min · 1.6 km".
 - [ ] Rest alarm is clearly audible with media volume at half.
 - [ ] Chrome ⋮ → tick Desktop site → banner "Text looks tiny?" appears; untick → gone.
+- [ ] Settings → Workout: move Beep volume, tap 🔊 Test: three soft tones, louder at 100%, silent at 0%.
+- [ ] Setup: tick "🔥 Start with a warm-up set" → first set shows "Warm-up set" at about half the weight; after saving it, no rest timer and Set 1 is back at the working weight.

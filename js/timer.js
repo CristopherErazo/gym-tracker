@@ -40,29 +40,37 @@ export function unlockAudio() {
   } catch { /* no audio */ }
 }
 
-function beep() {
-  if (!audio || !getSettings().restBeep) return;
+// Volume setting 0–100 → gain. 30 is the original (0.3) loudness; 100 is about 3× that.
+const gainFor = (vol) => Math.max(0, Math.min(100, Number(vol ?? 60))) / 100;
+
+// Three soft sine tones (the original sound), at the chosen volume. The phone's media volume still applies.
+function playTones(gain) {
+  if (!audio || gain <= 0) return;
   try {
-    // Loud: square waves near full volume, two rounds of three tones (about 2 s).
-    // A compressor keeps it from clipping. The phone's media volume still applies.
     const t = audio.currentTime;
-    const comp = audio.createDynamicsCompressor();
-    comp.connect(audio.destination);
-    const tones = [[0, 1047], [0.3, 1047], [0.6, 1568], [1.2, 1047], [1.5, 1047], [1.8, 1568]];
-    for (const [i, f] of tones) {
+    for (const [i, f] of [[0, 880], [0.25, 880], [0.5, 1320]]) {
       const o = audio.createOscillator();
       const g = audio.createGain();
-      o.type = 'square';
       o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t + i);
-      g.gain.exponentialRampToValueAtTime(0.9, t + i + 0.01);
-      g.gain.setValueAtTime(0.9, t + i + 0.2);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + i + 0.26);
-      o.connect(g).connect(comp);
+      g.gain.exponentialRampToValueAtTime(gain, t + i + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i + 0.18);
+      o.connect(g).connect(audio.destination);
       o.start(t + i);
-      o.stop(t + i + 0.28);
+      o.stop(t + i + 0.2);
     }
   } catch { /* ignore */ }
+}
+
+function beep() {
+  const s = getSettings();
+  if (s.restBeep) playTones(gainFor(s.restVolume));
+}
+
+// Settings → "Test sound" (called from a tap, so audio is allowed).
+export function testBeep(vol) {
+  unlockAudio();
+  playTones(gainFor(vol));
 }
 
 async function notify() {

@@ -53,3 +53,13 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Chrome ⋮ → tick Desktop site → banner "Text looks tiny?" appears; untick → gone.
 - [ ] Settings → Workout: move Beep volume, tap 🔊 Test: three soft tones, louder at 100%, silent at 0%.
 - [ ] Setup: tick "🔥 Start with a warm-up set" → first set shows "Warm-up set" at about half the weight; after saving it, no rest timer and Set 1 is back at the working weight.
+
+## Warm-up blocks, reminders, reorder (v0.5)
+
+- [ ] Workout: 🔥 Start warm-up → timer counts; ✎ Details → pick muscles + note; ■ Finish → "✓ N min". 🧘 Stretching appears after the first exercise.
+- [ ] Finishing the workout while stretching runs ends it; the summary shows Warm-up / Stretching minutes.
+- [ ] "⚖️ Log weight" pill shows on every tab during a workout; saving or "Not today" hides it.
+- [ ] Settings → Beep volume 150% / 200% → 🔊 Test is louder than 100%, still a beep.
+- [ ] Edit exercise → tick "per hand / per side" on a cable exercise → weight label says "(per hand)".
+- [ ] Drag ⠿ to move an exercise up/down; the order is kept after reload.
+- [ ] Add exercise list: never-done exercises show "New".

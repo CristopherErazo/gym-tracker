@@ -131,3 +131,15 @@ From the user's notes export of 2026-12-22 (note ids in brackets) and their answ
 
 - **Warm-up as the first set** [769407bd]: "🔥 Start with a warm-up set" on the setup screen, and a visible "🔥 Make this a warm-up set" button on the sets screen until the first working set is saved (it was hidden in More options). A warm-up starts at about half the working weight (rounded to the exercise's step; assisted exercises keep their value), doesn't count, starts no rest timer, and afterwards the working values come back.
 - **Rest beep** [c27dcc47]: the v0.4.0 loud square-wave alarm was annoying. Back to the original three soft tones, now with a **Beep volume** setting (`restVolume`, 0–100, default 60; 30 = the original loudness) and a 🔊 Test button in Settings → Workout. No data change.
+
+## v0.5.0: warm-up blocks, reminders, reorder (2026-12-26)
+
+From the notes export of 2026-12-26 and the user's answers:
+
+- **Warm-up and stretching blocks** [37343090]: "🔥 Start warm-up" at the top of a workout and "🧘 Start stretching" after the exercises. Start/Finish records the time; optional muscle chips and a note ("what did you do?"); times editable. Stored on the workout as a new optional field `blocks: [{ id, kind: "warmup" | "stretch", start, end, muscles, note }]`. Only one block runs at a time; finishing the workout ends a running block. Blocks don't count toward weekly muscle sets; the finish summary shows their minutes. The user chose warm-up + cool-down stretch (not any number of blocks) because their routine isn't structured yet.
+- **Weigh-in reminder everywhere** [54582740]: the workout-list card is replaced by a small "⚖️ Log weight" pill (bottom left) on every tab while a workout is running, until today's weight is saved or "Not today" is tapped.
+- **Louder beep** [b6692c1f]: same three short tones, raised to ~2.0–2.6 kHz (cuts through music) and the volume slider now goes to 200%: above 100% the tone is soft-clipped (peak can't rise, but it sounds louder and slightly rougher).
+- **Per hand / per side** [eea52584]: new optional exercise field `perSide` (also on library overlays). Default: per hand for dumbbells only. Checkbox in Edit exercise; the weight label shows "(per hand)". Weight stays the per-side number (as rule 7 does for dumbbells).
+- **Drag to reorder** [d3481e44]: ⠿ handle on each exercise in the workout list; the page scrolls when dragging near the edges. Move up/down stays in the ⋯ menu.
+- **Never-done exercises** [9fae72de]: in the add-exercise list, exercises with no logged sets get a "New" tag, muted name and a dashed left edge.
+- **Data**: only new optional fields (`workout.blocks`, `exercise.perSide`); `schemaVersion` stays 1, no migration.

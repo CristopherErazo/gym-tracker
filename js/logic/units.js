@@ -43,3 +43,7 @@ export function shownWeight(kg, ex) {
 export const storedWeight = (value, ex) => fromDisplay(isAssisted(ex) ? -(Number(value) || 0) : value, unitOf(ex));
 
 export const fmtLoad = (kg, ex) => `${fmtNum(shownWeight(kg, ex))} ${unitOf(ex)}${isAssisted(ex) ? ' assist' : ''}`;
+
+// Weight entered per hand / per side (data rule 7: dumbbells per hand). `perSide` overrides the default,
+// e.g. a cable fly with two stacks (true) or a single heavy dumbbell held with both hands (false).
+export const isPerHand = (ex) => (typeof ex?.perSide === 'boolean' ? ex.perSide : ex?.type === 'dumbbell');

@@ -142,3 +142,10 @@ export function targetSetsFor(ex, settings) {
   const def = Number(settings?.defaultTargetSets);
   return Number.isInteger(def) && def > 0 ? def : DEFAULT_TARGET_SETS;
 }
+
+// IDs of exercises with at least one logged set in a non-deleted workout (to mark the never-done ones).
+export function doneExerciseIds(workouts) {
+  const ids = new Set();
+  for (const w of workouts) if (!w.deleted) for (const s of w.sets || []) ids.add(s.exerciseId);
+  return ids;
+}

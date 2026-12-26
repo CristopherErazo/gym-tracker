@@ -1,5 +1,5 @@
 // Combine the read-only library with the user's own exercises and overlays.
-// A user record with source "library" only overrides `notes`, `archived`, `unit` and `targetSets` of the library entry.
+// A user record with source "library" only overrides `notes`, `archived`, `unit`, `targetSets` and `perSide` of the library entry.
 export function combineExercises(library, userRecords) {
   const byId = new Map();
   for (const e of library) byId.set(e.id, { ...e });
@@ -10,6 +10,7 @@ export function combineExercises(library, userRecords) {
         const merged = { ...base, notes: u.notes ?? base.notes, archived: !!u.archived };
         if (u.unit) merged.unit = u.unit;
         if (u.targetSets) merged.targetSets = u.targetSets;
+        if (typeof u.perSide === 'boolean') merged.perSide = u.perSide;
         byId.set(u.id, merged);
       }
     } else if (!u.deleted) {

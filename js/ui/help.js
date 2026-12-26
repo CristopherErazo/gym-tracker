@@ -8,6 +8,7 @@ const SECTIONS = {
     title: 'Getting started',
     html: `<ol class="steps">
       <li><span><b>Tap “Start workout”</b>when you arrive at the gym (on Today).</span></li>
+      <li class="c-warn"><span><b>Warm-up (optional)</b>Tap “🔥 Start warm-up”, then “Finish” when done. Add muscles or a note if you like. “🧘 Stretching” works the same at the end.</span></li>
       <li><span><b>Add an exercise</b>Search by name or tap a muscle. Missing one? “New exercise” takes 15 seconds.</span></li>
       <li><span><b>Setup</b>Write the 📌 machine setup (seat, pads…), choose weight, reps and number of sets (4 by default), tap “Start sets”.</span></li>
       <li class="c-go"><span><b>Do a set, tap the big green “Done”</b>The same weight and reps are used for the next set.</span></li>
@@ -24,7 +25,7 @@ const SECTIONS = {
       <li class="c-rest"><span><b>Rest</b>Big countdown. −15 / +15 / Skip if you need.</span></li>
       <li class="c-warn"><span><b>Need to change something?</b>Open “Change weight / reps” (e.g. heavier, or fewer reps). Tap a finished set to fix it.</span></li>
     </ol>
-    <p class="small muted">Weight: dumbbells per hand (2 × 20 kg → 20). Machines can show kg or lb: use the kg | lb switch. Assisted machines: enter the assistance; less assistance = stronger. 📌 Machine setup is remembered; 📝 Note for today is only for this workout.</p>`,
+    <p class="small muted">Weight: dumbbells per hand (2 × 20 kg → 20); other exercises can be set to per hand in ✎ Edit exercise. Drag ⠿ to reorder the list. Machines can show kg or lb: use the kg | lb switch. Assisted machines: enter the assistance; less assistance = stronger. 📌 Machine setup is remembered; 📝 Note for today is only for this workout.</p>`,
   },
   today: {
     title: 'The Today screen',

@@ -40,22 +40,40 @@ export function unlockAudio() {
   } catch { /* no audio */ }
 }
 
-// Volume setting 0–100 → gain. 30 is the original (0.3) loudness; 100 is about 3× that.
-const gainFor = (vol) => Math.max(0, Math.min(100, Number(vol ?? 60))) / 100;
+// Volume setting 0–200 → gain. 100 = the loudest clean tone. Above 100 the tone is "driven" through a soft
+// clipper: the peak can't get higher, but the sound gets fuller (louder to the ear, a bit rougher).
+const gainFor = (vol) => Math.max(0, Math.min(200, Number(vol ?? 60))) / 100;
 
-// Three soft sine tones (the original sound), at the chosen volume. The phone's media volume still applies.
+function boostCurve(gain) {
+  const k = (gain - 1) * 3; // 0 at 100%, 3 at 200%
+  const n = 1024;
+  const c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); }
+  return c;
+}
+
+// Three short sine tones, high-pitched (~2–2.6 kHz, where the ear is most sensitive) so they cut through music.
+// The phone's media volume still applies.
 function playTones(gain) {
   if (!audio || gain <= 0) return;
   try {
     const t = audio.currentTime;
-    for (const [i, f] of [[0, 880], [0.25, 880], [0.5, 1320]]) {
+    let out = audio.destination;
+    if (gain > 1) {
+      const shaper = audio.createWaveShaper();
+      shaper.curve = boostCurve(gain);
+      shaper.connect(audio.destination);
+      out = shaper;
+    }
+    const peak = Math.min(gain, 1);
+    for (const [i, f] of [[0, 1976], [0.25, 1976], [0.5, 2637]]) {
       const o = audio.createOscillator();
       const g = audio.createGain();
       o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t + i);
-      g.gain.exponentialRampToValueAtTime(gain, t + i + 0.02);
+      g.gain.exponentialRampToValueAtTime(peak, t + i + 0.02);
       g.gain.exponentialRampToValueAtTime(0.0001, t + i + 0.18);
-      o.connect(g).connect(audio.destination);
+      o.connect(g).connect(out);
       o.start(t + i);
       o.stop(t + i + 0.2);
     }

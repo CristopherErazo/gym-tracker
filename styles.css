@@ -274,3 +274,28 @@ body.dev main { padding-bottom: 4.5rem; }
 .hero.complete { background: var(--ok-bg); border-color: var(--ok-btn); }
 .hero.complete .value { color: var(--ok); }
 .card.weigh { border-left: 4px solid var(--accent); }
+
+/* Weigh-in reminder pill (bottom left, above the nav and rest bar) */
+#weighpill {
+  position: fixed; left: .9rem; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + .9rem); z-index: 24;
+  min-height: 2.6rem; padding: 0 .9rem; border-radius: 999px; font-size: .9rem; font-weight: 700;
+  background: var(--card); color: var(--accent); border: 2px solid var(--accent); box-shadow: 0 3px 10px rgba(0,0,0,.18);
+}
+body.has-rest:not(.rest-big) #weighpill { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 5.3rem); }
+
+/* Add-exercise list: exercises never done yet */
+.list-item.never { border-left: 3px dashed var(--accent); padding-left: .6rem; }
+.list-item.never .grow > div:first-child { color: var(--muted); }
+.tag.new { background: var(--accent-bg); color: var(--accent); }
+
+/* Drag to reorder (workout list) */
+.ex-row .drag { touch-action: none; cursor: grab; min-width: 2.4rem; min-height: 2.8rem; padding: 0; font-size: 1.4rem; color: var(--muted); margin-left: -.3rem; }
+.card.ex { transition: transform .15s ease; }
+.card.ex.dragging { transition: none; position: relative; z-index: 5; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+
+/* Warm-up / stretching blocks */
+.block-start { border: 2px dashed var(--warn); color: var(--warn); background: transparent; font-weight: 700; margin-bottom: .7rem; }
+.card.blk { border-left: 4px solid var(--warn); }
+.card.blk.running { background: var(--warn-bg); }
+.blk-time { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 1.3rem; color: var(--warn); }
+body.has-weigh main { padding-bottom: 4.5rem; }

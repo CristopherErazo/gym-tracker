@@ -45,9 +45,9 @@ export function renderSettings(root) {
         <input style="width:6rem;text-align:center" data-set="defaultTargetSets" inputmode="numeric" value="${s.defaultTargetSets ?? 4}"></div>
       <label class="check"><input type="checkbox" data-set="restBeep" ${s.restBeep ? 'checked' : ''}> Beep when rest ends (vibration is always on)</label>
       <div><div class="row"><label class="grow" for="vol" style="margin:0;color:var(--text)">Beep volume</label><b id="volv">${s.restVolume ?? 60}%</b></div>
-        <div class="row"><input type="range" id="vol" class="grow" min="0" max="100" step="10" data-set="restVolume" value="${s.restVolume ?? 60}" aria-label="Beep volume">
+        <div class="row"><input type="range" id="vol" class="grow" min="0" max="200" step="10" data-set="restVolume" value="${s.restVolume ?? 60}" aria-label="Beep volume">
         <button data-act="test-beep">🔊 Test</button></div>
-        <p class="hint">Also turn up the phone's media volume.</p></div>
+        <p class="hint">Also turn up the phone's media volume. Above 100% the beep gets louder but a bit rougher.</p></div>
       ${wakeLockSupported() ? `<label class="check"><input type="checkbox" data-set="keepScreenOn" ${s.keepScreenOn ? 'checked' : ''}> Keep screen on during a workout</label>` : ''}
       ${'Notification' in window ? `<label class="check"><input type="checkbox" data-set="restNotify" ${s.restNotify ? 'checked' : ''}> Notify when rest ends while the app is in the background</label>` : ''}
     </div>
@@ -113,7 +113,7 @@ export function renderSettings(root) {
         await saveSettings({ [key]: t.checked });
       } else {
         const v = Math.round(num(t.value, s[key]));
-        const [lo, hi] = key === 'defaultTargetSets' ? [1, 20] : key === 'restVolume' ? [0, 100] : [0, 900];
+        const [lo, hi] = key === 'defaultTargetSets' ? [1, 20] : key === 'restVolume' ? [0, 200] : [0, 900];
         await saveSettings({ [key]: Math.max(lo, Math.min(hi, v)) });
       }
     } else if (t.dataset.eq) {

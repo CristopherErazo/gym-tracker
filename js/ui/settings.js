@@ -97,8 +97,10 @@ export function renderSettings(root) {
     if (a === 'backups') safely(showBackups);
     if (a === 'help') openHelp('start');
     if (a === 'test-beep') testBeep(num($('#vol', root)?.value, s.restVolume ?? 60));
-    const size = e.target.closest('[data-size]')?.dataset.size;
-    if (size) safely(() => saveSettings({ textSize: size }));
+    // Only the A / A+ / A++ buttons: <html> also has data-size, so a bare closest('[data-size]') matched every tap
+    // and re-saved the setting, which redrew the screen and closed the keyboard.
+    const size = e.target.closest('button[data-size]')?.dataset.size;
+    if (size && size !== s.textSize) safely(() => saveSettings({ textSize: size }));
   };
   root.oninput = (e) => { if (e.target.id === 'vol') $('#volv', root).textContent = `${e.target.value}%`; };
   root.onchange = (e) => safely(async () => {

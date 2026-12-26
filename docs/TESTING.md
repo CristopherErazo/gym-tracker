@@ -63,3 +63,4 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Edit exercise → tick "per hand / per side" on a cable exercise → weight label says "(per hand)".
 - [ ] Drag ⠿ to move an exercise up/down; the order is kept after reload.
 - [ ] Add exercise list: never-done exercises show "New".
+- [ ] Settings: tap Default rest, Sets per exercise and a weekly target: the keyboard stays open and the new value is kept.

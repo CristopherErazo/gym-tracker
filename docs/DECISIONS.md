@@ -143,3 +143,7 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Drag to reorder** [d3481e44]: ⠿ handle on each exercise in the workout list; the page scrolls when dragging near the edges. Move up/down stays in the ⋯ menu.
 - **Never-done exercises** [9fae72de]: in the add-exercise list, exercises with no logged sets get a "New" tag, muted name and a dashed left edge.
 - **Data**: only new optional fields (`workout.blocks`, `exercise.perSide`); `schemaVersion` stays 1, no migration.
+
+## v0.5.1: Settings keyboard fix (2026-12-27)
+
+- Bug: tapping any number field in Settings closed the keyboard. The text-size handler used `closest('[data-size]')`, which also matched `<html data-size>`, so every tap re-saved the setting and redrew the screen. Now it only reacts to the A / A+ / A++ buttons, and only when the size changes.

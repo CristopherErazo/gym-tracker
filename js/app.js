@@ -11,6 +11,7 @@ import { renderBody } from './ui/body.js';
 import { renderSettings, renderExerciseManager } from './ui/settings.js';
 import { openHelp, helpSeen } from './ui/help.js';
 import { renderNotes, updateFab, initFab } from './ui/feedback.js';
+import { updateWeighPill, initWeighPill } from './ui/weighin.js';
 
 let waitingWorker = null;
 let updateRequested = false;
@@ -41,6 +42,7 @@ export function route() {
   setWakeLock(tab === 'workout' && (!arg || arg === 'now') && !!active && state.settings.keepScreenOn);
   updateNav();
   renderBanners();
+  updateWeighPill();
 }
 
 function applyTextSize() {
@@ -115,6 +117,7 @@ async function requestPersist() {
 async function main() {
   initTimer(() => state.settings || {});
   initFab();
+  initWeighPill();
   $('#banners').addEventListener('click', (e) => {
     const a = e.target.closest('[data-banner]')?.dataset.banner;
     if (a === 'export') safely(exportJson);
@@ -135,7 +138,7 @@ async function main() {
     return;
   }
   setAfterSheetClose(rerender);
-  store.onChange(() => { if (!sheetOpen()) rerender(); else { updateNav(); renderBanners(); } });
+  store.onChange(() => { if (!sheetOpen()) rerender(); else { updateNav(); renderBanners(); } updateWeighPill(); });
   route();
   if (!helpSeen() && !state.workouts.length) openHelp('start');
   registerSW();

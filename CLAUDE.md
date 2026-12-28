@@ -2,7 +2,7 @@
 
 Gym Tracker: an offline-first Progressive Web App for logging gym workouts and seeing which muscle groups were trained this week. Personal data stays on the phone (IndexedDB). Hosted free on GitHub Pages: `https://cristophererazo.github.io/gym-tracker/`.
 
-Long-term vision and roadmap: `docs/VISION.md`. Dated decisions and interview answers: `docs/DECISIONS.md` (add an entry for every new decision).
+Long-term vision and roadmap: `docs/VISION.md`. Current work towards v1.0 (plan, open decisions, handoff): `docs/V1-PLAN.md`. Dated decisions and interview answers: `docs/DECISIONS.md` (add an entry for every new decision).
 
 The user's in-app notes (developer mode) arrive as a Markdown export: handle them as described in `docs/FEEDBACK.md`.
 

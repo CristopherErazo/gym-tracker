@@ -345,3 +345,19 @@ a.btn.big { display: flex; }
 .plan-item b { min-width: 1.4rem; text-align: center; font-size: 1.15rem; }
 .plan-item .row { gap: .35rem; }
 .plan-item input { min-height: 2.7rem; width: 2.9rem; padding: 0 .2rem; text-align: center; font-weight: 700; }
+
+/* Goals and suggestions */
+.plan-row.short, .plan-row.short .muted { color: var(--warn); }
+.plan-row.prio { align-items: center; }
+.plan-row.prio label { margin: 0; color: var(--text); font-size: 1rem; }
+.plan-row.prio select { width: 9.5rem; }
+.goal { display: block; width: 100%; text-align: left; padding: .8rem 1rem; margin-bottom: .6rem; height: auto; }
+.goal span { display: block; color: var(--muted); font-weight: 400; margin-top: .15rem; white-space: normal; }
+.goal.on { border-color: var(--accent); background: var(--accent-bg); }
+.sug-session { margin: .9rem 0 .2rem; }
+.sug { border-bottom: 1px solid var(--line); padding: .5rem 0; }
+.sug .check { align-items: flex-start; min-height: 0; }
+.sug-why { display: block; margin-top: .15rem; }
+.sug button { min-height: 2.6rem; padding: 0 .2rem; margin-left: 1.9rem; color: var(--muted); text-align: left; }
+.hint-box { border: 1px solid var(--warn); background: var(--warn-bg); border-radius: .8rem; padding: .7rem .8rem; }
+.hint-box p { margin: 0 0 .6rem; }

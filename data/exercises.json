@@ -793,6 +793,117 @@
    "mechanic": "isolation"
   },
   {
+   "id": "lib-hip-abduction-machine",
+   "updatedAt": "2026-12-28T12:00:00+01:00",
+   "name": "Hip abduction (machine)",
+   "type": "machine",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "muscleWeights": {
+    "abductors": 1,
+    "glutes": 0.5
+   },
+   "pattern": "hip_abduction",
+   "mechanic": "isolation"
+  },
+  {
+   "id": "lib-cable-hip-abduction",
+   "updatedAt": "2026-12-28T12:00:00+01:00",
+   "name": "Cable hip abduction",
+   "type": "cable",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "muscleWeights": {
+    "abductors": 1,
+    "glutes": 0.5
+   },
+   "pattern": "hip_abduction",
+   "mechanic": "isolation",
+   "unilateral": true
+  },
+  {
+   "id": "lib-cable-glute-kickback",
+   "updatedAt": "2026-12-28T12:00:00+01:00",
+   "name": "Cable glute kickback",
+   "type": "cable",
+   "primaryMuscles": [
+    "glutes"
+   ],
+   "secondaryMuscles": [
+    "hamstrings"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "muscleWeights": {
+    "glutes": 1,
+    "hamstrings": 0.5
+   },
+   "pattern": "hip_extension",
+   "mechanic": "isolation",
+   "unilateral": true
+  },
+  {
+   "id": "lib-face-pull",
+   "updatedAt": "2026-12-28T12:00:00+01:00",
+   "name": "Face pull (cable)",
+   "type": "cable",
+   "primaryMuscles": [
+    "shoulders"
+   ],
+   "secondaryMuscles": [
+    "upper_back"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "muscleWeights": {
+    "rear_delts": 1,
+    "mid_back": 0.5,
+    "side_delts": 0.25,
+    "upper_traps": 0.25
+   },
+   "pattern": "rear_delt",
+   "mechanic": "isolation"
+  },
+  {
+   "id": "lib-chest-supported-row",
+   "updatedAt": "2026-12-28T12:00:00+01:00",
+   "name": "Chest-supported row",
+   "type": "machine",
+   "primaryMuscles": [
+    "upper_back",
+    "lats"
+   ],
+   "secondaryMuscles": [
+    "shoulders",
+    "biceps"
+   ],
+   "notes": "",
+   "source": "library",
+   "archived": false,
+   "muscleWeights": {
+    "mid_back": 1,
+    "lats": 1,
+    "rear_delts": 0.5,
+    "biceps": 0.5,
+    "upper_traps": 0.25,
+    "forearms": 0.25
+   },
+   "pattern": "horizontal_pull",
+   "mechanic": "compound"
+  },
+  {
    "id": "lib-treadmill",
    "updatedAt": "2026-12-22T00:00:00+01:00",
    "name": "Treadmill",

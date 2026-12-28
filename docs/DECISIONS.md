@@ -197,3 +197,16 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Optional**: without a cycle, Today and Workout are as before, plus one card that can be hidden (Settings → Cycles stays). With a cycle, "Start without the plan" is always there.
 - **Personal cycles are imported, not shipped**: the user's first cycle is a private file for Settings → Import backup, because this repository is public. General goal templates come with step 4.
 - **Data**: only new fields and a new store; `schemaVersion` stays 1, no migration.
+
+## v0.9.0: goals and suggestions (2026-12-28)
+
+- **Answers**: step 4 comes in two pull requests, 4a suggestions first, 4b session styles and supersets later. The gym has a hip abduction machine, cable face pull, chest-supported row, cable glute kickback and cable hip abduction: all added to the library. Muscles outside the main goal: moderate, about 6–10 sets per cycle, over two sessions where possible; main goal 10–16. Short session about 75 min, extended about 105.
+- **Goals are optional.** Without one, there are no targets, no suggestions and no messages. Templates: posture + glutes, muscle gain, fat loss, general fitness. Each gives a muscle one of four priorities: main goal 10–16 sets per cycle, normal 6–10, light 4–6, no target.
+- **Suggestions** come from a search in small steps (± sets, add, remove, replace) that weighs problems in the plan against the cost of changing it, so few changes win. At most 8; new exercises start at 3 sets. Same data, same result.
+- **What it looks at**: sets below target (main goal counts more), a muscle trained in only one session, too many sets in one session, hard work for a muscle in neighbouring sessions, time over the limit (5 min tolerance), the same movement twice in a session.
+- **Careful with the user's choices**: exercises for a main goal muscle are the last to go; a replacement must train mostly the same muscles; exercises done before are preferred; new ones go where they fit the session. More sets than the target is only a small problem, because they mostly come from helping muscles.
+- **Every change shows its reason**, calculated by leaving that change out. The user picks which ones to apply. Less than one set below the target counts as reached.
+- **Never suggest**: new optional exercise field `noSuggest` (also on library exercises). Own exercises whose muscles were never checked are not suggested.
+- **Rest of the cycle**: when done + left ends more than one set below what was planned (or below the target, if the plan has more), Today offers to adjust the sessions left, with at most 4 changes. It never trims work for having too many sets. Not shown during a workout.
+- **Adjustments are one-off**: stored on the current cycle as `cycles[].items = { sessionId: [item] }`. The next cycle is as planned. Editing the exercises of a session ends its adjustment.
+- **Data**: only new optional fields (`goal`, `priorities`, `maxMinutes`, `cycles[].items`, `noSuggest`); `schemaVersion` stays 1, no migration.

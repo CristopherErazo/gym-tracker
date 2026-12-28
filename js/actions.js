@@ -4,7 +4,7 @@ import { buildExport } from './logic/backup.js';
 import { setsCsv, bodyCsv } from './logic/csv.js';
 import { isoLocal } from './logic/time.js';
 import { uuid } from './logic/ids.js';
-import { cycleStatus, currentCycle, withNewCycle, withSkipped, sessionOf, entriesFor } from './logic/plans.js';
+import { cycleStatus, currentCycle, withNewCycle, withSkipped, entriesFor } from './logic/plans.js';
 import { shareOrDownload, stamp } from './files.js';
 import { toast, safely } from './ui/common.js';
 import { APP_VERSION } from './version.js';
@@ -42,17 +42,28 @@ let starting = false; // a double tap must not start two workouts
 export async function startSession(planId, sessionId) {
   if (activeWorkout()) { toast('Finish the current workout first'); location.hash = '#workout'; return; }
   let plan = livePlans().find((p) => p.id === planId);
-  const session = sessionOf(plan, sessionId);
-  if (!session || starting) return;
+  const sessionNow = () => cycleStatus(plan, state.workouts).rows.find((r) => r.session.id === sessionId)?.session; // with this cycle's adjustments
+  if (!plan || !sessionNow() || starting) return;
   starting = true;
   await safely(async () => {
     const w = newWorkout();
     if (!currentCycle(plan) || cycleStatus(plan, state.workouts).complete) plan = await save('plans', withNewCycle(plan, w.start));
-    Object.assign(w, { planId, sessionId, cycle: currentCycle(plan).n, exercises: entriesFor(session, state.exMap) });
+    Object.assign(w, { planId, sessionId, cycle: currentCycle(plan).n, exercises: entriesFor(sessionNow(), state.exMap) });
     await save('workouts', w);
     location.hash = '#workout';
   });
   starting = false;
+}
+
+// Edits run one after the other on the newest copy of the plan, so quick taps never undo each other.
+let queue = Promise.resolve();
+export function editPlan(id, change) {
+  queue = queue.then(() => safely(async () => {
+    const plan = structuredClone(state.plans.find((p) => p.id === id));
+    change(plan);
+    await save('plans', plan);
+  }));
+  return queue;
 }
 
 // Makes this the cycle shown on Today. A cycle used before continues where it was.

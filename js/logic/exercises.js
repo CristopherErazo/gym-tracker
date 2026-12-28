@@ -17,6 +17,7 @@ export function combineExercises(library, userRecords) {
         if (u.noSuggest) merged.noSuggest = true;
         if (Number.isFinite(u.baseKg)) merged.baseKg = u.baseKg;
         if (u.stepKg > 0) merged.stepKg = u.stepKg;
+        if (u.figure) merged.figure = u.figure;
         if (hasWeights(u)) Object.assign(merged, { muscleWeights: u.muscleWeights, ...groupsFromWeights(u.muscleWeights) });
         byId.set(u.id, merged);
       }

@@ -17,6 +17,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   --radius: 1rem; --nav-h: 4.2rem; --tap: 3.1rem;
   /* Body map: one blue, more = darker (more = brighter in dark mode). Checked for contrast and even steps. */
   --bm-0: #dbe1e8; --bm-1: #84b9f3; --bm-2: #338ced; --bm-3: #1b64be; --bm-4: #0e3d7e;
+  --fig: #a7b2c0; --fig-far: #d0d7e0; --fig-prop: #c3cad4; /* execution figures */
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -29,6 +30,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     --danger: #ff8a80; --danger-bg: #3d1517;
     --idle: #9ca3af; --idle-bg: #262b33;
     --bm-0: #323945; --bm-1: #1757ac; --bm-2: #257de0; --bm-3: #6aabf1; --bm-4: #b6d5f8;
+    --fig: #6b7686; --fig-far: #3b4350; --fig-prop: #454e5c;
   }
 }
 [hidden] { display: none !important; }
@@ -370,3 +372,26 @@ a.btn.big { display: flex; }
 .mate { width: 100%; justify-content: flex-start; text-align: left; margin-bottom: .6rem; border-color: var(--accent); background: var(--accent-bg); }
 .style-list { margin: .2rem 0 0; padding-left: 1.2rem; }
 .style-list li { padding: .15rem 0; }
+
+/* v0.12: execution figures */
+.figure { display: block; width: 100%; height: auto; }
+.figure .edge { fill: none; stroke: var(--card); stroke-width: 2.8; }
+.figure .limb { fill: var(--fig); }
+.figure .far .limb { fill: var(--fig-far); }
+.figure .floor { stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
+.figure .prop path { fill: none; stroke: var(--fig-prop); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.figure .pad { fill: var(--fig-prop); }
+.figure .cable { stroke: var(--text); stroke-width: 1; }
+.figure .pulley { fill: var(--card); stroke: var(--fig-prop); stroke-width: 2.5; }
+.figure .handle { stroke: var(--text); stroke-width: 3.4; stroke-linecap: round; }
+.figure .held circle { fill: var(--text); fill-opacity: .16; stroke: var(--text); stroke-width: 2.2; }
+.figure .held.dumbbell circle { fill-opacity: .55; }
+.figure .held .hub, .figure .held.dumbbell .hub { fill-opacity: 1; stroke: none; }
+.figure .held.far { opacity: .35; }
+.figures { cursor: pointer; }
+.figures > .figure { max-height: 44vh; }
+.figures.two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; text-align: center; cursor: default; }
+.tips { margin: 0; padding-left: 1.2rem; }
+.tips li { margin: .3rem 0; }
+.fig-muscles { display: flex; gap: .8rem; align-items: center; }
+.fig-btn { min-height: var(--tap); padding: 0 .8rem; color: var(--accent); font-weight: 700; }

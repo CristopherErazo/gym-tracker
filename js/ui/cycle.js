@@ -1,0 +1,135 @@
+// The cycle on Today: what's done, what's next, how long it takes. Building cycles: plans.js.
+import { state, activePlan, activeWorkout, livePlans } from '../store.js';
+import { cycleStatus, currentCycle, liveSessions, plannedCoverage, itemText } from '../logic/plans.js';
+import { timingStats, estimateMs, estimateText } from '../logic/timing.js';
+import { esc, fmtDate, openSheet, closeSheet, toast, safely } from './common.js';
+import { coverageMap, mapLegend } from './bodymap.js';
+import { startWorkout, startSession, usePlan, skipSession } from '../actions.js';
+
+const HIDE = 'gt.planCardHidden'; // UI state: the card shown without a cycle was dismissed ('1', or the id of the offered cycle)
+
+export const timing = () => timingStats(state.workouts, state.exMap, { restSec: state.settings.restTimerSec });
+export const planOf = (w) => state.plans.find((p) => p.id === w?.planId) || null; // deleted plans too: old workouts keep their label
+
+// "C · Push": the letter is the position in the cycle. Sessions removed from the cycle keep only their name.
+export function sessionLabel(plan, sessionId) {
+  const i = liveSessions(plan).findIndex((s) => s.id === sessionId);
+  const s = (plan?.sessions || []).find((x) => x.id === sessionId);
+  const name = s?.name || 'Session';
+  return i >= 0 && i < 26 ? `${String.fromCharCode(65 + i)} · ${name}` : name;
+}
+
+export const sessionTime = (session, stats = timing()) => estimateText(estimateMs(session.items, stats, state.exMap));
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// Progress ring: "2/5".
+export function ring(done, total) {
+  const c = 2 * Math.PI * 26;
+  return `<svg class="ring" viewBox="0 0 64 64" role="img" aria-label="${done} of ${total}"><circle cx="32" cy="32" r="26"/>${done ? `<circle class="on" cx="32" cy="32" r="26" stroke-dasharray="${(c * done) / total} ${c}"/>` : ''}<text x="32" y="33">${done}/${total}</text></svg>`;
+}
+
+// The session to do next: the first one left, or the first of a new cycle when this one is complete.
+function upNext(plan) {
+  const st = cycleStatus(plan, state.workouts);
+  const session = st.next || (st.complete ? liveSessions(plan)[0] : null);
+  return { st, session };
+}
+
+// Start buttons (Today and Workout). Without a cycle there is just "Start workout", as always.
+export function startButtons() {
+  const plan = activePlan();
+  const session = plan && upNext(plan).session;
+  if (!session?.items?.length) return `<button class="primary big" data-act="start">▶ Start workout</button>`;
+  return `<button class="primary big" data-act="start-session" data-session="${esc(session.id)}">▶ Start ${esc(sessionLabel(plan, session.id))}</button>
+    <button class="block" data-act="start" style="margin-top:.5rem">Start without the plan</button>`;
+}
+
+// Handles the buttons above. Returns true if it was one of them.
+export function onStartClick(e) {
+  const b = e.target.closest('[data-act]');
+  if (b?.dataset.act === 'start') { startWorkout(); return true; }
+  if (b?.dataset.act === 'start-session') { startSession(activePlan()?.id, b.dataset.session); return true; }
+  return false;
+}
+
+const ICON = { done: '✓', active: '▶', skipped: '–', todo: '' };
+
+export function cycleCard() {
+  const plan = activePlan();
+  if (!plan) {
+    const hidden = localStorage.getItem(HIDE);
+    const plans = livePlans();
+    const ready = plans.find((p) => !currentCycle(p)); // e.g. just imported; cycles the user stopped using are not offered again
+    if (ready ? hidden === ready.id : hidden || plans.length) return '';
+    return `<div class="card stack" style="margin-top:.7rem"><p><b>🔁 ${ready ? `Your cycle “${esc(ready.name)}” is ready` : 'Plan your training in a cycle'}</b></p>
+      <p class="small muted">${ready ? 'Use it to see what comes next and what is still missing.' : 'Build sessions once; the app shows what comes next, how long it takes and what is still missing. Not tied to weekdays, and optional.'}</p>
+      <div class="grid2">${ready ? `<button class="primary" data-act="use-plan" data-plan="${esc(ready.id)}">Use it</button>`
+        : '<button class="primary" data-act="plans">Build a cycle</button>'}<button data-act="plan-hide" data-plan="${ready ? esc(ready.id) : '1'}">Hide</button></div></div>`;
+  }
+  const { st, session } = upNext(plan);
+  const stats = timing();
+  if (!st.total) {
+    return `<div class="card stack" style="margin-top:.7rem"><p><b>🔁 ${esc(plan.name)}</b></p><p class="small muted">This cycle has no sessions yet.</p>
+      <button class="primary block" data-act="edit-plan">Add sessions</button></div>`;
+  }
+  return `<div class="card stack" id="cyclecard" style="margin-top:.7rem">
+      <div class="summary">${ring(st.done, st.total)}
+        <div class="grow"><b>${esc(plan.name)} · cycle ${st.n}</b>
+          <div class="small muted">${st.complete ? `Complete 🎉 The next start begins cycle ${st.n + 1}.` : session ? `Next: ${esc(session.name || 'Session')}${sessionTime(session, stats) ? ` · ${sessionTime(session, stats)}` : ''}` : 'Last session in progress'}</div></div>
+        <button class="icon-btn" data-act="edit-plan" aria-label="Edit the cycle">✎</button></div>
+      <div>${st.rows.map(({ session: s, state: is, workout }) => `<div class="list-item cyc ${is}" data-session="${esc(s.id)}" data-act="session">
+        <span class="cyc-mark" aria-hidden="true">${ICON[is] || sessionLabel(plan, s.id).charAt(0)}</span>
+        <div class="grow"><div>${esc(s.name || 'Session')}${!st.complete && s.id === session?.id ? ' <span class="tag new">Next</span>' : ''}</div>
+          <div class="small muted">${is === 'done' ? `Done ${esc(fmtDate(workout.start))}` : is === 'active' ? 'In progress' : is === 'skipped' ? 'Skipped this time' : `${count((s.items || []).length, 'exercise')}${sessionTime(s, stats) ? ` · ${sessionTime(s, stats)}` : ''}`}</div></div>
+        <span class="muted" aria-hidden="true">›</span></div>`).join('')}</div>
+    </div>`;
+}
+
+// Clicks on the card. Returns true when handled.
+export function onCycleClick(e, redraw) {
+  const b = e.target.closest('[data-act]');
+  const plan = activePlan();
+  switch (b?.dataset.act) {
+    case 'plans': location.hash = '#plans'; return true;
+    case 'edit-plan': location.hash = `#plans/${encodeURIComponent(plan.id)}`; return true;
+    case 'plan-hide': localStorage.setItem(HIDE, b.dataset.plan); toast('You can find it in Settings → Cycles', 4000); redraw(); return true;
+    case 'use-plan': safely(() => usePlan(livePlans().find((p) => p.id === b.dataset.plan))); return true;
+    case 'session': openSession(plan, b.dataset.session); return true;
+    default: return false;
+  }
+}
+
+// One session: exercises, muscles, time; start, skip or edit it.
+function openSession(plan, sessionId) {
+  const st = cycleStatus(plan, state.workouts);
+  const row = st.rows.find((r) => r.session.id === sessionId);
+  if (!row) return;
+  const { session, state: is, workout } = row;
+  const stats = timing();
+  const items = (session.items || []).filter((i) => state.exMap.has(i.exerciseId));
+  const time = sessionTime(session, stats);
+  const busy = !!activeWorkout();
+  const start = !items.length || is === 'active' ? '' : st.complete ? `▶ Start (cycle ${st.n + 1})` : is === 'done' ? '▶ Do it again' : '▶ Start this session';
+  const sheet = openSheet(`
+    <div class="sheet-head"><h3 class="grow">${esc(sessionLabel(plan, sessionId))}</h3><button class="ghost icon-btn" data-x="close" aria-label="Close">✕</button></div>
+    <div class="stack">
+      ${time ? `<p><b>${time}</b> <span class="small muted">${stats.measured ? 'based on your past workouts' : 'rough guess until you have logged more workouts'}</span></p>` : ''}
+      ${items.length ? `<div>${items.map((i) => `<div class="plan-row"><span class="grow">${esc(state.exMap.get(i.exerciseId).name)}</span><b>${esc(itemText(i, state.exMap.get(i.exerciseId)))}</b></div>`).join('')}</div>` : '<p class="muted">No exercises yet. Tap Edit to add some.</p>'}
+      ${start ? `<button class="${is === 'todo' || st.complete ? 'primary' : ''} big" data-x="start" ${busy ? 'disabled' : ''}>${start}</button>` : ''}
+      ${start && busy ? '<p class="hint">Finish the current workout first.</p>' : ''}
+      <div class="grid2">
+        ${workout ? '<button data-x="open">Open workout</button>' : is === 'skipped' ? '<button data-x="unskip">Undo skip</button>' : '<button data-x="skip">Skip this time</button>'}
+        <button data-x="edit">✎ Edit</button></div>
+      ${items.length ? `${coverageMap(plannedCoverage([session], state.exMap))}${mapLegend()}` : ''}
+    </div>`);
+  sheet.onclick = async (e) => {
+    const x = e.target.closest('[data-x]')?.dataset.x;
+    if (!x) return;
+    await closeSheet();
+    if (x === 'start') startSession(plan.id, sessionId);
+    if (x === 'open') location.hash = workout.end ? `#workout/${encodeURIComponent(workout.id)}` : '#workout';
+    if (x === 'edit') location.hash = `#plans/${encodeURIComponent(plan.id)}/${encodeURIComponent(sessionId)}`;
+    if (x === 'skip' || x === 'unskip') safely(() => skipSession(activePlan(), sessionId, x === 'skip'));
+  };
+}
+

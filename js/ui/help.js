@@ -17,6 +17,16 @@ const SECTIONS = {
       <li class="c-go"><span><b>Finish</b>Back in the list, tap “Finish workout”. Today then shows what you trained this week.</span></li>
     </ol>`,
   },
+  cycle: {
+    title: 'Cycles and sessions (optional)',
+    html: `<ol class="steps">
+      <li><span><b>Build a cycle</b>On Today tap “Build a cycle”. Add sessions (empty, or copied from a past workout), then exercises with sets and reps.</span></li>
+      <li class="c-go"><span><b>Start the next session</b>Its exercises are already in the list. You can still add, skip or change anything while training.</span></li>
+      <li><span><b>Any order, any day</b>Tap another session on Today to do it first, or skip it this time. When all are done, the next start begins a new cycle.</span></li>
+      <li class="c-rest"><span><b>What's missing</b>Muscle map → “This cycle” → “Still missing” shows what the plan has left.</span></li>
+    </ol>
+    <p class="small muted">Times come from your own past workouts. Trained without the plan? Open the workout, tap ⋯ and choose the session it counts as.</p>`,
+  },
   log: {
     title: 'During an exercise',
     html: `<ol class="steps">

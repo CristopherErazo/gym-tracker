@@ -1,6 +1,6 @@
 # Road to v1.0: plan and handoff
 
-Status 2026-12-28: **steps 1 (v0.6.0) and 2 (v0.7.0) built; next is step 3 (plans + cycle tracker).**
+Status 2026-12-28: **steps 1 (v0.6.0), 2 (v0.7.0) and 3 (v0.8.0) built; next is step 4 (optimiser).**
 The user's personal routine analysis (with their data) is NOT in this public repo: they keep it as
 `gym-tracker-v1-review.md` and will attach it, plus their latest backup JSON, when continuing.
 
@@ -56,7 +56,7 @@ The user's personal routine analysis (with their data) is NOT in this public rep
 1. ✅ **v0.6.0** Foundations: muscle regions, exercise knowledge, on-phone tag review for the user's own exercises,
    reps left, "to failure", bar/machine weight. Details in `DECISIONS.md`.
 2. ✅ **v0.7.0** Visuals: body map (Today, exercises, form, tag review, finish summary, past workouts), new icon, progress ring.
-3. Plans + cycle tracker (next up, what's missing, time estimate).
+3. ✅ **v0.8.0** Plans + cycle tracker: sessions and cycles, next up, what's missing, time estimates, "This cycle" on the muscle map.
 4. Optimiser: goal templates, coverage view, suggestions, minimal-change re-plan, session styles, supersets.
 5. Progression engine.
 6. Execution figures (~30 exercises the user does first); can run in parallel with steps 3–5.
@@ -70,7 +70,8 @@ Each muscle ~2× per cycle · posture + glutes first, muscle gain second · 4–
 extended ≈ 105 min · simple figure first · order 1 → 7 · icon: ring + dumbbell.
 
 ## Notes for the next steps
-- Step 3: add a "This cycle" period to the muscle map on Today (`mapCard` in `js/ui/today.js`).
 - Step 4: the library has few posture and glute exercises (no face pull, hip abduction, chest-supported row…). Add some
   before building the optimiser. `needsTagReview()` must be empty, or the optimiser falls back to coarse group tags.
-- Step 5: `rir` 3 means "3 or more". `toFailure` implies 0 left even when `rir` is missing. Old sets may have `rpe` (10 − rpe ≈ reps left).
+- Step 4: reuse `cycleCoverage()` (planned / done / missing per muscle), `similarity()` and `estimateMs()`. Supersets need a new optional
+  item field (`supersetGroup`). A personal starting cycle is handed over as a backup file with only a `plans` record, never committed.
+- Step 5: `plan.cycles` keeps every cycle's start, so cycles can be compared. `rirTarget` is not stored on items yet. `rir` 3 means "3 or more". `toFailure` implies 0 left even when `rir` is missing. Old sets may have `rpe` (10 − rpe ≈ reps left).

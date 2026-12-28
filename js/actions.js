@@ -1,9 +1,10 @@
 // Actions used from more than one screen.
-import { state, dataForExport, setMeta, save, activeWorkout } from './store.js';
+import { state, dataForExport, setMeta, save, saveSettings, activeWorkout, livePlans } from './store.js';
 import { buildExport } from './logic/backup.js';
 import { setsCsv, bodyCsv } from './logic/csv.js';
 import { isoLocal } from './logic/time.js';
 import { uuid } from './logic/ids.js';
+import { cycleStatus, currentCycle, withNewCycle, withSkipped, sessionOf, entriesFor } from './logic/plans.js';
 import { shareOrDownload, stamp } from './files.js';
 import { toast, safely } from './ui/common.js';
 import { APP_VERSION } from './version.js';
@@ -25,14 +26,42 @@ export async function exportCsv() {
   if (res !== 'cancelled') toast('CSV exported');
 }
 
+const newWorkout = () => ({ id: uuid(), start: isoLocal(), end: null, notes: '', exercises: [], sets: [] });
+
 export async function startWorkout() {
   const existing = activeWorkout();
   if (existing) { location.hash = '#workout'; return; }
   await safely(async () => {
-    await save('workouts', { id: uuid(), start: isoLocal(), end: null, notes: '', exercises: [], sets: [] });
+    await save('workouts', newWorkout());
     location.hash = '#workout';
   });
 }
+
+// Starts a workout from a planned session. When the cycle is complete, this begins the next one.
+let starting = false; // a double tap must not start two workouts
+export async function startSession(planId, sessionId) {
+  if (activeWorkout()) { toast('Finish the current workout first'); location.hash = '#workout'; return; }
+  let plan = livePlans().find((p) => p.id === planId);
+  const session = sessionOf(plan, sessionId);
+  if (!session || starting) return;
+  starting = true;
+  await safely(async () => {
+    const w = newWorkout();
+    if (!currentCycle(plan) || cycleStatus(plan, state.workouts).complete) plan = await save('plans', withNewCycle(plan, w.start));
+    Object.assign(w, { planId, sessionId, cycle: currentCycle(plan).n, exercises: entriesFor(session, state.exMap) });
+    await save('workouts', w);
+    location.hash = '#workout';
+  });
+  starting = false;
+}
+
+// Makes this the cycle shown on Today. A cycle used before continues where it was.
+export async function usePlan(plan) {
+  if (!currentCycle(plan)) await save('plans', withNewCycle(plan, isoLocal()));
+  await saveSettings({ activePlanId: plan.id });
+}
+export const startNewCycle = (plan) => save('plans', withNewCycle(plan, isoLocal()));
+export const skipSession = (plan, sessionId, on) => save('plans', withSkipped(plan, sessionId, on));
 
 export const backupDue = () => {
   const hasData = state.workouts.some((w) => !w.deleted) || state.body.some((b) => !b.deleted);

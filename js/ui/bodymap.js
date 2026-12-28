@@ -31,9 +31,9 @@ export function exerciseMap(weights, opts = {}) {
 }
 
 // Sets per muscle (from regionCoverage).
-export function coverageMap(coverage, opts = {}) {
+export function coverageMap(coverage, { title = 'Sets per muscle', ...opts } = {}) {
   const steps = Object.fromEntries(REGION_IDS.map((r) => [r, stepForSets(coverage[r].sets)]));
-  return bodyMap(steps, { label: `Sets per muscle: ${REGION_IDS.filter((r) => coverage[r].sets > 0).map((r) => `${regionLabel(r)} ${coverage[r].sets}`).join(', ') || 'none'}`, ...opts });
+  return bodyMap(steps, { label: `${title}: ${REGION_IDS.filter((r) => coverage[r].sets > 0).map((r) => `${regionLabel(r)} ${coverage[r].sets}`).join(', ') || 'none'}`, ...opts });
 }
 
 export const mapLegend = () => `<div class="bm-legend" aria-label="Sets per muscle">${STEP_LABELS.map((l, i) => `<span><i style="background:var(--bm-${i})"></i>${l}</span>`).join('')}<span class="muted">sets</span></div>`;

@@ -79,6 +79,9 @@ export function renderSettings(root) {
       ${s.devMode ? `<button class="block" data-act="notes">📝 Developer notes (${state.feedback.filter((n) => !n.deleted && n.status !== 'done').length} open)</button>` : ''}
     </div>
 
+    <h2>Cycles</h2>
+    <div class="card stack"><button class="block" data-act="plans">🔁 Cycles and sessions</button></div>
+
     <h2>Exercises</h2>
     <div class="card stack"><button class="block" data-act="exercises">Manage exercises (edit, archive)</button>
       ${toReview ? `<button class="block" data-act="tags">🏷️ Check muscle tags (${toReview})</button>` : ''}</div>
@@ -96,6 +99,7 @@ export function renderSettings(root) {
     if (a === 'export') safely(exportJson);
     if (a === 'csv') safely(exportCsv);
     if (a === 'import') safely(importFlow);
+    if (a === 'plans') location.hash = '#plans';
     if (a === 'exercises') location.hash = '#settings/exercises';
     if (a === 'tags') location.hash = '#settings/tags';
     if (a === 'notes') location.hash = '#settings/notes';
@@ -138,7 +142,7 @@ export function renderSettings(root) {
   });
 }
 
-const STORE_LABELS = { settings: 'Settings', exercises: 'Exercises (yours & notes)', workouts: 'Workouts', body: 'Body entries', feedback: 'Developer notes' };
+const STORE_LABELS = { settings: 'Settings', exercises: 'Exercises (yours & notes)', workouts: 'Workouts', body: 'Body entries', feedback: 'Developer notes', plans: 'Cycles' };
 
 async function importFlow() {
   const text = await pickFile();

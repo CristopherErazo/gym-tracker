@@ -328,3 +328,20 @@ body.has-weigh main { padding-bottom: 4.5rem; }
 .ring circle { fill: none; stroke: var(--soft); stroke-width: 7; }
 .ring .on { stroke: var(--ok-btn); stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
 .ring text { fill: var(--text); font-size: 15px; font-weight: 800; text-anchor: middle; dominant-baseline: middle; }
+
+/* v0.8: cycles */
+a.btn.big { display: flex; }
+.chips.center { justify-content: center; }
+.cyc-mark { width: 2.1rem; height: 2.1rem; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; background: var(--accent-bg); color: var(--accent); }
+.cyc.done .cyc-mark { background: var(--ok-bg); color: var(--ok); }
+.cyc.active .cyc-mark { background: var(--ok-btn); color: #fff; }
+.cyc.skipped .cyc-mark { background: var(--idle-bg); color: var(--idle); }
+.cyc.skipped .grow > div:first-child { color: var(--muted); }
+.plan-line { margin: 0 .3rem .7rem; }
+.plan-row { display: flex; gap: .8rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.plan-row b { white-space: nowrap; }
+.plan-item { display: flex; justify-content: space-between; gap: .8rem; margin-top: .4rem; }
+.plan-item button { min-width: 2.7rem; min-height: 2.7rem; padding: 0; font-size: 1.3rem; background: var(--soft); }
+.plan-item b { min-width: 1.4rem; text-align: center; font-size: 1.15rem; }
+.plan-item .row { gap: .35rem; }
+.plan-item input { min-height: 2.7rem; width: 2.9rem; padding: 0 .2rem; text-align: center; font-weight: 700; }

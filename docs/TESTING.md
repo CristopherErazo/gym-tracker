@@ -129,3 +129,13 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Between sets the values stay as chosen. A past workout shows no suggestions.
 - [ ] Finish summary: "Went up" lists the right exercises.
 - [ ] Settings → Workout → Suggest weight and reps off: starts from last time's values, as before.
+
+## Execution figures (v0.12)
+
+- [ ] After updating: History, the cycle and its progress are the same as before.
+- [ ] Setup screen of Lat pulldown: "▶ How to do it" opens the figure, moving; lowering is slower than lifting. Pause and play, by the button or by tapping the figure.
+- [ ] Close with ✕ and with the phone's back button. Leave the app and come back: the figure goes on.
+- [ ] Leg press, Treadmill: no button, the screen looks as before.
+- [ ] Between sets, and in a past workout: tap the muscles under the name → "▶ How to do it".
+- [ ] Edit exercise → Figure: None hides the button, another figure replaces it, Automatic brings back the usual one.
+- [ ] Dark mode; text size A++; phone set to reduced motion ("Remove animations"): start and end side by side, nothing moves.

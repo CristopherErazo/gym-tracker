@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- For development only: every figure at 5 moments of a rep. Run `python3 -m http.server` in the repo root, open /docs/figures.html
+     (?f=squat,curl shows only those). Library exercises only. -->
+<meta charset="utf-8"><title>Figures</title><link rel="stylesheet" href="../styles.css">
+<body style="padding:8px;background:var(--card)"><div id="grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px"></div>
+<script type="module">
+  import { FIGURES, figureFor } from '../js/logic/figures.js';
+  import { drawing, moveTo, muscleColors } from '../js/ui/figure.js';
+  const { exercises } = await (await fetch('../data/exercises.json')).json();
+  const only = new URLSearchParams(location.search).get('f')?.split(',');
+  for (const id of Object.keys(FIGURES).filter((x) => !only || only.includes(x))) {
+    const ex = exercises.find((e) => figureFor(e) === id) || {};
+    for (const type of FIGURES[id].held) for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const cell = document.createElement('div');
+      cell.style = muscleColors(ex);
+      cell.innerHTML = drawing(id, { ...ex, type });
+      grid.append(cell);
+      moveTo(cell.firstElementChild, t);
+    }
+  }
+  document.title = 'Figures ready';
+</script>

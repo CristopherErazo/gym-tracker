@@ -236,3 +236,15 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Finish summary**: "Went up", more weight or more reps over the same number of sets than the time before.
 - **Optional**: Settings → Workout → "Suggest weight and reps" switches it off.
 - **Data**: only the new optional exercise field `stepKg` (in kg, also on library exercises) and the setting `suggestLoads`; `schemaVersion` stays 1, no migration. Suggestions are never stored.
+
+## v0.12.0: execution figures, first batch (2026-12-29)
+
+- **Answers**: a small ▶ button next to the body map opens the figure large in a sheet; nothing moves on the setup screen itself. Own exercises get a figure automatically, and Edit exercise can choose another one or none. About 6 figures first, the user judges the look on the phone, the rest (~30 in total) comes in a second pull request. 2–3 short tips each, no list of mistakes.
+- **First six**: bench press, lat pulldown, barbell squat, Romanian deadlift, biceps curl, lateral raise (front view). Dumbbells or barbell are drawn to match the exercise.
+- **Points and angles**: feet, hips and hands on a path are given as points and the knees and elbows are calculated; joints that turn (curl, lateral raise) are angles. With angles alone, feet and hands would slide.
+- **Muscles on the figure** have the colours of the body map and come from the exercise's own muscle weights, so the two always agree.
+- **Automatic choice** needs the whole name to fit, plus the equipment, and the movement if one is set. Movement and equipment alone are never enough: incline and flat press share both. No figure is better than a wrong one.
+- **Tempo**: lifting 1.2 s, lowering 2.4 s, a short stop at both ends.
+- **Reduced motion** (phone setting): start and end side by side, no animation.
+- **Also reachable** from the muscles sheet, so it works between sets and in past workouts.
+- **Data**: only the new optional exercise field `figure` (a figure id or `none`, also on library exercises); `schemaVersion` stays 1, no migration. Figure ids never change.

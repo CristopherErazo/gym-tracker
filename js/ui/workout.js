@@ -23,6 +23,7 @@ import { startButtons, onStartClick, sessionLabel, planOf, timing } from './cycl
 import { muscleWeightsOf } from '../logic/muscles.js';
 import { regionCoverage } from '../logic/coverage.js';
 import { exerciseMap, coverageMap, mapLegend } from './bodymap.js';
+import { figureButton, openFigure } from './figure.js';
 import { muscleTags } from './muscle-picker.js';
 import { openHelp, TIPS } from './help.js';
 import { startRest, stopRest, addRest, unlockAudio, onRestTick, getRest } from '../timer.js';
@@ -454,6 +455,7 @@ function renderFocus(root, w, exId) {
       <div class="focus-title">${esc(exName(exId))}</div>
       ${isCardio(ex) ? '<div class="ex-meta" style="margin:0 .2rem .5rem">Cardio</div>'
         : `<button class="ex-meta meta-btn" data-act="muscles" aria-label="Show muscles">${esc(typeLabel(ex?.type))} · ${esc(mainMusclesText(ex))}${isAssisted(ex) ? ' · assisted: less assistance = stronger' : ''} ›</button>`}
+      ${phase === 'setup' ? figureButton(ex) : ''}
     </div>${phase === 'setup' && !isCardio(ex) ? `<span data-act="muscles">${exerciseMap(muscleWeightsOf(ex), { cls: 'mini' })}</span>` : ''}</div>`;
 
   const mate = !w.end && !isCardio(ex) ? partnerOf(entries(w), exId)?.exerciseId : null;
@@ -738,6 +740,7 @@ async function onFocusClick(ev, root, w, exId) {
     case 'back': backToOverview(w); break;
     case 'help': openHelp('log'); break;
     case 'muscles': openMuscles(ex); break;
+    case 'figure': openFigure(ex); break;
     case 'start-sets': {
       readInputs(root, w, exId);
       const patch = {};
@@ -893,11 +896,13 @@ function openMuscles(ex) {
     <div class="stack">${exerciseMap(weights)}
       <div>${muscleTags(weights)}</div>
       <p class="hint"><b>½</b> and <b>¼</b>: muscles that help. They count as half or a quarter of a set on the muscle map.</p>
+      ${figureButton(ex, 'block')}
       <button class="block" data-x="edit">✎ Edit exercise</button></div>`);
   sheet.onclick = async (e) => {
-    const x = e.target.closest('[data-x]')?.dataset.x;
+    const x = e.target.closest('[data-act="figure"]') ? 'figure' : e.target.closest('[data-x]')?.dataset.x;
     if (!x) return;
     await closeSheet();
+    if (x === 'figure') openFigure(ex);
     if (x === 'edit') openExerciseForm({ exercise: ex });
   };
 }

@@ -85,7 +85,7 @@ const RULES = [
   [/\b(fly|flye|flies|flyes|flys|pec deck|crossovers?|cross over|butterfly)\b/, { chest: 1, front_delts: 0.25 }, 'chest_fly', I],
 ];
 
-const clean = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+export const clean = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/\b(db|dumbell)\b/g, 'dumbbell').replace(/\bbb\b/g, 'barbell')
   .replace(/\bcalve\b/g, 'calf').replace(/\bthrush\b/g, 'thrust').replace(/\bsquads?\b/g, 'squat') // common typos
   .replace(/[^a-z0-9]+/g, ' ').trim();

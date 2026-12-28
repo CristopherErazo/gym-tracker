@@ -1,6 +1,6 @@
 // Combine the read-only library with the user's own exercises and overlays.
 // A user record with source "library" only overrides `notes`, `archived`, `unit`, `targetSets`, `perSide`, `baseKg`,
-// `noSuggest` and `muscleWeights` of the library entry.
+// `stepKg`, `noSuggest` and `muscleWeights` of the library entry.
 import { groupsFromWeights, hasWeights } from './muscles.js';
 
 export function combineExercises(library, userRecords) {
@@ -16,6 +16,7 @@ export function combineExercises(library, userRecords) {
         if (typeof u.perSide === 'boolean') merged.perSide = u.perSide;
         if (u.noSuggest) merged.noSuggest = true;
         if (Number.isFinite(u.baseKg)) merged.baseKg = u.baseKg;
+        if (u.stepKg > 0) merged.stepKg = u.stepKg;
         if (hasWeights(u)) Object.assign(merged, { muscleWeights: u.muscleWeights, ...groupsFromWeights(u.muscleWeights) });
         byId.set(u.id, merged);
       }

@@ -8,6 +8,7 @@ import { previousSets, formatSetsShort, prefill, workoutSummary, targetSetsFor }
 import { unitOf, fmtNum, stepFor, shownWeight, storedWeight, fmtLoad, isAssisted, sideLabel, totalLoadText } from '../logic/units.js';
 import { RIR_OPTIONS, rirLabel, effortText } from '../logic/effort.js';
 import { isCardio, CARDIO_FIELDS, cardioText } from '../logic/cardio.js';
+import { suggestNext, lastWorkSet, progressOf } from '../logic/progress.js';
 import { BLOCK_KINDS, blockOf, blockMinutes, endRunningBlocks } from '../logic/blocks.js';
 import { isoLocal, toMs, formatDuration, formatClock, localDateKey } from '../logic/time.js';
 import { uuid } from '../logic/ids.js';
@@ -25,9 +26,9 @@ import { exerciseMap, coverageMap, mapLegend } from './bodymap.js';
 import { muscleTags } from './muscle-picker.js';
 import { openHelp, TIPS } from './help.js';
 import { startRest, stopRest, addRest, unlockAudio, onRestTick, getRest } from '../timer.js';
-import { currentCycle, cycleStatus, repsText } from '../logic/plans.js';
+import { currentCycle, cycleStatus, repsText, swapItem } from '../logic/plans.js';
 import { remainingMs, estimateText } from '../logic/timing.js';
-import { partnerOf, tidy, pairUp, unpair, moveItem, afterSet } from '../logic/supersets.js';
+import { partnerOf, canPair, tidy, pairUp, unpair, moveItem, afterSet } from '../logic/supersets.js';
 import { supersetTag, supersetButton, openPairPicker } from './superset.js';
 
 // UI-only state (not data). Drafts hold the values for the next set, weight in kg (converted for display).
@@ -73,23 +74,39 @@ const exName = (exId) => state.exMap.get(exId)?.name || 'Unknown exercise';
 // Working sets planned for today: from the session of the cycle, else the exercise's own number.
 const plannedTarget = (w, exId) => entryOf(w, exId)?.plannedSets || targetSetsFor(state.exMap.get(exId), state.settings);
 
+// Weight and reps to try today, calculated from past workouts. Not for past workouts, and only if the user wants it.
+const suggestionFor = (w, ex) => (w.end || !ex || state.settings.suggestLoads === false ? null
+  : suggestNext(ex, state.workouts, { entry: entryOf(w, ex.id), settings: state.settings, excludeWorkoutId: w.id }));
+const sameValues = (a, b) => Math.abs(a.kg - b.kg) < 0.01 && a.reps === b.reps;
+
 function draftFor(w, exId) {
   const key = `${w.id}:${exId}`;
-  if (ui.drafts[key]) return ui.drafts[key];
   const ex = state.exMap.get(exId);
   const cur = setsOf(w, exId);
+  if (ui.drafts[key]) {
+    // Until the sets start, a new unit or step also changes the suggestion; values the user picked stay.
+    const d = ui.drafts[key];
+    if (d.suggestion && !cur.length) {
+      const old = d.suggestion;
+      d.suggestion = suggestionFor(w, ex);
+      if (d.suggestion && sameValues(d, old)) Object.assign(d, { kg: d.suggestion.kg, reps: d.suggestion.reps });
+    }
+    return d;
+  }
   // Start from the last working set done today, else the last working set of last time.
   // Sets to failure are skipped if possible: their reps are a test result, not the plan.
-  const lastWork = (sets) => { const ws = sets.filter((s) => !s.warmup).reverse(); return ws.find((s) => !s.toFailure) || ws[0]; };
-  const from = lastWork(cur) || lastWork(previousSets(state.workouts, exId, { excludeWorkoutId: w.id }));
+  const from = lastWorkSet(cur) || lastWorkSet(previousSets(state.workouts, exId, { excludeWorkoutId: w.id }));
   const p = from ? { kg: from.kg ?? 0, reps: from.reps ?? 10, sec: from.sec ?? 30 } : prefill({ timed: isTimed(ex) });
   const entry = entryOf(w, exId);
   if (!from && entry?.repMin) p.reps = Math.max(entry.repMin, Math.min(entry.repMax, p.reps));
+  // The first set starts from the suggestion; sets already done today win over it.
+  const suggestion = cur.length ? null : suggestionFor(w, ex);
+  if (suggestion) Object.assign(p, { kg: suggestion.kg, reps: suggestion.reps });
   // Cardio starts from last time's values (all optional).
   const cardio = {};
   if (isCardio(ex) && from) for (const f of CARDIO_FIELDS) if (Number.isFinite(from[f.key])) cardio[f.key] = from[f.key];
   ui.drafts[key] = {
-    kg: p.kg, reps: p.reps, sec: p.sec, warmup: false, toFailure: false, work: null, cardio,
+    kg: p.kg, reps: p.reps, sec: p.sec, warmup: false, toFailure: false, work: null, cardio, suggestion,
     setupNote: ex?.notes || '', // typed machine setup; kept here so a re-render never loses it
     target: plannedTarget(w, exId), // planned working sets (today)
   };
@@ -385,6 +402,31 @@ function lastTimeBox(w, exId, ex) {
   return `<div class="last">${planText(w, exId)}Last time (${esc(fmtDate(prev[0].at, { day: 'numeric', month: 'short' }))}): <b>${esc(formatSetsShort(prev, fmtOpts(ex)))}</b>${unitHint(ex)}${effort ? ` · last set ${esc(effort)}` : ''}</div>`;
 }
 
+// The suggestion on the setup screen: the reason, and one tap to go back to last time's values.
+function suggestionBox(w, ex, d) {
+  const s = d.suggestion;
+  if (!s) return '';
+  const chip = (key, icon, v) => `<button class="toggle-chip" data-use="${key}">${icon} ${esc(fmtLoad(v.kg, ex))} × ${v.reps}</button>`;
+  const other = s.comparedWith ? ` <span class="muted">(compared with ${esc(fmtDate(s.comparedWith, { day: 'numeric', month: 'short' }))}, same rep range)</span>` : '';
+  return `<div class="suggest-box">
+      <div>💡 ${esc(s.reason)}${other}</div>
+      ${sameValues(s, s.last) ? '' : `<div class="options">${chip('suggestion', '💡', s)}${chip('last', '↩ Last time', s.last)}</div>`}
+      ${s.stuck ? `<div class="stuck"><b>No progress in the last 3 workouts.</b> Two things that can help:</div>
+      <div class="options"><button class="toggle-chip fail${d.failLast ? ' on' : ''}" data-act="fail-last" aria-pressed="${!!d.failLast}">${d.failLast ? '✓ ' : ''}Last set to failure</button>
+        <button class="info-btn ghost" data-tip="failure" aria-label="About sets to failure">ⓘ</button>
+        <button class="toggle-chip" data-act="similar">⇄ Similar exercise</button></div>` : ''}
+    </div>`;
+}
+
+// Marks which of the two is in use, also while the user taps + and −.
+function markSuggestion(root, d) {
+  for (const b of root.querySelectorAll('[data-use]')) {
+    const on = sameValues(d, b.dataset.use === 'last' ? d.suggestion.last : d.suggestion);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+  }
+}
+
 function renderFocus(root, w, exId) {
   const ex = state.exMap.get(exId);
   const d = draftFor(w, exId);
@@ -438,6 +480,7 @@ function renderFocus(root, w, exId) {
     body = `<span class="phase setup">Step 1 · Setup</span>
       <div class="card stack">
         ${lastTimeBox(w, exId, ex)}
+        ${suggestionBox(w, ex, d)}
         <div><label>📌 Machine setup <span class="muted small">(remembered for next time)</span></label>
           <input data-field="setupNote" value="${esc(d.setupNote)}" placeholder="e.g. seat 4, back pad 2" autocomplete="off"></div>
         <div>${weightBlock(ex, d)}</div>
@@ -517,6 +560,7 @@ function renderFocus(root, w, exId) {
       </div>`;
   }
   root.innerHTML = top + mateLine + body;
+  markSuggestion(root, d);
   startClock(w);
 
   // Keep the big timer moving; switch phase when the rest ends or is skipped.
@@ -542,6 +586,7 @@ function renderFocus(root, w, exId) {
     else if (f === 'kg') { dd.kg = storedWeight(num(ev.target.value, shownWeight(dd.kg, ex)), ex); updateTotal(root, ex, dd); }
     else if (f === 'target') dd.target = clampTarget(num(ev.target.value, dd.target));
     else dd[f] = Math.max(0, num(ev.target.value, dd[f]));
+    markSuggestion(root, dd);
   };
   root.onchange = (ev) => {
     const f = ev.target.dataset.field;
@@ -556,6 +601,11 @@ function setFailure(d, on) {
   if (on === d.toFailure) return;
   d.toFailure = on;
   if (on) d.plan = { reps: d.reps, sec: d.sec }; else { Object.assign(d, d.plan || {}); d.plan = null; }
+}
+
+// Chosen on the setup screen: the last planned set is done to failure.
+function failLastSet(w, exId, d) {
+  if (d.failLast && !d.warmup && workingCount(w, exId) + 1 === d.target) setFailure(d, true);
 }
 
 // Next set becomes a warm-up: remember the working values (restored after it) and suggest about half the weight.
@@ -660,8 +710,17 @@ async function onFocusClick(ev, root, w, exId) {
       d[field] = v;
       input.value = v;
     }
+    markSuggestion(root, d);
     // Update the big "next set" value (not needed during setup, where the steppers are the display).
     if (!needsSetup(w, exId)) rerenderFocus(root, w, exId);
+    return;
+  }
+  const use = t.closest('[data-use]')?.dataset.use;
+  if (use) {
+    readInputs(root, w, exId);
+    const { kg, reps } = use === 'last' ? d.suggestion.last : d.suggestion;
+    Object.assign(d, { kg, reps });
+    renderFocus(root, w, exId);
     return;
   }
   const rir = t.closest('[data-rir]')?.dataset.rir;
@@ -687,7 +746,7 @@ async function onFocusClick(ev, root, w, exId) {
       // A session's number of sets belongs to the plan, not to the exercise.
       if (!entryOf(w, exId)?.plannedSets && d.target !== targetSetsFor(ex, state.settings)) patch.targetSets = d.target;
       ui.setupDone.add(setupKey(w, exId));
-      if (d.warmupFirst && !d.warmup) startWarmup(d, ex);
+      if (d.warmupFirst && !d.warmup) startWarmup(d, ex); else failLastSet(w, exId, d);
       if (Object.keys(patch).length) await patchExercise(exId, patch);
       unlockAudio();
       renderFocus(root, w, exId);
@@ -704,6 +763,12 @@ async function onFocusClick(ev, root, w, exId) {
       setFailure(d, !d.toFailure);
       rerenderFocus(root, w, exId);
       break;
+    case 'fail-last':
+      readInputs(root, w, exId);
+      d.failLast = !d.failLast;
+      renderFocus(root, w, exId);
+      break;
+    case 'similar': openSimilar(w, exId); break;
     case 'warmup-first':
       readInputs(root, w, exId);
       d.warmupFirst = !d.warmupFirst;
@@ -752,6 +817,7 @@ async function logSet(w, exId) {
   const prevDraft = { ...d };
   setFailure(d, false);
   if (d.warmup) { Object.assign(d, d.work || {}); d.warmup = false; d.work = null; }
+  failLastSet(w, exId, d);
   // No rest after the last planned set (or after cardio): the exercise is complete.
   const last = number >= d.target || isCardio(ex);
   // In a superset: over to the partner, and rest once both have done their set.
@@ -769,6 +835,29 @@ async function logSet(w, exId) {
 function moveExercise(w, exId, dir) {
   w.exercises = moveItem(entries(w), exId, dir);
   persist(w);
+}
+
+// Another exercise for the same muscles instead of this one, today only. It keeps the planned sets and reps.
+function openSimilar(w, exId) {
+  const list = entries(w);
+  openExercisePicker({
+    added: new Set(list.map((e) => e.exerciseId)), like: state.exMap.get(exId),
+    onPick: (id) => {
+      if (list.some((e) => e.exerciseId === id)) { toast('Already in this workout'); return; }
+      const ex = state.exMap.get(id);
+      const old = entryOf(w, exId);
+      const next = { exerciseId: id, note: '' };
+      if (old.plannedSets) {
+        const { sets, repMin, repMax } = swapItem({ ...old, sets: old.plannedSets }, ex, state.settings);
+        Object.assign(next, { plannedSets: sets }, repMin ? { repMin, repMax } : {});
+      }
+      const mate = partnerOf(list, exId);
+      if (mate && canPair(ex, state.exMap.get(mate.exerciseId))) next.supersetGroup = old.supersetGroup;
+      w.exercises = tidy(list.map((e) => (e.exerciseId === exId ? next : e)));
+      persist(w);
+      location.replace(focusHash(w, id));
+    },
+  });
 }
 
 function removeExercise(w, exId) {
@@ -964,6 +1053,17 @@ function openDetails(w) {
   };
 }
 
+function wentUpRow(w) {
+  const text = (p) => {
+    const ex = state.exMap.get(p.exerciseId);
+    if (p.reps) return `+${p.reps} rep${p.reps === 1 ? '' : 's'}`;
+    const by = shownWeight(p.kg, ex) - shownWeight(p.fromKg, ex);
+    return `${by < 0 ? '−' : '+'}${fmtNum(Math.abs(by))} ${unitOf(ex)}${isAssisted(ex) ? ' assist' : ''}`;
+  };
+  const rows = progressOf(w, state.workouts, state.exMap, state.settings);
+  return rows.length ? `<tr><td>Went up 📈</td><td>${rows.map((p) => `${esc(exName(p.exerciseId))} <b>${text(p)}</b>`).join('<br>')}</td></tr>` : '';
+}
+
 async function finishWorkout(w) {
   const sum = workoutSummary(w, state.exMap);
   if (!(w.sets || []).length && !(w.blocks || []).length) {
@@ -994,6 +1094,7 @@ async function finishWorkout(w) {
       ${Object.entries(BLOCK_KINDS).map(([k, v]) => { const b = blockOf(w, k); return b ? `<tr><td>${v.label}</td><td>${blockMinutes(b)} min</td></tr>` : ''; }).join('')}
       <tr><td>Volume</td><td>${s2.volumeKg.toLocaleString('en-GB')} kg</td></tr>
       <tr><td>Muscles</td><td>${esc(musclesText(s2.muscles)) || '—'}</td></tr>
+      ${wentUpRow(w)}
     </table>
     <button class="primary big" id="ok" style="margin-top:14px">OK</button>`);
   $('#ok').onclick = () => closeSheet();

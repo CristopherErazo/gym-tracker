@@ -17,6 +17,7 @@ The user's in-app notes (developer mode) arrive as a Markdown export: handle the
 - Plans (cycles of sessions): `js/logic/plans.js` (record format at the top), time estimates `js/logic/timing.js`, screens `js/ui/plans.js` (building) and `js/ui/cycle.js` (Today). Progress is calculated from the workouts' `planId` / `sessionId` / `cycle`.
 - Goals and suggestions: targets per muscle `js/logic/goals.js`, search and reasons `js/logic/optimizer.js` (all weights in `COST`), screens `js/ui/suggest.js`.
 - Supersets: `js/logic/supersets.js` (pairs share a `supersetGroup`). Shorter or longer today: `js/logic/styles.js`, `js/ui/session-style.js`.
+- Progression: weight and reps for today `js/logic/progress.js` (own step per exercise: `stepKg`), shown by `suggestionBox` in `js/ui/workout.js`.
 - This repository is public: never commit the user's backup, review file or anything taken from them.
 - All paths are relative (the app lives under `/gym-tracker/`).
 

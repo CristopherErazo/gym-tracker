@@ -34,6 +34,7 @@ const SECTIONS = {
     title: 'During an exercise',
     html: `<ol class="steps">
       <li><span><b>Setup (once)</b>The blue box shows what you did last time. 📌 Machine setup is remembered for next time. Choose weight, reps and sets.</span></li>
+      <li><span><b>💡 Suggestion</b>Weight and reps are filled in from your past workouts, with the reason. One tap goes back to last time's values. Own weight step: ✎ Edit exercise. Turn it off in Settings → Workout.</span></li>
       <li class="c-go"><span><b>Sets</b>The screen shows the next set (e.g. “Set 2 of 4”), dots for your progress and a big green Done button.</span></li>
       <li class="c-rest"><span><b>Rest</b>Big countdown. −15 / +15 / Skip if you need. Tap how many more reps you could have done (optional).</span></li>
       <li class="c-warn"><span><b>Need to change something?</b>Open “Change weight / reps” (e.g. heavier, or fewer reps). Tap a finished set to fix it.</span></li>

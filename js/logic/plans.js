@@ -2,14 +2,15 @@
 //   plan     { id, name, sessions: [{ id, name, items, deleted? }], cycles: [{ n, start, skipped: [sessionId], items? }],
 //              goal?, priorities?, maxMinutes? (see goals.js) }
 //            cycles[].items = { sessionId: [item] }: accepted adjustments that count for that cycle only
-//   item     { exerciseId, sets, repMin?, repMax? }
-//   workout  { …, planId?, sessionId?, cycle? } + exercises[] entries with plannedSets?, repMin?, repMax? (a copy of the plan that day)
+//   item     { exerciseId, sets, repMin?, repMax?, supersetGroup? (see supersets.js) }
+//   workout  { …, planId?, sessionId?, cycle? } + exercises[] entries with plannedSets?, repMin?, repMax?, supersetGroup? (a copy of the plan that day)
 // What's done, next or missing is always calculated from the workouts, never stored.
 import { REGION_IDS, muscleWeightsOf } from './muscles.js';
 import { regionCoverage } from './coverage.js';
 import { isCardio } from './cardio.js';
 import { targetSetsFor } from './stats.js';
 import { toMs } from './time.js';
+import { tidy } from './supersets.js';
 
 export const DEFAULT_REPS = [8, 12];
 const REP_RANGES = [[3, 5], [5, 8], DEFAULT_REPS, [12, 15], [15, 20], [20, 30]];
@@ -123,14 +124,16 @@ export function repRangeFor(reps) {
 export function itemsFromWorkout(w, exMap) {
   const work = (w.sets || []).filter((s) => !s.warmup).sort((a, b) => toMs(a.at) - toMs(b.at));
   const ids = [...new Set([...(w.exercises || []).map((e) => e.exerciseId), ...work.map((s) => s.exerciseId)])];
-  return ids.flatMap((id) => {
+  const groupOf = (id) => (w.exercises || []).find((e) => e.exerciseId === id)?.supersetGroup;
+  return tidy(ids.flatMap((id) => {
     const ex = exMap.get(id);
     const own = work.filter((s) => s.exerciseId === id);
     if (!ex || !own.length) return [];
     const item = { exerciseId: id, sets: isCardio(ex) ? 1 : own.length };
     if (hasReps(ex)) [item.repMin, item.repMax] = repRangeFor(own.filter((s) => !s.toFailure).map((s) => s.reps));
+    if (groupOf(id)) item.supersetGroup = groupOf(id);
     return [item];
-  });
+  }));
 }
 
 // Changing one end of the rep range moves the other end along when needed.
@@ -151,11 +154,12 @@ export function swapItem(item, ex, settings) {
 }
 
 // Workout entries for a session. Exercises that don't exist (any more) are left out.
-export const entriesFor = (session, exMap) => (session.items || []).filter((i) => exMap.has(i.exerciseId)).map((i) => {
+export const entriesFor = (session, exMap) => tidy((session.items || []).filter((i) => exMap.has(i.exerciseId)).map((i) => {
   const e = { exerciseId: i.exerciseId, note: '', plannedSets: i.sets };
   if (i.repMin) Object.assign(e, { repMin: i.repMin, repMax: i.repMax });
+  if (i.supersetGroup) e.supersetGroup = i.supersetGroup;
   return e;
-});
+}));
 
 // "8–12", or '' without a rep range.
 export const repsText = (i) => (!i?.repMin ? '' : i.repMin === i.repMax ? `${i.repMin}` : `${i.repMin}–${i.repMax}`);

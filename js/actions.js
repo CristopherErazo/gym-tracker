@@ -4,7 +4,7 @@ import { buildExport } from './logic/backup.js';
 import { setsCsv, bodyCsv } from './logic/csv.js';
 import { isoLocal } from './logic/time.js';
 import { uuid } from './logic/ids.js';
-import { cycleStatus, currentCycle, withNewCycle, withSkipped, entriesFor } from './logic/plans.js';
+import { cycleStatus, currentCycle, withNewCycle, withSkipped, withAdjusted, entriesFor } from './logic/plans.js';
 import { shareOrDownload, stamp } from './files.js';
 import { toast, safely } from './ui/common.js';
 import { APP_VERSION } from './version.js';
@@ -39,7 +39,8 @@ export async function startWorkout() {
 
 // Starts a workout from a planned session. When the cycle is complete, this begins the next one.
 let starting = false; // a double tap must not start two workouts
-export async function startSession(planId, sessionId) {
+// bySession: one-off items for this cycle, from a shorter or longer session.
+export async function startSession(planId, sessionId, bySession = {}) {
   if (activeWorkout()) { toast('Finish the current workout first'); location.hash = '#workout'; return; }
   let plan = livePlans().find((p) => p.id === planId);
   const sessionNow = () => cycleStatus(plan, state.workouts).rows.find((r) => r.session.id === sessionId)?.session; // with this cycle's adjustments
@@ -47,7 +48,10 @@ export async function startSession(planId, sessionId) {
   starting = true;
   await safely(async () => {
     const w = newWorkout();
-    if (!currentCycle(plan) || cycleStatus(plan, state.workouts).complete) plan = await save('plans', withNewCycle(plan, w.start));
+    let next = plan;
+    if (!currentCycle(plan) || cycleStatus(plan, state.workouts).complete) next = withNewCycle(next, w.start);
+    if (Object.keys(bySession).length) next = withAdjusted(next, bySession);
+    if (next !== plan) plan = await save('plans', next);
     Object.assign(w, { planId, sessionId, cycle: currentCycle(plan).n, exercises: entriesFor(sessionNow(), state.exMap) });
     await save('workouts', w);
     location.hash = '#workout';

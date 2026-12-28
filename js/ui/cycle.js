@@ -5,6 +5,8 @@ import { timingStats, estimateMs, estimateText } from '../logic/timing.js';
 import { esc, fmtDate, openSheet, closeSheet, toast, safely } from './common.js';
 import { coverageMap, mapLegend } from './bodymap.js';
 import { startWorkout, startSession, usePlan, skipSession, editPlan } from '../actions.js';
+import { openSessionStyle } from './session-style.js';
+import { partnerOf } from '../logic/supersets.js';
 import { cycleHint, hideCycleHint, openCycleSuggestions } from './suggest.js';
 
 const HIDE = 'gt.planCardHidden'; // UI state: the card shown without a cycle was dismissed ('1', or the id of the offered cycle)
@@ -42,13 +44,15 @@ export function startButtons() {
   const session = plan && upNext(plan).session;
   if (!session?.items?.length) return `<button class="primary big" data-act="start">▶ Start workout</button>`;
   return `<button class="primary big" data-act="start-session" data-session="${esc(session.id)}">▶ Start ${esc(sessionLabel(plan, session.id))}</button>
-    <button class="block" data-act="start" style="margin-top:.5rem">Start without the plan</button>`;
+    <div class="grid2" style="margin-top:.5rem"><button data-act="style" data-session="${esc(session.id)}">⏱ Shorter or longer</button>
+      <button data-act="start">Without the plan</button></div>`;
 }
 
 // Handles the buttons above. Returns true if it was one of them.
 export function onStartClick(e) {
   const b = e.target.closest('[data-act]');
   if (b?.dataset.act === 'start') { startWorkout(); return true; }
+  if (b?.dataset.act === 'style') { openSessionStyle(activePlan().id, b.dataset.session); return true; }
   if (b?.dataset.act === 'start-session') { startSession(activePlan()?.id, b.dataset.session); return true; }
   return false;
 }
@@ -119,8 +123,9 @@ function openSession(plan, sessionId) {
     <div class="stack">
       ${time ? `<p><b>${time}</b> <span class="small muted">${stats.measured ? 'based on your past workouts' : 'rough guess until you have logged more workouts'}</span></p>` : ''}
       ${adjusted ? '<div class="row"><span class="small muted grow">Adjusted for this cycle only.</span><button data-x="as-planned">Back to the plan</button></div>' : ''}
-      ${items.length ? `<div>${items.map((i) => `<div class="plan-row"><span class="grow">${esc(state.exMap.get(i.exerciseId).name)}</span><b>${esc(itemText(i, state.exMap.get(i.exerciseId)))}</b></div>`).join('')}</div>` : '<p class="muted">No exercises yet. Tap Edit to add some.</p>'}
+      ${items.length ? `<div>${items.map((i) => `<div class="plan-row"><span class="grow">${partnerOf(items, i.exerciseId) ? '🔗 ' : ''}${esc(state.exMap.get(i.exerciseId).name)}</span><b>${esc(itemText(i, state.exMap.get(i.exerciseId)))}</b></div>`).join('')}</div>` : '<p class="muted">No exercises yet. Tap Edit to add some.</p>'}
       ${start ? `<button class="${is === 'todo' || st.complete ? 'primary' : ''} big" data-x="start" ${busy ? 'disabled' : ''}>${start}</button>` : ''}
+      ${start && !busy && (is === 'todo' || st.complete) ? '<button class="block" data-x="style">⏱ Shorter or longer today</button>' : ''}
       ${start && busy ? '<p class="hint">Finish the current workout first.</p>' : ''}
       <div class="grid2">
         ${workout ? '<button data-x="open">Open workout</button>' : is === 'skipped' ? '<button data-x="unskip">Undo skip</button>' : '<button data-x="skip">Skip this time</button>'}
@@ -132,6 +137,7 @@ function openSession(plan, sessionId) {
     if (!x) return;
     await closeSheet();
     if (x === 'start') startSession(plan.id, sessionId);
+    if (x === 'style') openSessionStyle(plan.id, sessionId);
     if (x === 'open') location.hash = workout.end ? `#workout/${encodeURIComponent(workout.id)}` : '#workout';
     if (x === 'edit') location.hash = `#plans/${encodeURIComponent(plan.id)}/${encodeURIComponent(sessionId)}`;
     if (x === 'as-planned') editPlan(plan.id, (p) => Object.assign(p, withAdjusted(p, { [sessionId]: null })));

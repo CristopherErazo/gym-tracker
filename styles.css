@@ -162,10 +162,7 @@ label { display: block; font-size: .9rem; color: var(--muted); margin-bottom: .3
 .options { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-top: .5rem; }
 .toggle-chip { min-height: 2.6rem; border-radius: 999px; font-size: .92rem; padding: 0 .9rem; }
 .toggle-chip.on.warm { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); font-weight: 700; }
-.toggle-chip.on.rpe { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 700; }
-.rpe-box { margin-top: .5rem; padding: .6rem; border-radius: .7rem; background: var(--soft); }
-.rpe-box .chips { justify-content: space-between; }
-.rpe-box .chip { flex: 1; padding: 0; min-width: 0; }
+.toggle-chip.on.fail { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 700; }
 .ex-tools { display: flex; gap: .4rem; margin-top: .7rem; flex-wrap: wrap; }
 .ex-tools button { min-height: 2.6rem; font-size: .9rem; padding: 0 .75rem; }
 .add-ex { border: 2px dashed var(--accent); color: var(--accent); background: transparent; font-weight: 700; }
@@ -268,7 +265,7 @@ body.dev main { padding-bottom: 4.5rem; }
 .dots i { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--ok); display: inline-block; }
 .dots i.on { background: var(--ok); }
 .dots i.extra { border-style: dashed; }
-.dots.big { justify-content: center; margin: .6rem 0 .2rem; gap: .5rem; }
+.dots.big { min-height: 0; justify-content: center; margin: .6rem 0 .2rem; gap: .5rem; }
 .dots.big i { width: 1.2rem; height: 1.2rem; }
 .hero .setup-line { display: block; margin: .5rem auto 0; min-height: 2.6rem; background: transparent; border: 1px dashed var(--line); color: var(--text); font-weight: 600; padding: .2rem .8rem; border-radius: .7rem; }
 .hero.complete { background: var(--ok-bg); border-color: var(--ok-btn); }
@@ -299,3 +296,12 @@ body.has-rest:not(.rest-big) #weighpill { bottom: calc(var(--nav-h) + env(safe-a
 .card.blk.running { background: var(--warn-bg); }
 .blk-time { font-weight: 800; font-variant-numeric: tabular-nums; font-size: 1.3rem; color: var(--warn); }
 body.has-weigh main { padding-bottom: 4.5rem; }
+
+/* v0.6: reps left, sets to failure, muscle levels */
+.card.effort { padding: .8rem 1rem; }
+.effort .chips { margin-top: .5rem; flex-wrap: nowrap; }
+.effort .chip { flex: 1; min-height: var(--tap); padding: 0; font-size: 1.1rem; font-weight: 700; }
+.fail-amount { text-align: left; }
+.chip.m-main, .tag.m-main { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.chip.m-helps, .tag.m-helps { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+.chip.m-little, .tag.m-little { background: transparent; color: var(--accent); border: 1px dashed var(--accent); }

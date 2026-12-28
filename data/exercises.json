@@ -1,9 +1,9 @@
 {
- "version": 1,
+ "version": 2,
  "exercises": [
   {
    "id": "lib-chest-press-machine",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Chest press (machine)",
    "type": "machine",
    "primaryMuscles": [
@@ -16,11 +16,18 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Leverage_Chest_Press"
+   "fedbId": "Leverage_Chest_Press",
+   "muscleWeights": {
+    "chest": 1,
+    "front_delts": 0.5,
+    "triceps": 0.5
+   },
+   "pattern": "horizontal_push",
+   "mechanic": "compound"
   },
   {
    "id": "lib-db-bench-press",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Dumbbell bench press",
    "type": "dumbbell",
    "primaryMuscles": [
@@ -33,11 +40,18 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Dumbbell_Bench_Press"
+   "fedbId": "Dumbbell_Bench_Press",
+   "muscleWeights": {
+    "chest": 1,
+    "front_delts": 0.5,
+    "triceps": 0.5
+   },
+   "pattern": "horizontal_push",
+   "mechanic": "compound"
   },
   {
    "id": "lib-incline-db-press",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Incline dumbbell press",
    "type": "dumbbell",
    "primaryMuscles": [
@@ -50,11 +64,18 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Incline_Dumbbell_Press"
+   "fedbId": "Incline_Dumbbell_Press",
+   "muscleWeights": {
+    "chest": 1,
+    "front_delts": 0.5,
+    "triceps": 0.5
+   },
+   "pattern": "horizontal_push",
+   "mechanic": "compound"
   },
   {
    "id": "lib-barbell-bench-press",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Barbell bench press",
    "type": "barbell",
    "primaryMuscles": [
@@ -67,11 +88,18 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Barbell_Bench_Press_-_Medium_Grip"
+   "fedbId": "Barbell_Bench_Press_-_Medium_Grip",
+   "muscleWeights": {
+    "chest": 1,
+    "front_delts": 0.5,
+    "triceps": 0.5
+   },
+   "pattern": "horizontal_push",
+   "mechanic": "compound"
   },
   {
    "id": "lib-pec-deck",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Pec deck (machine fly)",
    "type": "machine",
    "primaryMuscles": [
@@ -83,11 +111,17 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Butterfly"
+   "fedbId": "Butterfly",
+   "muscleWeights": {
+    "chest": 1,
+    "front_delts": 0.25
+   },
+   "pattern": "chest_fly",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-lat-pulldown",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Lat pulldown",
    "type": "cable",
    "primaryMuscles": [
@@ -100,11 +134,20 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Wide-Grip_Lat_Pulldown"
+   "fedbId": "Wide-Grip_Lat_Pulldown",
+   "muscleWeights": {
+    "lats": 1,
+    "mid_back": 0.5,
+    "biceps": 0.5,
+    "rear_delts": 0.25,
+    "forearms": 0.25
+   },
+   "pattern": "vertical_pull",
+   "mechanic": "compound"
   },
   {
    "id": "lib-seated-cable-row",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Seated cable row",
    "type": "cable",
    "primaryMuscles": [
@@ -117,11 +160,21 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Seated_Cable_Rows"
+   "fedbId": "Seated_Cable_Rows",
+   "muscleWeights": {
+    "mid_back": 1,
+    "lats": 1,
+    "rear_delts": 0.5,
+    "biceps": 0.5,
+    "upper_traps": 0.25,
+    "forearms": 0.25
+   },
+   "pattern": "horizontal_pull",
+   "mechanic": "compound"
   },
   {
    "id": "lib-machine-row",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Row (machine)",
    "type": "machine",
    "primaryMuscles": [
@@ -134,11 +187,21 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Leverage_High_Row"
+   "fedbId": "Leverage_High_Row",
+   "muscleWeights": {
+    "mid_back": 1,
+    "lats": 1,
+    "rear_delts": 0.5,
+    "biceps": 0.5,
+    "upper_traps": 0.25,
+    "forearms": 0.25
+   },
+   "pattern": "horizontal_pull",
+   "mechanic": "compound"
   },
   {
    "id": "lib-db-row",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "One-arm dumbbell row",
    "type": "dumbbell",
    "primaryMuscles": [
@@ -151,11 +214,22 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "One-Arm_Dumbbell_Row"
+   "fedbId": "One-Arm_Dumbbell_Row",
+   "muscleWeights": {
+    "mid_back": 1,
+    "lats": 1,
+    "rear_delts": 0.5,
+    "biceps": 0.5,
+    "upper_traps": 0.25,
+    "forearms": 0.25
+   },
+   "pattern": "horizontal_pull",
+   "mechanic": "compound",
+   "unilateral": true
   },
   {
    "id": "lib-pull-up",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Pull-up",
    "type": "bodyweight",
    "primaryMuscles": [
@@ -168,11 +242,21 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Pullups"
+   "fedbId": "Pullups",
+   "muscleWeights": {
+    "lats": 1,
+    "mid_back": 0.5,
+    "biceps": 0.5,
+    "rear_delts": 0.25,
+    "forearms": 0.25,
+    "abs": 0.25
+   },
+   "pattern": "vertical_pull",
+   "mechanic": "compound"
   },
   {
    "id": "lib-assisted-pull-up",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Assisted pull-up (machine)",
    "type": "machine",
    "primaryMuscles": [
@@ -186,11 +270,20 @@
    "source": "library",
    "archived": false,
    "fedbId": "Band_Assisted_Pull-Up",
-   "assisted": true
+   "assisted": true,
+   "muscleWeights": {
+    "lats": 1,
+    "mid_back": 0.5,
+    "biceps": 0.5,
+    "rear_delts": 0.25,
+    "forearms": 0.25
+   },
+   "pattern": "vertical_pull",
+   "mechanic": "compound"
   },
   {
    "id": "lib-shoulder-press-machine",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Shoulder press (machine)",
    "type": "machine",
    "primaryMuscles": [
@@ -202,11 +295,19 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Leverage_Shoulder_Press"
+   "fedbId": "Leverage_Shoulder_Press",
+   "muscleWeights": {
+    "front_delts": 1,
+    "side_delts": 0.5,
+    "triceps": 0.5,
+    "upper_traps": 0.25
+   },
+   "pattern": "vertical_push",
+   "mechanic": "compound"
   },
   {
    "id": "lib-db-shoulder-press",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Dumbbell shoulder press",
    "type": "dumbbell",
    "primaryMuscles": [
@@ -218,11 +319,19 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Dumbbell_Shoulder_Press"
+   "fedbId": "Dumbbell_Shoulder_Press",
+   "muscleWeights": {
+    "front_delts": 1,
+    "side_delts": 0.5,
+    "triceps": 0.5,
+    "upper_traps": 0.25
+   },
+   "pattern": "vertical_push",
+   "mechanic": "compound"
   },
   {
    "id": "lib-lateral-raise",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Lateral raise (dumbbell)",
    "type": "dumbbell",
    "primaryMuscles": [
@@ -232,11 +341,18 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Side_Lateral_Raise"
+   "fedbId": "Side_Lateral_Raise",
+   "muscleWeights": {
+    "side_delts": 1,
+    "front_delts": 0.25,
+    "upper_traps": 0.25
+   },
+   "pattern": "shoulder_raise",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-rear-delt-fly",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Rear delt fly (machine)",
    "type": "machine",
    "primaryMuscles": [
@@ -248,11 +364,17 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Reverse_Machine_Flyes"
+   "fedbId": "Reverse_Machine_Flyes",
+   "muscleWeights": {
+    "rear_delts": 1,
+    "mid_back": 0.5
+   },
+   "pattern": "rear_delt",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-db-curl",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Biceps curl (dumbbell)",
    "type": "dumbbell",
    "primaryMuscles": [
@@ -264,11 +386,17 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Dumbbell_Bicep_Curl"
+   "fedbId": "Dumbbell_Bicep_Curl",
+   "muscleWeights": {
+    "biceps": 1,
+    "forearms": 0.5
+   },
+   "pattern": "elbow_flexion",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-cable-curl",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Biceps curl (cable)",
    "type": "cable",
    "primaryMuscles": [
@@ -280,11 +408,17 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Standing_Biceps_Cable_Curl"
+   "fedbId": "Standing_Biceps_Cable_Curl",
+   "muscleWeights": {
+    "biceps": 1,
+    "forearms": 0.5
+   },
+   "pattern": "elbow_flexion",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-triceps-pushdown",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Triceps pushdown (cable)",
    "type": "cable",
    "primaryMuscles": [
@@ -294,11 +428,16 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Triceps_Pushdown"
+   "fedbId": "Triceps_Pushdown",
+   "muscleWeights": {
+    "triceps": 1
+   },
+   "pattern": "elbow_extension",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-overhead-triceps-ext",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Overhead triceps extension (cable)",
    "type": "cable",
    "primaryMuscles": [
@@ -308,11 +447,16 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Cable_Rope_Overhead_Triceps_Extension"
+   "fedbId": "Cable_Rope_Overhead_Triceps_Extension",
+   "muscleWeights": {
+    "triceps": 1
+   },
+   "pattern": "elbow_extension",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-wrist-curl",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Wrist curl (dumbbell)",
    "type": "dumbbell",
    "primaryMuscles": [
@@ -322,11 +466,16 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench"
+   "fedbId": "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench",
+   "muscleWeights": {
+    "forearms": 1
+   },
+   "pattern": "wrist",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-leg-press",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Leg press",
    "type": "machine",
    "primaryMuscles": [
@@ -340,11 +489,20 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Leg_Press"
+   "fedbId": "Leg_Press",
+   "muscleWeights": {
+    "quads": 1,
+    "glutes": 1,
+    "adductors": 0.5,
+    "hamstrings": 0.25,
+    "calves": 0.25
+   },
+   "pattern": "squat",
+   "mechanic": "compound"
   },
   {
    "id": "lib-leg-extension",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Leg extension",
    "type": "machine",
    "primaryMuscles": [
@@ -354,11 +512,16 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Leg_Extensions"
+   "fedbId": "Leg_Extensions",
+   "muscleWeights": {
+    "quads": 1
+   },
+   "pattern": "knee_extension",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-lying-leg-curl",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Lying leg curl",
    "type": "machine",
    "primaryMuscles": [
@@ -368,11 +531,17 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Lying_Leg_Curls"
+   "fedbId": "Lying_Leg_Curls",
+   "muscleWeights": {
+    "hamstrings": 1,
+    "calves": 0.25
+   },
+   "pattern": "knee_flexion",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-seated-leg-curl",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Seated leg curl",
    "type": "machine",
    "primaryMuscles": [
@@ -382,11 +551,17 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Seated_Leg_Curl"
+   "fedbId": "Seated_Leg_Curl",
+   "muscleWeights": {
+    "hamstrings": 1,
+    "calves": 0.25
+   },
+   "pattern": "knee_flexion",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-goblet-squat",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Goblet squat",
    "type": "dumbbell",
    "primaryMuscles": [
@@ -400,11 +575,21 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Goblet_Squat"
+   "fedbId": "Goblet_Squat",
+   "muscleWeights": {
+    "quads": 1,
+    "glutes": 1,
+    "adductors": 0.5,
+    "hamstrings": 0.25,
+    "lower_back": 0.25,
+    "abs": 0.25
+   },
+   "pattern": "squat",
+   "mechanic": "compound"
   },
   {
    "id": "lib-barbell-squat",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Barbell back squat",
    "type": "barbell",
    "primaryMuscles": [
@@ -418,11 +603,21 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Barbell_Squat"
+   "fedbId": "Barbell_Squat",
+   "muscleWeights": {
+    "quads": 1,
+    "glutes": 1,
+    "adductors": 0.5,
+    "lower_back": 0.5,
+    "hamstrings": 0.25,
+    "abs": 0.25
+   },
+   "pattern": "squat",
+   "mechanic": "compound"
   },
   {
    "id": "lib-db-rdl",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Romanian deadlift (dumbbell)",
    "type": "dumbbell",
    "primaryMuscles": [
@@ -435,11 +630,20 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Stiff-Legged_Dumbbell_Deadlift"
+   "fedbId": "Stiff-Legged_Dumbbell_Deadlift",
+   "muscleWeights": {
+    "hamstrings": 1,
+    "glutes": 1,
+    "lower_back": 0.5,
+    "adductors": 0.25,
+    "forearms": 0.25
+   },
+   "pattern": "hinge",
+   "mechanic": "compound"
   },
   {
    "id": "lib-hip-thrust",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Hip thrust (barbell)",
    "type": "barbell",
    "primaryMuscles": [
@@ -451,11 +655,18 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Barbell_Hip_Thrust"
+   "fedbId": "Barbell_Hip_Thrust",
+   "muscleWeights": {
+    "glutes": 1,
+    "hamstrings": 0.5,
+    "quads": 0.25
+   },
+   "pattern": "hip_thrust",
+   "mechanic": "compound"
   },
   {
    "id": "lib-glute-machine",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Glute kickback (machine)",
    "type": "machine",
    "primaryMuscles": [
@@ -466,11 +677,18 @@
    ],
    "notes": "",
    "source": "library",
-   "archived": false
+   "archived": false,
+   "muscleWeights": {
+    "glutes": 1,
+    "hamstrings": 0.5
+   },
+   "pattern": "hip_extension",
+   "mechanic": "isolation",
+   "unilateral": true
   },
   {
    "id": "lib-calf-raise-machine",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Calf raise (machine)",
    "type": "machine",
    "primaryMuscles": [
@@ -480,11 +698,16 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Standing_Calf_Raises"
+   "fedbId": "Standing_Calf_Raises",
+   "muscleWeights": {
+    "calves": 1
+   },
+   "pattern": "calf",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-back-extension",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Back extension",
    "type": "bodyweight",
    "primaryMuscles": [
@@ -497,11 +720,18 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Hyperextensions_Back_Extensions"
+   "fedbId": "Hyperextensions_Back_Extensions",
+   "muscleWeights": {
+    "lower_back": 1,
+    "glutes": 0.5,
+    "hamstrings": 0.5
+   },
+   "pattern": "back_extension",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-plank",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Plank",
    "type": "bodyweight",
    "primaryMuscles": [
@@ -512,11 +742,18 @@
    "source": "library",
    "archived": false,
    "fedbId": "Plank",
-   "measure": "time"
+   "measure": "time",
+   "muscleWeights": {
+    "abs": 1,
+    "obliques": 0.5,
+    "lower_back": 0.25
+   },
+   "pattern": "core_stability",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-cable-crunch",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Cable crunch",
    "type": "cable",
    "primaryMuscles": [
@@ -526,11 +763,17 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Cable_Crunch"
+   "fedbId": "Cable_Crunch",
+   "muscleWeights": {
+    "abs": 1,
+    "obliques": 0.25
+   },
+   "pattern": "core_flexion",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-hanging-knee-raise",
-   "updatedAt": "2026-12-19T00:00:00+01:00",
+   "updatedAt": "2026-12-28T00:00:00+01:00",
    "name": "Hanging knee raise",
    "type": "bodyweight",
    "primaryMuscles": [
@@ -540,7 +783,14 @@
    "notes": "",
    "source": "library",
    "archived": false,
-   "fedbId": "Hanging_Leg_Raise"
+   "fedbId": "Hanging_Leg_Raise",
+   "muscleWeights": {
+    "abs": 1,
+    "obliques": 0.5,
+    "forearms": 0.25
+   },
+   "pattern": "core_flexion",
+   "mechanic": "isolation"
   },
   {
    "id": "lib-treadmill",

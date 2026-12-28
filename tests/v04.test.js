@@ -40,6 +40,6 @@ test('cardio: text, summary and weekly totals ignore it as sets', () => {
   assert.equal(weeklyMuscleSets([w], ex, { now: new Date('2026-12-22T12:00:00+01:00') }).quads, 1);
   assert.equal(formatSetsShort([s], { cardio: true }), '15 min · 2.1 km · 8.4 km/h');
   const csv = setsCsv([w], ex).split('\r\n')[1];
-  assert.ok(csv.endsWith(',2.1,8.4,,,'), csv);
+  assert.ok(csv.endsWith(',2.1,8.4,,,,,'), csv);
   assert.equal(CARDIO_FIELDS[0].fromInput(15), 900);
 });

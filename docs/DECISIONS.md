@@ -147,3 +147,29 @@ From the notes export of 2026-12-26 and the user's answers:
 ## v0.5.1: Settings keyboard fix (2026-12-27)
 
 - Bug: tapping any number field in Settings closed the keyboard. The text-size handler used `closest('[data-size]')`, which also matched `<html data-size>`, so every tap re-saved the setting and redrew the screen. Now it only reacts to the A / A+ / A++ buttons, and only when the size changes.
+
+## Road to v1.0: answers (2026-12-28)
+
+| Topic | Answer |
+|---|---|
+| Muscles per cycle | Each muscle about **2× per cycle** (rotation of sessions, not tied to weekdays). |
+| Goal | **Posture + glutes** first, general muscle gain second. |
+| Schedule | 4–5 days a week. A **short** session is about 75 min; **extended** ones are longer (length not given; ask in step 3). |
+| Execution figure | Start with a simple figure, then judge how it looks. |
+| Build order | Steps 1 → 7 as in `V1-PLAN.md`. |
+| Icon | Something along the lines of 1 (cycle ring) and 2 (progress line). Final pick in step 2. |
+
+## v0.6.0: foundations for v1.0 (2026-12-28)
+
+- **Muscle regions**: 19 regions, each with one of the 13 groups as parent (`js/logic/muscles.js`). Kept `lats` and `side_delts` separate although no free body-map drawing has them, because they matter for a posture goal; we draw those shapes ourselves in step 2.
+- **Fractional weights** per exercise: new optional field `muscleWeights: { region: 1 | 0.5 | 0.25 }`. `primaryMuscles` / `secondaryMuscles` keep their meaning and are derived from the weights whenever the user edits or accepts muscles.
+- **Today is unchanged**: weekly totals still count main muscles only (interview answer 8). The fractional counts are for the heat map and the optimiser (steps 2–4). The library's main groups did not change, so existing totals stay the same.
+- **Exercise knowledge**: new optional fields `pattern`, `mechanic` (compound / isolation), `unilateral`. Typical time per set is not stored: step 3 calculates it from the log.
+- **Tags for the user's own exercises are suggested on the phone** from the exercise's name (`js/logic/knowledge.js`), and the user accepts or changes each one (Today card, or Settings → Exercises). Reason: works for any user and keeps personal data out of this public repository. Editing an old exercise without touching its muscles leaves it in the list. New exercises get their muscles filled in while the name is typed.
+- **Library exercises**: the user can now override the muscles (stored in the overlay, with a reset).
+- **Reps left (RIR)** replaces "How hard?": new optional set field `rir` (0, 1, 2, or 3 meaning 3 or more), asked once after each working set, on the rest and complete screens. Can be turned off (`askRir`). Not asked for timed exercises, cardio, warm-ups or sets to failure. Old `rpe` values are kept and still exported.
+- **To failure**: new optional set field `toFailure`, offered on the last planned set (and in More options). The reps are entered next to the Done button. The planned reps come back afterwards, and next time starts from the last normal set.
+- **Bar or machine weight**: new optional exercise field `baseKg`, *not* part of the logged weight. When set, the weight screen shows the total, e.g. "2 × 40 + 20 = 100 kg". Logged weights and volume don't change.
+- **Label**: "per hand" for dumbbells, "per side" for everything else. Choosing Dumbbell for a new exercise now ticks "per hand" (before, it silently saved "not per hand").
+- **CSV**: `rir` and `to_failure` columns added at the end.
+- **Data**: only new optional fields; `schemaVersion` stays 1 and no migration is needed.

@@ -6,13 +6,14 @@ import { state, save, activeWorkout } from '../store.js';
 import { MUSCLES } from '../logic/constants.js';
 import { previousSets, formatSetsShort, prefill, workoutSummary, targetSetsFor, doneExerciseIds } from '../logic/stats.js';
 import { searchExercises } from '../logic/exercises.js';
-import { unitOf, fmtNum, stepFor, shownWeight, storedWeight, fmtLoad, isAssisted, isPerHand } from '../logic/units.js';
+import { unitOf, fmtNum, stepFor, shownWeight, storedWeight, fmtLoad, isAssisted, sideLabel, totalLoadText } from '../logic/units.js';
+import { RIR_OPTIONS, rirLabel, effortText } from '../logic/effort.js';
 import { isCardio, CARDIO_FIELDS, cardioText } from '../logic/cardio.js';
 import { BLOCK_KINDS, blockOf, blockMinutes, endRunningBlocks } from '../logic/blocks.js';
 import { isoLocal, toMs, formatDuration, formatClock, localDateKey } from '../logic/time.js';
 import { uuid } from '../logic/ids.js';
 import {
-  esc, $, muscleLabel, musclesText, typeLabel, openSheet, closeSheet, toast, safely, fmtDate, fmtTime,
+  esc, $, muscleLabel, musclesText, mainMusclesText, typeLabel, openSheet, closeSheet, toast, safely, fmtDate, fmtTime,
   toLocalInput, fromLocalInput, num, go,
 } from './common.js';
 import { openExerciseForm } from './exercise-form.js';
@@ -65,14 +66,15 @@ function draftFor(w, exId) {
   const ex = state.exMap.get(exId);
   const cur = setsOf(w, exId);
   // Start from the last working set done today, else the last working set of last time.
-  const prevWork = previousSets(state.workouts, exId, { excludeWorkoutId: w.id }).filter((s) => !s.warmup);
-  const from = [...cur].reverse().find((s) => !s.warmup) || prevWork[prevWork.length - 1];
+  // Sets to failure are skipped if possible: their reps are a test result, not the plan.
+  const lastWork = (sets) => { const ws = sets.filter((s) => !s.warmup).reverse(); return ws.find((s) => !s.toFailure) || ws[0]; };
+  const from = lastWork(cur) || lastWork(previousSets(state.workouts, exId, { excludeWorkoutId: w.id }));
   const p = from ? { kg: from.kg ?? 0, reps: from.reps ?? 10, sec: from.sec ?? 30 } : prefill({ timed: isTimed(ex) });
   // Cardio starts from last time's values (all optional).
   const cardio = {};
   if (isCardio(ex) && from) for (const f of CARDIO_FIELDS) if (Number.isFinite(from[f.key])) cardio[f.key] = from[f.key];
   ui.drafts[key] = {
-    kg: p.kg, reps: p.reps, sec: p.sec, warmup: false, rpe: null, work: null, cardio,
+    kg: p.kg, reps: p.reps, sec: p.sec, warmup: false, toFailure: false, work: null, cardio,
     setupNote: ex?.notes || '', // typed machine setup; kept here so a re-render never loses it
     target: targetSetsFor(ex, state.settings), // planned working sets (today)
   };
@@ -93,8 +95,9 @@ function phaseOf(w, exId, rest) {
 
 function setText(s, ex) {
   if (isCardio(ex)) return cardioText(s);
-  if (isTimed(ex)) return `${s.sec ?? 0} sec${s.kg ? ` · ${fmtLoad(s.kg, ex)}` : ''}`;
-  return `${fmtLoad(s.kg, ex)} × ${s.reps ?? 0}`;
+  const effort = effortText(s) ? ` · ${effortText(s)}` : '';
+  if (isTimed(ex)) return `${s.sec ?? 0} sec${s.kg ? ` · ${fmtLoad(s.kg, ex)}` : ''}${effort}`;
+  return `${fmtLoad(s.kg, ex)} × ${s.reps ?? 0}${effort}`;
 }
 
 export function renderWorkout(root, id, exId = null) {
@@ -356,7 +359,8 @@ function openExerciseMenu(w, exId) {
 
 function weightBlock(ex, d) {
   const unit = unitOf(ex);
-  const label = isAssisted(ex) ? 'Assistance <span class="muted small">(less = stronger)</span>' : `Weight${isPerHand(ex) ? ' (per hand)' : ''}`;
+  const label = isAssisted(ex) ? 'Assistance <span class="muted small">(less = stronger)</span>' : `Weight${sideLabel(ex) ? ` (${sideLabel(ex)})` : ''}`;
+  // A set to failure asks for its reps next to the Done button instead.
   return `<div class="field-lbl"><span>${label}</span>
       <span class="row" style="gap:.3rem"><span class="unit-toggle" role="group" aria-label="Unit">
         <button data-unit="kg" class="${unit === 'kg' ? 'on' : ''}">kg</button><button data-unit="lb" class="${unit === 'lb' ? 'on' : ''}">lb</button>
@@ -365,15 +369,37 @@ function weightBlock(ex, d) {
       <button data-step="kg:-1" aria-label="Less">−</button>
       <input data-field="kg" inputmode="decimal" value="${fmtNum(shownWeight(d.kg, ex))}" aria-label="${isAssisted(ex) ? 'Assistance' : 'Weight'} in ${unit}">
       <button data-step="kg:1" aria-label="More">+</button></div>
-    ${isTimed(ex)
-      ? `<div class="field-lbl"><span>Seconds</span></div><div class="stepper"><button data-step="sec:-1" aria-label="Fewer seconds">−</button><input data-field="sec" inputmode="numeric" value="${d.sec}" aria-label="Seconds"><button data-step="sec:1" aria-label="More seconds">+</button></div>`
-      : `<div class="field-lbl"><span>Reps</span></div><div class="stepper"><button data-step="reps:-1" aria-label="Fewer reps">−</button><input data-field="reps" inputmode="numeric" value="${d.reps}" aria-label="Reps"><button data-step="reps:1" aria-label="More reps">+</button></div>`}`;
+    ${totalLoadText(d.kg, ex) ? `<p class="hint">Total with the bar or machine: <b data-total>${esc(totalLoadText(d.kg, ex))}</b></p>` : ''}
+    ${d.toFailure ? '' : `<div class="field-lbl"><span>${isTimed(ex) ? 'Seconds' : 'Reps'}</span></div>${amountStepper(ex, d)}`}`;
+}
+
+const amountStepper = (ex, d) => (isTimed(ex)
+  ? `<div class="stepper"><button data-step="sec:-1" aria-label="Fewer seconds">−</button><input data-field="sec" inputmode="numeric" value="${d.sec}" aria-label="Seconds"><button data-step="sec:1" aria-label="More seconds">+</button></div>`
+  : `<div class="stepper"><button data-step="reps:-1" aria-label="Fewer reps">−</button><input data-field="reps" inputmode="numeric" value="${d.reps}" aria-label="Reps"><button data-step="reps:1" aria-label="More reps">+</button></div>`);
+
+function updateTotal(root, ex, d) {
+  const el = root.querySelector('[data-total]');
+  if (el) el.textContent = totalLoadText(d.kg, ex);
+}
+
+const lastWorkingSet = (w, exId) => [...setsOf(w, exId)].reverse().find((s) => !s.warmup);
+
+// "How many more reps could you have done?" about the set just saved. One tap, optional (Settings → Workout).
+function effortCard(w, exId, ex, { onlyIfMissing = false } = {}) {
+  const s = lastWorkingSet(w, exId);
+  if (state.settings.askRir === false || !s || s.toFailure || isCardio(ex) || isTimed(ex)) return '';
+  if (onlyIfMissing && Number.isFinite(s.rir)) return '';
+  return `<div class="card effort">
+      <div class="row"><b class="grow">Set ${workingCount(w, exId)}: how many more reps could you have done?</b><button class="info-btn ghost" data-tip="rir" aria-label="About reps left">ⓘ</button></div>
+      <div class="chips">${RIR_OPTIONS.map((r) => `<button class="chip${s.rir === r ? ' on' : ''}" data-rir="${r}" aria-pressed="${s.rir === r}">${rirLabel(r)}</button>`).join('')}</div>
+    </div>`;
 }
 
 function lastTimeBox(w, exId, ex) {
   const prev = previousSets(state.workouts, exId, { excludeWorkoutId: w.id, before: w.end ? toMs(w.start) : null });
   if (!prev.length) return `<div class="last">${isCardio(ex) ? 'First time. Write what the machine shows at the end.' : 'First time doing this one. Pick a weight you can lift with good form.'}</div>`;
-  return `<div class="last">Last time (${esc(fmtDate(prev[0].at, { day: 'numeric', month: 'short' }))}): <b>${esc(formatSetsShort(prev, fmtOpts(ex)))}</b>${unitHint(ex)}</div>`;
+  const effort = effortText(prev.filter((s) => !s.warmup).pop());
+  return `<div class="last">Last time (${esc(fmtDate(prev[0].at, { day: 'numeric', month: 'short' }))}): <b>${esc(formatSetsShort(prev, fmtOpts(ex)))}</b>${unitHint(ex)}${effort ? ` · last set ${esc(effort)}` : ''}</div>`;
 }
 
 function renderFocus(root, w, exId) {
@@ -386,7 +412,7 @@ function renderFocus(root, w, exId) {
   const phase = phaseOf(w, exId, rest);
   const unit = unitOf(ex);
   const unitSmall = `<small>${unit}${isAssisted(ex) ? ' assist' : ''}</small>`;
-  const target = isTimed(ex) ? `${fmtNum(shownWeight(d.kg, ex))} ${unitSmall} · ${d.sec} <small>sec</small>` : `${fmtNum(shownWeight(d.kg, ex))} ${unitSmall} × ${d.reps}`;
+  const target = d.toFailure ? `${fmtNum(shownWeight(d.kg, ex))} ${unitSmall} × max` : isTimed(ex) ? `${fmtNum(shownWeight(d.kg, ex))} ${unitSmall} · ${d.sec} <small>sec</small>` : `${fmtNum(shownWeight(d.kg, ex))} ${unitSmall} × ${d.reps}`;
   const nextLabel = d.warmup ? 'Warm-up set' : `Set ${working + 1} of ${Math.max(d.target, working + 1)}`;
   const dots = isCardio(ex) ? '' : `<div class="dots big">${dotsHtml(working, d.target)}</div>`;
   const setupLine = ex?.notes ? `<button class="sub setup-line" data-act="setup">📌 ${esc(ex.notes)}</button>` : '';
@@ -400,19 +426,18 @@ function renderFocus(root, w, exId) {
       <button class="help-btn" data-act="help" aria-label="How it works">?</button>
     </div>
     <div class="focus-title">${esc(exName(exId))}</div>
-    <div class="ex-meta" style="margin:0 .2rem .5rem">${isCardio(ex) ? 'Cardio' : `${esc(typeLabel(ex?.type))} · ${esc(musclesText(ex?.primaryMuscles))}`}${isAssisted(ex) ? ' · assisted: less assistance = stronger' : ''}</div>`;
+    <div class="ex-meta" style="margin:0 .2rem .5rem">${isCardio(ex) ? 'Cardio' : `${esc(typeLabel(ex?.type))} · ${esc(mainMusclesText(ex))}`}${isAssisted(ex) ? ' · assisted: less assistance = stronger' : ''}</div>`;
 
   const doneSets = sets.length ? `<div class="done-sets">${(() => { let n = 0; return sets.map((s) => `<button class="${s.warmup ? 'w' : ''}" data-set="${s.id}">${s.warmup ? 'W' : ++n}: ${esc(setText(s, ex))}</button>`).join(''); })()}</div>` : '';
 
   const changeFold = (open = false) => `<details class="fold" ${open ? 'open' : ''}><summary>✎ Change weight / reps</summary><div class="body">${weightBlock(ex, d)}</div></details>`;
+  const failureChip = `<button class="toggle-chip fail${d.toFailure ? ' on' : ''}" data-act="failure" aria-pressed="${d.toFailure}">${d.toFailure ? '✓ To failure · tap to undo' : 'Do this set to failure'}</button>`;
   const moreFold = `<details class="fold"><summary>⋯ More options</summary><div class="body stack">
       <div class="options">
         <button class="toggle-chip warm${d.warmup ? ' on' : ''}" data-act="warmup" aria-pressed="${d.warmup}">${d.warmup ? '✓ ' : ''}Next set is a warm-up</button>
         <button class="info-btn ghost" data-tip="warmup" aria-label="About warm-up">ⓘ</button>
       </div>
-      <div><div class="row"><span class="grow small" style="font-weight:700">How hard was it? (optional)</span><button class="info-btn ghost" data-tip="rpe" aria-label="About how hard">ⓘ</button></div>
-        <div class="rpe-box"><div class="chips">${[6, 7, 8, 9, 10].map((r) => `<button class="chip${d.rpe === r ? ' on' : ''}" data-rpe="${r}">${r}</button>`).join('')}</div>
-        <div class="row small muted" style="justify-content:space-between;margin-top:.3rem"><span>6 easy</span><span>8 ≈ 2 left</span><span>10 max</span></div></div></div>
+      ${d.warmup ? '' : `<div class="options">${failureChip}<button class="info-btn ghost" data-tip="failure" aria-label="About sets to failure">ⓘ</button></div>`}
       <div><div class="field-lbl"><span>Sets planned today</span></div>
         <div class="stepper"><button data-step="target:-1" aria-label="Fewer sets">−</button><input data-field="target" inputmode="numeric" value="${d.target}" aria-label="Sets planned"><button data-step="target:1" aria-label="More sets">+</button></div></div>
       <button class="block" data-act="setup">📌 Machine setup (remembered for next time)</button>
@@ -445,6 +470,7 @@ function renderFocus(root, w, exId) {
           <button data-act="rest-sub">−15 s</button><button data-act="rest-add">+15 s</button><button data-act="rest-skip">Skip rest</button>
         </div>
       </div>
+      ${effortCard(w, exId, ex)}
       <div class="card" style="text-align:center"><div class="muted small" style="font-weight:700;text-transform:uppercase">Next · ${esc(nextLabel)}</div>
         <div style="font-size:1.6rem;font-weight:800;margin-top:.2rem">${target}</div>${dots}${doneSets}</div>
       ${changeFold()}
@@ -469,6 +495,7 @@ function renderFocus(root, w, exId) {
         <div class="label">${isCardio(ex) ? 'Saved' : 'Exercise complete'}</div>
         ${dots}${doneSets}
       </div>
+      ${effortCard(w, exId, ex)}
       <button class="primary huge" data-act="next">${nextId ? `Next: ${esc(exName(nextId))} ›` : 'Next exercise ›'}</button>
       <div class="grid2" style="margin-top:.4rem">
         <button class="block" data-act="more-set">＋ ${isCardio(ex) ? 'Log another' : 'One more set'}</button>
@@ -483,12 +510,15 @@ function renderFocus(root, w, exId) {
         <div class="value">${target}</div>
         ${dots}
         ${working === 0 ? `<button class="toggle-chip warm${d.warmup ? ' on' : ''}" data-act="warmup" aria-pressed="${d.warmup}" style="margin-top:.6rem">${d.warmup ? '✓ 🔥 Warm-up set · tap for a real set' : '🔥 Make this a warm-up set'}</button>` : ''}
+        ${!d.warmup && (d.toFailure || working + 1 >= d.target) ? `<div style="margin-top:.6rem">${failureChip}</div>` : ''}
+        ${d.toFailure ? `<div class="fail-amount"><div class="field-lbl"><span>${isTimed(ex) ? 'Seconds you held' : 'Reps you got'}</span></div>${amountStepper(ex, d)}</div>` : ''}
         ${setupLine}
         ${todayLine}
         ${doneSets}
       </div>
       <button class="go huge" data-act="log">✓ Done · save ${d.warmup ? 'warm-up' : working + 1 >= d.target ? `last set (${working + 1})` : `set ${working + 1}`}</button>
       <p class="hint" style="text-align:center">${d.warmup ? 'Warm-ups are saved but not counted, and don\'t start the rest timer.' : working ? 'Tap a set above to fix it.' : 'Do the set, then tap Done. The rest timer starts by itself.'}</p>
+      ${effortCard(w, exId, ex, { onlyIfMissing: true })}
       ${changeFold()}
       ${moreFold}
       <div class="grid2" style="margin-top:.4rem">
@@ -519,18 +549,28 @@ function renderFocus(root, w, exId) {
     const dd = draftFor(w, exId);
     if (f === 'setupNote') dd.setupNote = ev.target.value;
     else if (f.startsWith('c:')) setCardioField(dd, f.slice(2), ev.target.value);
-    else if (f === 'kg') dd.kg = storedWeight(num(ev.target.value, shownWeight(dd.kg, ex)), ex);
+    else if (f === 'kg') { dd.kg = storedWeight(num(ev.target.value, shownWeight(dd.kg, ex)), ex); updateTotal(root, ex, dd); }
     else if (f === 'target') dd.target = clampTarget(num(ev.target.value, dd.target));
     else dd[f] = Math.max(0, num(ev.target.value, dd[f]));
   };
   root.onchange = (ev) => {
     const f = ev.target.dataset.field;
+    // Typing the reps of a set to failure and tapping Done must work in one go: a redraw here would swallow the tap.
+    if (ev.target.closest('.fail-amount')) return;
     if (f && f !== 'setupNote' && !f.startsWith('c:') && !needsSetup(w, exId)) rerenderFocus(root, w, exId);
   };
 }
 
+// Next set to failure: the planned reps come back after it.
+function setFailure(d, on) {
+  if (on === d.toFailure) return;
+  d.toFailure = on;
+  if (on) d.plan = { reps: d.reps, sec: d.sec }; else { Object.assign(d, d.plan || {}); d.plan = null; }
+}
+
 // Next set becomes a warm-up: remember the working values (restored after it) and suggest about half the weight.
 function startWarmup(d, ex) {
+  setFailure(d, false);
   d.work = { kg: d.kg, reps: d.reps, sec: d.sec };
   d.warmup = true;
   if (d.kg > 0 && !isAssisted(ex)) {
@@ -621,6 +661,7 @@ async function onFocusClick(ev, root, w, exId) {
       const v = Math.max(0, Math.round((shownWeight(d.kg, ex) + Number(dir) * stepFor(ex)) * 100) / 100);
       d.kg = storedWeight(v, ex);
       input.value = fmtNum(v);
+      updateTotal(root, ex, d);
     } else if (field === 'target') {
       d.target = clampTarget(d.target + Number(dir));
       input.value = d.target;
@@ -633,8 +674,14 @@ async function onFocusClick(ev, root, w, exId) {
     if (!needsSetup(w, exId)) rerenderFocus(root, w, exId);
     return;
   }
-  const rpe = t.closest('[data-rpe]')?.dataset.rpe;
-  if (rpe) { d.rpe = d.rpe === Number(rpe) ? null : Number(rpe); rerenderFocus(root, w, exId); return; }
+  const rir = t.closest('[data-rir]')?.dataset.rir;
+  if (rir) {
+    const s = lastWorkingSet(w, exId);
+    if (!s) return;
+    if (s.rir === Number(rir)) delete s.rir; else s.rir = Number(rir); // tap again to clear
+    persist(w);
+    return;
+  }
   const setId = t.closest('[data-set]')?.dataset.set;
   if (setId) { openSetEditor(w, setId); return; }
 
@@ -658,6 +705,11 @@ async function onFocusClick(ev, root, w, exId) {
     case 'warmup':
       readInputs(root, w, exId);
       if (!d.warmup) startWarmup(d, ex); else { Object.assign(d, d.work || {}); d.warmup = false; d.work = null; }
+      rerenderFocus(root, w, exId);
+      break;
+    case 'failure':
+      readInputs(root, w, exId);
+      setFailure(d, !d.toFailure);
       rerenderFocus(root, w, exId);
       break;
     case 'warmup-first':
@@ -699,13 +751,13 @@ async function logSet(w, exId) {
     if (!Object.keys(d.cardio).length) { toast('Fill in at least one value'); return; }
     Object.assign(set, d.cardio);
   } else if (isTimed(ex)) set.sec = d.sec; else set.reps = d.reps;
-  if (d.rpe) set.rpe = d.rpe;
+  if (d.toFailure) set.toFailure = true;
   w.sets = [...(w.sets || []), set];
   if (!w.exercises.some((e) => e.exerciseId === exId)) w.exercises.push({ exerciseId: exId, note: '' });
   const number = setsOf(w, exId).filter((s) => !s.warmup).length;
   // Next set keeps the chosen values; after a warm-up, go back to the working values.
   const prevDraft = { ...d };
-  d.rpe = null;
+  setFailure(d, false);
   if (d.warmup) { Object.assign(d, d.work || {}); d.warmup = false; d.work = null; }
   // No rest after the last planned set (or after cardio): the exercise is complete.
   const last = number >= d.target || isCardio(ex);
@@ -785,12 +837,13 @@ function openSetEditor(w, setId) {
     <div class="sheet-head"><h3 class="grow">Edit ${cardio ? '' : 'set · '}${esc(exName(s.exerciseId))}</h3><button class="ghost icon-btn" data-x="close">✕</button></div>
     <div class="stack">
       ${cardio ? cardioInputs : `<div class="grid2">
-        <div><label>${isAssisted(ex) ? 'Assistance' : 'Weight'}, ${unit}${isPerHand(ex) ? ' (per hand)' : ''}</label><input id="kg" inputmode="decimal" value="${fmtNum(shownWeight(s.kg, ex))}"></div>
+        <div><label>${isAssisted(ex) ? 'Assistance' : 'Weight'}, ${unit}${sideLabel(ex) ? ` (${sideLabel(ex)})` : ''}</label><input id="kg" inputmode="decimal" value="${fmtNum(shownWeight(s.kg, ex))}"></div>
         ${timed ? `<div><label>Seconds</label><input id="sec" inputmode="numeric" value="${s.sec ?? 0}"></div>`
                 : `<div><label>Reps</label><input id="reps" inputmode="numeric" value="${s.reps ?? 0}"></div>`}
       </div>`}
       <label class="check"><input type="checkbox" id="warm" ${s.warmup ? 'checked' : ''}> Warm-up</label>
-      <div><label>How hard? (optional, 10 = max)</label><select id="rpe"><option value="">—</option>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((r) => `<option ${s.rpe === r ? 'selected' : ''}>${r}</option>`).join('')}</select></div>
+      ${cardio ? '' : `<label class="check"><input type="checkbox" id="fail" ${s.toFailure ? 'checked' : ''}> To failure (as many as possible)</label>`}
+      ${cardio || timed ? '' : `<div><label>Reps left (how many more you could have done)</label><select id="rir"><option value="">—</option>${RIR_OPTIONS.map((r) => `<option value="${r}" ${s.rir === r ? 'selected' : ''}>${rirLabel(r)}</option>`).join('')}</select></div>`}
       <div><label>Note</label><input id="note" value="${esc(s.note || '')}"></div>
       <button class="go big" id="save">Save changes</button>
       <button class="block danger" id="del">Delete set</button>
@@ -810,8 +863,8 @@ function openSetEditor(w, setId) {
     }
     if (cardio) { /* no reps */ } else if (timed) s.sec = Math.max(0, Math.round(num($('#sec', sheet).value, s.sec))); else s.reps = Math.max(0, Math.round(num($('#reps', sheet).value, s.reps)));
     s.warmup = $('#warm', sheet).checked;
-    const rpe = $('#rpe', sheet).value;
-    if (rpe) s.rpe = Number(rpe); else delete s.rpe;
+    if ($('#fail', sheet)) { if ($('#fail', sheet).checked) s.toFailure = true; else delete s.toFailure; }
+    if ($('#rir', sheet)) { const r = $('#rir', sheet).value; if (r !== '') s.rir = Number(r); else delete s.rir; }
     const note = $('#note', sheet).value.trim();
     if (note) s.note = note; else delete s.note;
     await closeSheet();
@@ -841,7 +894,7 @@ function openPicker(w) {
     $('#results', sheet).innerHTML = res.length ? res.map((e) => `
       <div class="list-item${done.has(e.id) ? '' : ' never'}" data-pick="${esc(e.id)}">
         <div class="grow"><div>${esc(e.name)}${done.has(e.id) ? '' : ' <span class="tag new">New</span>'}${inWorkout.has(e.id) ? ' <span class="tag">added</span>' : ''}</div>
-        <div class="small muted">${esc(typeLabel(e.type))} · ${esc(musclesText(e.primaryMuscles))}${e.source === 'user' ? ' · yours' : ''}</div></div>
+        <div class="small muted">${esc(typeLabel(e.type))} · ${esc(mainMusclesText(e))}${e.source === 'user' ? ' · yours' : ''}</div></div>
       </div>`).join('') : `<p class="muted pad">No match. Check the equipment filter in Settings, or create a new exercise.</p>`;
   };
   draw();

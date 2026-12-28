@@ -1,13 +1,23 @@
-// Quick-add / edit exercise sheet. Library entries: only the note and archived flag can change.
+// Quick-add / edit exercise sheet. Library entries: name and type are fixed; the rest is saved as an overlay.
+// `suggestion` (from the muscle-tag review) pre-fills muscles and movement.
 import { state, save } from '../store.js';
-import { MUSCLES, EXERCISE_TYPES } from '../logic/constants.js';
+import { EXERCISE_TYPES } from '../logic/constants.js';
 import { uuid } from '../logic/ids.js';
-import { isPerHand } from '../logic/units.js';
-import { esc, muscleLabel, typeLabel, openSheet, closeSheet, toast, safely, $, $$ } from './common.js';
+import { isPerHand, unitOf, toDisplay, fromDisplay, fmtNum } from '../logic/units.js';
+import { hasWeights, muscleWeightsOf, groupsFromWeights, regionsAt, sameWeights, weightsFromGroups } from '../logic/muscles.js';
+import { PATTERNS, MECHANICS, suggestFromName } from '../logic/knowledge.js';
+import { muscleChips, tapMuscle } from './muscle-picker.js';
+import { esc, typeLabel, mainMusclesText, num, openSheet, closeSheet, toast, safely, $, $$ } from './common.js';
 
-export function openExerciseForm({ exercise = null, presetMuscle = '', onSaved = null } = {}) {
+const options = (labels, selected) => `<option value="">Not set</option>${Object.entries(labels).map(([k, v]) => `<option value="${k}" ${selected === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}`;
+
+export function openExerciseForm({ exercise = null, presetMuscle = '', suggestion = null, onSaved = null } = {}) {
   const isLib = exercise?.source === 'library';
   const e = exercise || { name: '', type: 'machine', primaryMuscles: presetMuscle ? [presetMuscle] : [], secondaryMuscles: [], notes: '' };
+  const preset = weightsFromGroups(presetMuscle ? [presetMuscle] : []);
+  let weights = { ...(suggestion?.muscleWeights || (exercise ? muscleWeightsOf(e) : preset)) };
+  let musclesTouched = false; // once the user edits the muscles, typing a name no longer changes them
+  const move = { pattern: e.pattern || suggestion?.pattern, mechanic: e.mechanic || suggestion?.mechanic, unilateral: e.unilateral ?? suggestion?.unilateral };
   const chip = (group, value, on, label) =>
     `<button type="button" class="chip${on ? ' on' : ''}" data-group="${group}" data-value="${value}">${esc(label)}</button>`;
 
@@ -15,26 +25,59 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', onSaved =
     <div class="sheet-head"><h3 class="grow">${exercise ? (isLib ? esc(e.name) : 'Edit exercise') : 'New exercise'}</h3>
       <button class="ghost icon-btn" data-x="close" aria-label="Close">✕</button></div>
     <form class="stack" novalidate>
-      ${isLib ? `<p class="muted small">Library exercise: name and muscles are fixed. You can choose kg or lb, per hand, save the machine setup (e.g. seat setting) or archive it.</p>` : `
+      ${isLib ? `<p class="muted small">Library exercise: the name is fixed. You can adjust everything else.</p>` : `
       <div><label>Name</label><input name="name" required value="${esc(e.name)}" placeholder="e.g. Hack squat" autocomplete="off"></div>
       <div><label>Type</label><div class="chips">${EXERCISE_TYPES.map((t) => chip('type', t, e.type === t, typeLabel(t))).join('')}</div></div>
-      <div><label>Main muscles</label><div class="chips">${MUSCLES.map((m) => chip('primary', m, e.primaryMuscles.includes(m), muscleLabel(m))).join('')}</div></div>
-      <details ${e.secondaryMuscles?.length ? 'open' : ''}><summary class="muted">Secondary muscles (optional)</summary>
-        <div class="chips" style="margin-top:8px">${MUSCLES.map((m) => chip('secondary', m, (e.secondaryMuscles || []).includes(m), muscleLabel(m))).join('')}</div></details>
+      <div><label>Muscles</label><div id="muscles">${muscleChips(weights)}</div></div>
       <details ${e.measure === 'time' || e.measure === 'cardio' || e.assisted ? 'open' : ''}><summary class="muted">More options</summary>
         <label class="check"><input type="checkbox" name="timed" ${e.measure === 'time' ? 'checked' : ''}> Timed (log seconds, e.g. plank)</label>
         <label class="check"><input type="checkbox" name="cardio" ${e.measure === 'cardio' ? 'checked' : ''}> Cardio (log time, distance, speed, incline, calories, heart rate)</label>
         <label class="check"><input type="checkbox" name="assisted" ${e.assisted ? 'checked' : ''}> Assisted machine (you enter the assistance; less = stronger)</label>
+        <label class="check"><input type="checkbox" name="unilateral" ${move.unilateral ? 'checked' : ''}> One arm or leg at a time</label>
+        <div class="grid2">
+          <div><label>Movement</label><select name="pattern">${options(PATTERNS, move.pattern)}</select></div>
+          <div><label>Kind</label><select name="mechanic">${options(MECHANICS, move.mechanic)}</select></div>
+        </div>
       </details>`}
-      <label class="check"><input type="checkbox" name="perSide" ${isPerHand(e) ? 'checked' : ''}> Weight is per hand / per side (dumbbells, two-stack cable fly…)</label>
+      ${isLib && e.measure !== 'cardio' ? `<details><summary class="muted">Muscles: ${esc(mainMusclesText(e))}</summary><div id="muscles" style="margin-top:8px">${muscleChips(weights)}</div>
+        <button type="button" class="block" data-x="reset-muscles">Reset to the library's muscles</button></details>` : ''}
+      <label class="check"><input type="checkbox" name="perSide" ${isPerHand(e) ? 'checked' : ''}> Weight is per hand / per side (dumbbells, plates on each side, two-stack cable fly…)</label>
       <div><label>Weight unit (what the machine or dumbbells are labeled in)</label><div class="chips">${['kg', 'lb'].map((u) => chip('unit', u, (e.unit === 'lb' ? 'lb' : 'kg') === u, u)).join('')}</div></div>
+      ${e.measure === 'cardio' ? '' : `<div><label>Empty bar or machine weight, <span id="base-unit">${unitOf(e)}</span> (optional; not part of the weight you log)</label><input name="base" inputmode="decimal" placeholder="e.g. 20 for an Olympic bar" value="${e.baseKg > 0 ? fmtNum(toDisplay(e.baseKg, unitOf(e))) : ''}" autocomplete="off"></div>`}
       <div><label>📌 Machine setup, remembered for next time (e.g. seat 4, pin on 3rd hole)</label><input name="notes" value="${esc(e.notes || '')}" autocomplete="off"></div>
       ${exercise ? `<label class="check"><input type="checkbox" name="archived" ${e.archived ? 'checked' : ''}> Archived (hidden from the add list; history is kept)</label>` : ''}
       <button class="go big" type="submit">${exercise ? 'Save' : 'Add exercise'}</button>
     </form>`);
 
+  const libraryWeights = isLib ? state.library.find((x) => x.id === e.id)?.muscleWeights : null;
+  const drawMuscles = () => { $('#muscles', sheet).innerHTML = muscleChips(weights); };
+  let unit = unitOf(e);
+
+  // New exercise: fill muscles and movement from the name while it's typed.
+  if (!exercise) $('input[name="name"]', sheet).oninput = () => {
+    if (musclesTouched) return;
+    const f = $('form', sheet);
+    const s = suggestFromName(f.name.value, $('.chip.on[data-group="type"]', sheet)?.dataset.value);
+    weights = { ...(s?.muscleWeights || preset) };
+    f.pattern.value = s?.pattern || '';
+    f.mechanic.value = s?.mechanic || '';
+    f.unilateral.checked = !!s?.unilateral;
+    drawMuscles();
+  };
+
   sheet.onclick = (ev) => {
+    if (tapMuscle(ev, weights)) { musclesTouched = true; drawMuscles(); return; }
+    if (ev.target.closest('[data-x="reset-muscles"]')) { weights = { ...libraryWeights }; musclesTouched = true; drawMuscles(); return; }
     const c = ev.target.closest('.chip');
+    if (!exercise && c?.dataset.group === 'type') $('input[name="perSide"]', sheet).checked = c.dataset.value === 'dumbbell';
+    if (c?.dataset.group === 'unit' && c.dataset.value !== unit) {
+      // Same bar, other unit: 20 kg becomes 44.09 lb.
+      const base = $('input[name="base"]', sheet);
+      const v = num(base?.value, 0);
+      if (v > 0) base.value = fmtNum(toDisplay(fromDisplay(v, unit), c.dataset.value));
+      unit = c.dataset.value;
+      if (base) $('#base-unit', sheet).textContent = unit;
+    }
     if (c) {
       if (c.dataset.group === 'type' || c.dataset.group === 'unit') $$(`.chip[data-group="${c.dataset.group}"]`, sheet).forEach((x) => x.classList.toggle('on', x === c));
       else c.classList.toggle('on');
@@ -46,24 +89,34 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', onSaved =
     ev.preventDefault();
     const f = ev.target;
     const picked = (g) => $$(`.chip.on[data-group="${g}"]`, sheet).map((x) => x.dataset.value);
+    // Bar or machine weight, stored in kg. Empty = unknown.
+    const setBase = (r) => {
+      if (!f.base) return;
+      const v = num(f.base.value, 0);
+      if (v > 0) r.baseKg = fromDisplay(v, unit); else delete r.baseKg;
+    };
     safely(async () => {
       let rec;
       if (isLib) {
         const prev = state.exercises.find((x) => x.id === e.id) || { id: e.id, source: 'library' };
         rec = { ...prev, notes: f.notes.value.trim(), archived: f.archived.checked, unit: picked('unit')[0] || 'kg' };
         if (f.perSide.checked !== isPerHand(e) || 'perSide' in prev) rec.perSide = f.perSide.checked;
+        setBase(rec);
+        if (musclesTouched) {
+          if (!regionsAt(weights, 1).length) { toast('Pick at least one main muscle'); return; }
+          if (sameWeights(weights, libraryWeights)) delete rec.muscleWeights; else rec.muscleWeights = weights;
+        }
       } else {
         const name = f.name.value.trim();
-        const primary = picked('primary');
         if (!name) { toast('Give it a name'); return; }
-        if (!primary.length) { toast('Pick at least one main muscle'); return; }
+        if (!f.cardio.checked && !regionsAt(weights, 1).length) { toast('Pick at least one main muscle'); return; }
         const prev = exercise ? state.exercises.find((x) => x.id === e.id) : null;
         rec = {
           ...(prev || { id: uuid(), source: 'user', createdAt: undefined }),
           name,
           type: picked('type')[0] || 'other',
-          primaryMuscles: primary,
-          secondaryMuscles: picked('secondary').filter((m) => !primary.includes(m)),
+          primaryMuscles: e.primaryMuscles,
+          secondaryMuscles: e.secondaryMuscles || [],
           notes: f.notes.value.trim(),
           archived: exercise ? f.archived.checked : false,
           unit: picked('unit')[0] || 'kg',
@@ -72,6 +125,12 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', onSaved =
         if (f.cardio.checked) rec.measure = 'cardio'; else if (f.timed.checked) rec.measure = 'time'; else if (rec.measure) rec.measure = 'reps';
         if (f.assisted.checked) rec.assisted = true; else if (rec.assisted) rec.assisted = false;
         rec.perSide = f.perSide.checked;
+        setBase(rec);
+        // Old exercises keep their group tags (and stay in the review list) until the muscles are actually checked.
+        if (!exercise || suggestion || musclesTouched || hasWeights(e)) Object.assign(rec, { muscleWeights: weights }, groupsFromWeights(weights));
+        if (f.pattern.value) rec.pattern = f.pattern.value; else delete rec.pattern;
+        if (f.mechanic.value) rec.mechanic = f.mechanic.value; else delete rec.mechanic;
+        if (f.unilateral.checked) rec.unilateral = true; else if (rec.unilateral) rec.unilateral = false;
       }
       await save('exercises', rec);
       await closeSheet();

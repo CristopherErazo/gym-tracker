@@ -4,7 +4,7 @@ import { previewImport, STORES } from '../logic/merge.js';
 import { parseImport } from '../logic/backup.js';
 import { targetFor } from '../logic/stats.js';
 import { searchExercises } from '../logic/exercises.js';
-import { esc, $, $$, muscleLabel, typeLabel, musclesText, num, openSheet, closeSheet, toast, safely, fmtDate } from './common.js';
+import { esc, $, $$, muscleLabel, typeLabel, num, openSheet, closeSheet, toast, safely, fmtDate, mainMusclesText } from './common.js';
 import { exportJson, exportCsv } from '../actions.js';
 import { pickFile, shareOrDownload } from '../files.js';
 import { openExerciseForm } from './exercise-form.js';
@@ -12,11 +12,13 @@ import { wakeLockSupported } from '../wakelock.js';
 import { APP_VERSION } from '../version.js';
 import { openHelp } from './help.js';
 import { testBeep } from '../timer.js';
+import { needsTagReview } from '../logic/knowledge.js';
 
 export function renderSettings(root) {
   const s = state.settings;
   const m = state.meta;
   const persist = m.persistGranted === true ? 'Granted ✓' : m.persistGranted === false ? 'Not granted (install the app to the home screen)' : 'Unknown';
+  const toReview = needsTagReview(state.exMap).length;
   root.innerHTML = `<div class="page-head"><h1>Settings</h1><button class="help-btn" data-act="help" aria-label="How it works">?</button></div>
     <h2>Display</h2>
     <div class="card stack">
@@ -43,6 +45,7 @@ export function renderSettings(root) {
         <input style="width:6rem;text-align:center" data-set="restTimerSec" inputmode="numeric" value="${s.restTimerSec}"></div>
       <div class="row"><label class="grow" style="margin:0;color:var(--text)">Sets per exercise (default; each exercise can have its own)</label>
         <input style="width:6rem;text-align:center" data-set="defaultTargetSets" inputmode="numeric" value="${s.defaultTargetSets ?? 4}"></div>
+      <label class="check"><input type="checkbox" data-set="askRir" ${s.askRir !== false ? 'checked' : ''}> After each set, ask how many more reps I could have done</label>
       <label class="check"><input type="checkbox" data-set="restBeep" ${s.restBeep ? 'checked' : ''}> Beep when rest ends (vibration is always on)</label>
       <div><div class="row"><label class="grow" for="vol" style="margin:0;color:var(--text)">Beep volume</label><b id="volv">${s.restVolume ?? 60}%</b></div>
         <div class="row"><input type="range" id="vol" class="grow" min="0" max="200" step="10" data-set="restVolume" value="${s.restVolume ?? 60}" aria-label="Beep volume">
@@ -77,7 +80,8 @@ export function renderSettings(root) {
     </div>
 
     <h2>Exercises</h2>
-    <div class="card"><button class="block" data-act="exercises">Manage exercises (edit, archive)</button></div>
+    <div class="card stack"><button class="block" data-act="exercises">Manage exercises (edit, archive)</button>
+      ${toReview ? `<button class="block" data-act="tags">🏷️ Check muscle tags (${toReview})</button>` : ''}</div>
 
     <h2>About</h2>
     <div class="card"><table class="kv small">
@@ -93,6 +97,7 @@ export function renderSettings(root) {
     if (a === 'csv') safely(exportCsv);
     if (a === 'import') safely(importFlow);
     if (a === 'exercises') location.hash = '#settings/exercises';
+    if (a === 'tags') location.hash = '#settings/tags';
     if (a === 'notes') location.hash = '#settings/notes';
     if (a === 'backups') safely(showBackups);
     if (a === 'help') openHelp('start');
@@ -191,7 +196,7 @@ export function renderExerciseManager(root) {
     <div class="card" id="list">
       ${res.map((e) => `<div class="list-item" data-id="${esc(e.id)}"><div class="grow">
         <div>${esc(e.name)}${e.archived ? ' <span class="tag">archived</span>' : ''}${e.source === 'user' ? ' <span class="tag">yours</span>' : ''}</div>
-        <div class="small muted">${esc(typeLabel(e.type))} · ${esc(musclesText(e.primaryMuscles))}${e.notes ? ` · 📌 ${esc(e.notes)}` : ''}</div></div></div>`).join('') || '<p class="muted">No match.</p>'}
+        <div class="small muted">${esc(typeLabel(e.type))} · ${esc(mainMusclesText(e))}${e.notes ? ` · 📌 ${esc(e.notes)}` : ''}</div></div></div>`).join('') || '<p class="muted">No match.</p>'}
     </div>`;
   const q = $('#q', root);
   q.oninput = () => { mgr.query = q.value; renderExerciseManager(root); const n = $('#q', root); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };

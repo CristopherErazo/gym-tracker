@@ -1,4 +1,4 @@
-// Fixed list for v1. Changing it requires a migration (see CLAUDE.md).
+// Fixed list of muscle groups. Changing it requires a migration (see CLAUDE.md). Finer regions: muscles.js.
 export const MUSCLES = [
   'chest', 'upper_back', 'lats', 'lower_back', 'shoulders', 'biceps', 'triceps',
   'forearms', 'quads', 'hamstrings', 'glutes', 'calves', 'core',
@@ -39,6 +39,7 @@ export function defaultSettings(now) {
     textSize: 'large', // normal | large | xl (old xxl is shown as xl)
     restVolume: 60, // rest-over beep volume, 0–200 (above 100 = boosted)
     devMode: false, // shows the 💡 notes button
+    askRir: true, // after a set, ask how many more reps were possible
     defaultTargetSets: 4, // planned working sets per exercise unless the exercise has its own targetSets
   };
 }

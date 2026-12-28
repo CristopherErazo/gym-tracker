@@ -1,6 +1,6 @@
 # Road to v1.0: plan and handoff
 
-Status 2026-12-28: **steps 1 (v0.6.0), 2 (v0.7.0), 3 (v0.8.0) and 4 (v0.9.0, v0.10.0) built; next is step 5 (progression engine).**
+Status 2026-12-28: **steps 1 (v0.6.0), 2 (v0.7.0), 3 (v0.8.0) and 4 (v0.9.0, v0.10.0) built; next is step 5 (progression engine), see `STEP5-HANDOFF.md`.**
 The user's personal routine analysis (with their data) is NOT in this public repo: they keep it as
 `gym-tracker-v1-review.md` and will attach it, plus their latest backup JSON, when continuing.
 

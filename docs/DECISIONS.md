@@ -173,3 +173,14 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Label**: "per hand" for dumbbells, "per side" for everything else. Choosing Dumbbell for a new exercise now ticks "per hand" (before, it silently saved "not per hand").
 - **CSV**: `rir` and `to_failure` columns added at the end.
 - **Data**: only new optional fields; `schemaVersion` stays 1 and no migration is needed.
+
+## v0.7.0: body map and new icon (2026-12-28)
+
+- **Answers**: icon **D** (progress ring + dumbbell, night background); an extended session is about **105 min** (short: 75).
+- **Drawing**: the male figure of `react-native-body-highlighter` 3.2.0 (MIT), copied to `vendor/` with path data unchanged. Its shapes are finer than its labels, so lats and abductors have their own shapes. The shoulder (front / side) and the trapezius (upper / mid back) are split with clip polygons in `js/logic/bodyshapes.js`.
+- **Muscle map on Today**: fractional sets per region (main 1, ½, ¼), **last 7 days** by default because the user's cycle isn't tied to weekdays; switchable to this week. "This cycle" comes with step 3. The list "This week" below is unchanged (main muscles only).
+- **Color steps** are absolute: 0, < 4, 4–6, 7–9, 10+ sets. No new targets were invented; goal ranges come with the optimiser (step 4). One blue ramp, checked for contrast in light and dark; every value is also in a list.
+- **Taps pick the nearest muscle** within 15 px, because the shapes are thin and have gaps.
+- **Also on**: exercise setup (small; tap for large), exercise form (tap muscles on the body), tag review, finish summary, past workouts.
+- **Common typos** in exercise names (calve, thrush, squad) are understood by the tag suggestions.
+- **Data**: no change. The map period is UI state in localStorage.

@@ -86,7 +86,9 @@ const RULES = [
 ];
 
 const clean = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .replace(/\b(db|dumbell)\b/g, 'dumbbell').replace(/\bbb\b/g, 'barbell').replace(/[^a-z0-9]+/g, ' ').trim();
+  .replace(/\b(db|dumbell)\b/g, 'dumbbell').replace(/\bbb\b/g, 'barbell')
+  .replace(/\bcalve\b/g, 'calf').replace(/\bthrush\b/g, 'thrust').replace(/\bsquads?\b/g, 'squat') // common typos
+  .replace(/[^a-z0-9]+/g, ' ').trim();
 
 // { muscleWeights, pattern, mechanic, unilateral? } from the name, or null when the name says nothing.
 export function suggestFromName(name, type = '') {

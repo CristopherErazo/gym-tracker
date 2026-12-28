@@ -1,6 +1,6 @@
 # Road to v1.0: plan and handoff
 
-Status 2026-12-28: **step 1 (foundations) built as v0.6.0; next is step 2 (visuals).**
+Status 2026-12-28: **steps 1 (v0.6.0) and 2 (v0.7.0) built; next is step 3 (plans + cycle tracker).**
 The user's personal routine analysis (with their data) is NOT in this public repo: they keep it as
 `gym-tracker-v1-review.md` and will attach it, plus their latest backup JSON, when continuing.
 
@@ -50,12 +50,12 @@ The user's personal routine analysis (with their data) is NOT in this public rep
   - **own** simple side-view figure animated from joint-angle keyframes for execution (free-exercise-db images are photos, rejected)
   - charts: estimated 1RM, sets per muscle per cycle, body weight with a 7-day average
 - **Icon**: 6 options were drawn (0 current, 1 cycle ring, 2 progress line, 3 body map, 4 checklist, 5 "GT" monogram);
-  the user likes the direction of 1 and 2.
+  the user picked "D": progress ring + dumbbell on a night background.
 
 ## Build order (one PR each; the app stays fully usable after each)
 1. ✅ **v0.6.0** Foundations: muscle regions, exercise knowledge, on-phone tag review for the user's own exercises,
    reps left, "to failure", bar/machine weight. Details in `DECISIONS.md`.
-2. Visuals: body map component, per-exercise highlight, weekly/cycle heat map, icon, design polish.
+2. ✅ **v0.7.0** Visuals: body map (Today, exercises, form, tag review, finish summary, past workouts), new icon, progress ring.
 3. Plans + cycle tracker (next up, what's missing, time estimate).
 4. Optimiser: goal templates, coverage view, suggestions, minimal-change re-plan, session styles, supersets.
 5. Progression engine.
@@ -67,13 +67,10 @@ date, exercise, weight_kg, reps, warmup, optional unit/seconds/muscle/note). Pos
 
 ## Decisions (answered 2026-12-28, see `DECISIONS.md`)
 Each muscle ~2× per cycle · posture + glutes first, muscle gain second · 4–5 days a week, short session ≈ 75 min,
-extended longer · simple figure first · order 1 → 7 · icon between "cycle ring" and "progress line".
+extended ≈ 105 min · simple figure first · order 1 → 7 · icon: ring + dumbbell.
 
 ## Notes for the next steps
-- Step 2: body-map shapes can come from `body-highlighter` 3.x or `react-native-body-highlighter` 3.x (both checked: MIT,
-  keep the licence file in `vendor/`). Neither draws lats or side delts separately: split those shapes ourselves.
-  Colour by `muscleWeightsOf(ex)`. The muscle chips in `js/ui/muscle-picker.js` can then become taps on the map.
-- Step 3: ask the user how long an "extended" session is.
+- Step 3: add a "This cycle" period to the muscle map on Today (`mapCard` in `js/ui/today.js`).
 - Step 4: the library has few posture and glute exercises (no face pull, hip abduction, chest-supported row…). Add some
   before building the optimiser. `needsTagReview()` must be empty, or the optimiser falls back to coarse group tags.
 - Step 5: `rir` 3 means "3 or more". `toFailure` implies 0 left even when `rir` is missing. Old sets may have `rpe` (10 − rpe ≈ reps left).

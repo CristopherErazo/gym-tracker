@@ -74,3 +74,12 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Last set: "Do this set to failure" → enter the reps you got, tap Done once → set shows "to failure"; "One more set" goes back to the planned reps.
 - [ ] Edit exercise → bar or machine weight 20 → the weight screen shows "Total … = … kg".
 - [ ] Old sets with a "How hard?" value can still be edited, and the CSV still has it.
+
+## Body map (v0.7)
+
+- [ ] Today shows the muscle map; "Last 7 days" / "This week" changes it. Tapping a muscle shows its sets and exercises; tapping it again clears it. Readable in light and dark mode.
+- [ ] "All muscles as a list" shows the same numbers.
+- [ ] Exercise setup shows a small map; tapping it opens the large one.
+- [ ] Edit exercise: tapping the body changes the muscle, and the chip below changes with it.
+- [ ] Finish summary and a past workout show the map of that workout.
+- [ ] The new icon appears on the home screen (Android can take a day or more; don't uninstall to force it, that can delete the data).

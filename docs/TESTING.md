@@ -105,3 +105,14 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Open an adjusted session: "Back to the plan" undoes it. Starting it uses the adjusted exercises. Editing its exercises in the cycle ends the adjustment.
 - [ ] "Not now" hides the message until the next session is done or skipped. The next cycle starts as planned.
 - [ ] ⋯ → Make a copy keeps the goal and priorities.
+
+## Supersets, shorter or longer today (v0.10)
+
+- [ ] After updating: History, the cycle, its goal and any adjusted sessions are the same as before.
+- [ ] Session of a cycle: ⋯ → Superset with… lists only exercises for other muscles. Both show 🔗 and stand together; moving one moves both; the time goes down. End it again.
+- [ ] "Save time with supersets" offers pairs with the minutes saved.
+- [ ] In a workout with a superset: after a set the app opens the other exercise; the rest starts after both. "Reps left" asks about the exercise just done. The last sets end without a rest.
+- [ ] ⋯ in a workout without a plan can start and end a superset too.
+- [ ] Today → Shorter or longer → 60 min: supersets, what is left out and where it goes. Switch supersets off. Start: the workout has the shorter list in the planned order, later sessions show "adjusted", the cycle (✎) is unchanged.
+- [ ] A session shorter than 75 min → Long: adds something, or says nothing is missing.
+- [ ] All sessions done → Shorter on the first one: starts a new cycle with the short session.

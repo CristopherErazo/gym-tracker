@@ -210,3 +210,15 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Rest of the cycle**: when done + left ends more than one set below what was planned (or below the target, if the plan has more), Today offers to adjust the sessions left, with at most 4 changes. It never trims work for having too many sets. Not shown during a workout.
 - **Adjustments are one-off**: stored on the current cycle as `cycles[].items = { sessionId: [item] }`. The next cycle is as planned. Editing the exercises of a session ends its adjustment.
 - **Data**: only new optional fields (`goal`, `priorities`, `maxMinutes`, `cycles[].items`, `noSuggest`); `schemaVersion` stays 1, no migration.
+
+## v0.10.0: supersets, shorter or longer today (2026-12-28)
+
+- **Supersets** are pairs: new optional field `supersetGroup` on session items and workout entries; the two with the same value belong together. One whose partner is gone is a normal exercise again. Only for exercises that don't share muscles (product of the muscle weights at most ½ × ¼, never cardio).
+- **During the workout** the app opens the partner after each set and starts the rest once both have done theirs, also with different numbers of sets. "Reps left" asks about the last set done. Supersets can be made in any workout, also without a cycle; this doesn't change the plan.
+- **Time**: a superset saves the rests of the second exercise, measured from logged supersets once there are enough, else 75 s from one to the other. Setting up the second exercise is not counted as saved, so the estimate is on the careful side.
+- **Shorter or longer today** (instead of a fixed style per session): the user says how much time there is, with short = 75 and long = 105 min marked. The plan never changes; the result is a one-off adjustment of the current cycle (`cycles[].items`, as in v0.9.0).
+- **Shorter**: supersets first (can be switched off), then fewer sets or exercises, main goal muscles last. What is dropped moves to later sessions, unless the muscle still gets enough without it (with a goal: the top of its range). Later sessions only get exercises from today's session and stay within the time limit (105 min without one). What doesn't fit is shown.
+- **Longer**: adds up to 4 changes for what the cycle is short of, today only. Without a goal, that is only what was planned and missed.
+- **Proposed pairs** skip two heavy compound exercises in a row and rank two machines lower, because they are hard to keep free in a busy gym.
+- **Making up for a skipped session** no longer shortens other sessions that were already over the time limit.
+- **Data**: only the new optional field `supersetGroup`; `schemaVersion` stays 1, no migration.

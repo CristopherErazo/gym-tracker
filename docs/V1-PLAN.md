@@ -1,6 +1,6 @@
 # Road to v1.0: plan and handoff
 
-Status 2026-12-28: **steps 1 (v0.6.0), 2 (v0.7.0), 3 (v0.8.0) and 4a (v0.9.0) built; next is step 4b (session styles, supersets), see `STEP4-HANDOFF.md`.**
+Status 2026-12-28: **steps 1 (v0.6.0), 2 (v0.7.0), 3 (v0.8.0) and 4 (v0.9.0, v0.10.0) built; next is step 5 (progression engine).**
 The user's personal routine analysis (with their data) is NOT in this public repo: they keep it as
 `gym-tracker-v1-review.md` and will attach it, plus their latest backup JSON, when continuing.
 
@@ -59,7 +59,7 @@ The user's personal routine analysis (with their data) is NOT in this public rep
 3. ✅ **v0.8.0** Plans + cycle tracker: sessions and cycles, next up, what's missing, time estimates, "This cycle" on the muscle map.
 4. Optimiser, in two pull requests:
    - ✅ **v0.9.0 (4a)** Goals, targets per muscle, suggestions with reasons, adjusting the rest of a cycle.
-   - 4b: short / normal / long sessions, supersets.
+   - ✅ **v0.10.0 (4b)** Shorter or longer today, supersets.
 5. Progression engine.
 6. Execution figures (~30 exercises the user does first); can run in parallel with steps 3–5.
 7. Insights: charts, readiness, pain tags, posture check.
@@ -72,5 +72,5 @@ Each muscle ~2× per cycle · posture + glutes first, muscle gain second · 4–
 extended ≈ 105 min · simple figure first · order 1 → 7 · icon: ring + dumbbell.
 
 ## Notes for the next steps
-- Step 4b: supersets need a new optional item field (`supersetGroup`). A personal starting cycle is handed over as a backup file with only a `plans` record, never committed.
+- A personal starting cycle is handed over as a backup file with only a `plans` record, never committed.
 - Step 5: `plan.cycles` keeps every cycle's start, so cycles can be compared. `rirTarget` is not stored on items yet. `rir` 3 means "3 or more". `toFailure` implies 0 left even when `rir` is missing. Old sets may have `rpe` (10 − rpe ≈ reps left).

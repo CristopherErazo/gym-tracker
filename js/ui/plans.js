@@ -14,6 +14,9 @@ import { coverageMap, mapLegend } from './bodymap.js';
 import { openExercisePicker } from './exercise-picker.js';
 import { startDrag, moved } from './drag.js';
 import { sessionLabel, sessionTime, timing } from './cycle.js';
+import { tidy, pairUp, unpair, moveItem } from '../logic/supersets.js';
+import { pairIdeas } from '../logic/styles.js';
+import { supersetTag, supersetButton, openPairPicker } from './superset.js';
 import { goalCard, renderGoal, openPlanSuggestions } from './suggest.js';
 
 const planHash = (id, sessionId = null) => `#plans/${encodeURIComponent(id)}${sessionId ? `/${encodeURIComponent(sessionId)}` : ''}`;
@@ -24,8 +27,9 @@ const names = (items) => (items || []).map((i) => state.exMap.get(i.exerciseId)?
 // Editing the exercises of a session ends its one-off adjustment in the current cycle: the newest choice counts.
 const editSession = (planId, sessionId, change) => editPlan(planId, (p) => {
   const s = sessionOf(p, sessionId);
-  const before = JSON.stringify(s.items);
+  const before = JSON.stringify(s.items || []);
   change(s);
+  s.items = tidy(s.items);
   if (JSON.stringify(s.items) !== before) Object.assign(p, withAdjusted(p, { [sessionId]: null }));
 });
 
@@ -204,7 +208,7 @@ function renderSession(root, plan, session) {
       const reps = ex && !isCardio(ex) && ex.measure !== 'time';
       return `<div class="card ex"><div class="ex-row">
           ${items.length > 1 ? '<button class="drag ghost" data-drag aria-label="Drag to reorder">⠿</button>' : ''}
-          <h3 class="grow">${esc(ex?.name || 'Unknown exercise')}</h3>
+          <div class="grow"><h3>${esc(ex?.name || 'Unknown exercise')}</h3>${supersetTag(items, it.exerciseId)}</div>
           <button class="icon-btn ghost" data-act="menu" data-i="${i}" aria-label="Options">⋯</button></div>
         ${isCardio(ex) ? '' : `<div class="plan-item">
           <div><span class="small muted">Sets</span><div class="row"><button data-act="sets" data-i="${i}" data-d="-1" aria-label="Fewer sets">−</button><b>${it.sets}</b><button data-act="sets" data-i="${i}" data-d="1" aria-label="More sets">+</button></div></div>
@@ -212,6 +216,7 @@ function renderSession(root, plan, session) {
       </div>`;
     }).join('')}
     <button class="big add-ex" data-act="add">＋ Add exercise</button>
+    ${pairIdeas(items, stats, state.exMap).length ? '<button class="block" data-act="pairs" style="margin-top:.6rem">🔗 Save time with supersets</button>' : ''}
     ${items.length ? `<h2>Sets per muscle</h2><div class="card stack">${coverageMap(plannedCoverage([session], state.exMap))}${mapLegend()}</div>` : ''}
     <a class="btn primary big" href="${planHash(plan.id)}" style="margin-top:.7rem">Done</a>`;
 
@@ -235,6 +240,7 @@ function renderSession(root, plan, session) {
     switch (b?.dataset.act) {
       case 'sets': edit((s) => { s.items[i].sets = Math.max(1, Math.min(20, s.items[i].sets + Number(b.dataset.d))); }); break;
       case 'menu': openItemMenu(edit, items, i); break;
+      case 'pairs': openPairIdeas(edit, items, stats); break;
       case 'add': openExercisePicker({ added: new Set(items.map((x) => x.exerciseId)), onPick: (id) => addItem(edit, items, id) }); break;
       default:
     }
@@ -251,14 +257,26 @@ function addItem(edit, items, id) {
   if (!inSession(items, id)) edit((s) => { s.items = [...(s.items || []), itemFor(state.exMap.get(id), state.settings)]; });
 }
 
+// Pairs that save the most time, one tap each.
+function openPairIdeas(edit, items, stats) {
+  const ideas = pairIdeas(items, stats, state.exMap).slice(0, 5);
+  const name = (id) => esc(state.exMap.get(id).name);
+  menuSheet('Supersets that save time', `<p class="small muted">One set of each in turns, then the rest. Tap one to use it.</p>
+    <div>${ideas.map((p, k) => `<div class="list-item" data-m="${k}"><div class="grow"><div>${name(p.a)} + ${name(p.b)}</div><div class="small muted">saves about ${Math.round(p.ms / 60000)} min</div></div></div>`).join('')}</div>`,
+  (k) => edit((s) => { s.items = pairUp(s.items, ideas[k].a, ideas[k].b, uuid()); }));
+}
+
 function openItemMenu(edit, items, i) {
   const ex = state.exMap.get(items[i].exerciseId);
   menuSheet(ex?.name || 'Unknown exercise', `
     ${ex ? '<button class="block" data-m="swap">⇄ Swap for a similar exercise</button>' : ''}
+    ${supersetButton(items, items[i].exerciseId)}
     <button class="block" data-m="up" ${i <= 0 ? 'disabled' : ''}>↑ Move up</button>
     <button class="block" data-m="down" ${i >= items.length - 1 ? 'disabled' : ''}>↓ Move down</button>
     <button class="block danger" data-m="remove">Remove from session</button>`, (m) => {
-    if (m === 'up' || m === 'down') edit((s) => { s.items = moved(s.items, i, i + (m === 'up' ? -1 : 1)); });
+    if (m === 'up' || m === 'down') edit((s) => { s.items = moveItem(s.items, items[i].exerciseId, m === 'up' ? -1 : 1); });
+    if (m === 'pair') openPairPicker(items, items[i].exerciseId, (id) => edit((s) => { s.items = pairUp(s.items, items[i].exerciseId, id, uuid()); }));
+    if (m === 'unpair') edit((s) => { s.items = unpair(s.items, items[i].exerciseId); });
     if (m === 'remove') edit((s) => { s.items = s.items.filter((_, k) => k !== i); });
     if (m === 'swap') openExercisePicker({
       added: new Set(items.map((x) => x.exerciseId)), like: ex,

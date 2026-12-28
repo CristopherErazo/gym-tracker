@@ -7,6 +7,7 @@ import { estimateMs } from './timing.js';
 import { itemFor, similarity, liveSessions, plannedCoverage, cycleStatus, cycleWorkouts } from './plans.js';
 import { regionCoverage } from './coverage.js';
 import { targetsOf } from './goals.js';
+import { tidy } from './supersets.js';
 
 export const NEW_SETS = 3; // a new exercise starts here
 const SETS = { min: 2, max: 5 };
@@ -18,7 +19,7 @@ const SIMILAR = 0.9; // same movement and at least this similar = doing the same
 const REPLACES = 0.6; // less similar than this is not a replacement but one exercise less and another one more
 const COST = {
   over: 0.07, once: 3, cap: 0.4, backToBack: 1.5, minute: 1.5, similar: 2, // problems in the plan
-  sets: 0.9, perSet: 0.3, add: 2.5, remove: 3, lessFocus: 4, swap: 3, different: 3, never: 1.5, misfit: 3, oneSide: 0.3, // changes to it
+  sets: 0.9, perSet: 0.3, add: 2.5, remove: 3, removeCompound: 2, lessFocus: 4, swap: 3, different: 3, never: 1.5, misfit: 3, oneSide: 0.3, // changes to it
 };
 
 const sum = (list) => list.reduce((a, b) => a + b, 0);
@@ -45,16 +46,18 @@ export function applyChanges(sessionId, items, changes, exMap) {
     if (c.type === 'swap' && !has(c.item.exerciseId)) out = out.map((i) => (i.exerciseId === c.exerciseId ? { ...c.item } : i));
     if (c.type === 'add' && !has(c.exerciseId)) out = insertItem(out, { ...c.item }, exMap);
   }
-  return out;
+  return tidy(out);
 }
 
 /* ---------- The search ---------- */
 
-// sessions: [{ id, items }], in order.  targets: { region: { min, max, weight } }.  base: { region: sets } already done.
+// sessions: [{ id, items, maxMinutes?, tolerance?, minuteCost?, moves? }], in order. moves: 'less', 'more' or 'none' limits what may change.
+// only: exercises that may be added (default: any).
+//  targets: { region: { min, max, weight } }.  base: { region: sets } already done.
 // spread: ask for each muscle in two sessions, and no hard work for the same muscle in neighbouring sessions.
 // Returns { changes: [{ …change, reasons }], sessions, before, after } with before/after = { region: sets }.
 export function optimize({
-  sessions, targets, exMap, stats, settings = {}, doneIds = new Set(), maxMinutes = 0, base = {}, spread = true, maxChanges = 8,
+  sessions, targets, exMap, stats, settings = {}, doneIds = new Set(), maxMinutes = 0, base = {}, spread = true, maxChanges = 8, only = null,
 }) {
   const regions = REGION_IDS.filter((r) => targets[r]);
   const cached = (fn) => { const m = new Map(); return (k) => { if (!m.has(k)) m.set(k, fn(k)); return m.get(k); }; };
@@ -66,7 +69,7 @@ export function optimize({
   const focus = cached((id) => Math.max(0, ...regions.filter((r) => targets[r].priority === 'focus').map((r) => weights(id)[r] || 0)));
   const equipment = settings.availableEquipment;
   const used = new Map(sessions.flatMap((s) => (s.items || []).map((i) => [i.exerciseId, i])));
-  const pool = [...exMap.values()].filter((e) => !e.archived && !e.deleted && !e.noSuggest && !isCardio(e)
+  const pool = [...exMap.values()].filter((e) => !e.archived && !e.deleted && (only ? only.has(e.id) : !e.noSuggest) && !isCardio(e)
     && (e.source === 'library' || hasWeights(e)) && regions.some((r) => weights(e.id)[r])
     && (!equipment || equipment.includes(e.type))).map((e) => e.id).sort();
   const newItem = (id) => {
@@ -82,7 +85,7 @@ export function optimize({
     const items = s.items || [];
     const v = vectorOf(items);
     // How well a new exercise fits what the session already trains (legs stay with legs).
-    return { id: s.id, items, fit: cached((id) => (items.length ? similarity(v, weights(id)) : 1)) };
+    return { ...s, items, limit: s.maxMinutes ?? maxMinutes, late: s.minuteCost ?? COST.minute, fit: cached((id) => (items.length ? similarity(v, weights(id)) : 1)) };
   });
 
   // Changes of one session against the original. Something that left and something that came make a replacement.
@@ -107,7 +110,7 @@ export function optimize({
     // Less of an exercise for a main goal muscle costs more, in proportion to the sets that go.
     const loss = COST.lessFocus * focus(c.exerciseId);
     if (c.type === 'sets') return COST.sets + COST.perSet * Math.abs(c.sets - c.from) + loss * Math.max(0, 1 - c.sets / c.from);
-    if (c.type === 'remove') return COST.remove + loss;
+    if (c.type === 'remove') return COST.remove + (exMap.get(c.exerciseId)?.mechanic === 'compound' ? COST.removeCompound : 0) + loss;
     return (doneIds.has(c.item.exerciseId) ? 0 : COST.never) + (exMap.get(c.item.exerciseId).unilateral ? COST.oneSide : 0) // one side at a time takes longer
       + (c.type === 'add' ? COST.add + COST.misfit * (1 - s.fit(c.item.exerciseId))
       : COST.swap + COST.different * (1 - alike(`${c.exerciseId}|${c.item.exerciseId}`)) + Math.max(0, loss - COST.lessFocus * focus(c.item.exerciseId)));
@@ -125,7 +128,7 @@ export function optimize({
     return {
       items, v, minutes, changes, similar, cost: sum(changes.map((c) => costOf(s, c))),
       main: Object.fromEntries(regions.map((r) => [r, sum(items.map((i) => (weights(i.exerciseId)[r] >= 0.5 ? weights(i.exerciseId)[r] * i.sets : 0)))])),
-      late: maxMinutes ? Math.max(0, minutes - maxMinutes - TIME_TOLERANCE) : 0,
+      late: s.limit ? s.late * Math.max(0, minutes - s.limit - (s.tolerance ?? TIME_TOLERANCE)) : 0,
       cap: sum(regions.map((r) => Math.max(0, v[r] - SESSION_CAP) ** 2)),
     };
   };
@@ -149,7 +152,7 @@ export function optimize({
   const score = (parts) => {
     const p = problems(parts);
     return sum(Object.values(p).flatMap((x) => Object.values(x)))
-      + sum(parts.map((x) => x.cost + COST.minute * x.late + COST.cap * x.cap + COST.similar * x.similar));
+      + sum(parts.map((x) => x.cost + x.late + COST.cap * x.cap + COST.similar * x.similar));
   };
 
   // Every single step from here, as [session number, new items].
@@ -157,6 +160,7 @@ export function optimize({
     for (let n = 0; n < parts.length; n++) {
       const { items, changes } = parts[n];
       const s = start[n];
+      if (s.moves === 'none') continue;
       const old = new Map(s.items.map((i) => [i.exerciseId, i]));
       const inside = new Set(items.map((i) => i.exerciseId));
       for (const c of changes) yield [n, applyChanges(s.id, s.items, changes.filter((x) => x !== c), exMap)]; // undo one change
@@ -166,11 +170,14 @@ export function optimize({
         if (!ex || isCardio(ex) || !old.has(i.exerciseId)) continue;
         for (const d of [1, -1, 2, -2]) {
           const sets = i.sets + d;
+          if (s.moves === (d > 0 ? 'less' : 'more')) continue;
           if (d > 0 ? sets <= SETS.max : sets >= SETS.min) yield [n, items.with(k, { ...i, sets })];
         }
-        yield [n, items.filter((_, x) => x !== k)];
+        if (s.moves !== 'more') yield [n, items.filter((_, x) => x !== k)];
+        if (s.moves) continue;
         for (const id of pool) if (!inside.has(id) && !old.has(id) && alike(`${i.exerciseId}|${id}`) >= REPLACES) yield [n, items.with(k, newItem(id))];
       }
+      if (s.moves === 'less') continue;
       for (const id of pool) if (!inside.has(id) && !old.has(id)) yield [n, [...items, newItem(id)]];
     }
   };
@@ -206,7 +213,7 @@ export function optimize({
       push((a.heavy[r] || 0) - (b.heavy[r] || 0), { type: 'heavy', region: r });
     }
     const [pa, pb] = [without[n], parts[n]];
-    push(COST.minute * (pa.late - pb.late), { type: 'time', by: Math.round(pa.minutes - pb.minutes), max: maxMinutes });
+    push(pa.late - pb.late, { type: 'time', by: Math.round(pa.minutes - pb.minutes), max: start[n].limit });
     push(COST.cap * (pa.cap - pb.cap), { type: 'cap' });
     push(COST.similar * (pa.similar - pb.similar), { type: 'similar' });
     out.sort((x, y) => y.gain - x.gain);
@@ -233,18 +240,29 @@ export function suggestForPlan(plan, ctx) {
   return optimize({ ...ctx, sessions: liveSessions(plan), targets, maxMinutes: plan.maxMinutes });
 }
 
+// The current cycle: sessions still to do, and sets per muscle that are planned, done and ahead in those sessions.
+// main: muscles that some planned exercise is really for (not just helping).
+export function cycleState(plan, workouts, exMap) {
+  const status = cycleStatus(plan, workouts);
+  const todo = status.rows.filter((r) => r.state === 'todo' && r.session.items?.length).map((r) => r.session);
+  const sessions = liveSessions(plan);
+  const main = new Set(sessions.flatMap((s) => s.items || []).flatMap((i) => Object.entries(muscleWeightsOf(exMap.get(i.exerciseId))).filter(([, w]) => w === 1).map(([r]) => r)));
+  return {
+    status, todo, main,
+    planned: setsOf(plannedCoverage(sessions, exMap)),
+    done: setsOf(regionCoverage(cycleWorkouts(plan, workouts).flatMap((w) => w.sets || []), exMap)),
+    ahead: setsOf(plannedCoverage(todo, exMap)),
+  };
+}
+
 // Where the current cycle will end, compared with what was planned (or the target, when the plan has more than needed).
 // null when there is nothing to compare or to adjust: no goal, a workout in progress, no sessions left.
 export const SLACK = 1; // sets that may be missing before it is worth a message
 export function cycleForecast(plan, workouts, exMap) {
   const targets = targetsOf(plan);
   if (!targets) return null;
-  const status = cycleStatus(plan, workouts);
-  const todo = status.rows.filter((r) => r.state === 'todo' && r.session.items?.length).map((r) => r.session);
+  const { status, todo, planned, done, ahead } = cycleState(plan, workouts, exMap);
   if (!todo.length || status.rows.some((r) => r.state === 'active') || !(status.done + status.skipped)) return null;
-  const planned = setsOf(plannedCoverage(liveSessions(plan), exMap));
-  const done = setsOf(regionCoverage(cycleWorkouts(plan, workouts).flatMap((w) => w.sets || []), exMap));
-  const ahead = setsOf(plannedCoverage(todo, exMap));
   const need = {};
   const short = [];
   for (const [r, t] of Object.entries(targets)) {
@@ -260,7 +278,9 @@ export function cycleForecast(plan, workouts, exMap) {
 export function suggestForCycle(plan, workouts, ctx) {
   const f = cycleForecast(plan, workouts, ctx.exMap);
   if (!f?.short.length) return null;
-  return optimize({ ...ctx, sessions: f.todo, targets: f.need, base: f.done, maxMinutes: plan.maxMinutes, spread: false, maxChanges: 4 });
+  // Sessions that are already over the limit stay as they are.
+  const sessions = f.todo.map((s) => ({ ...s, maxMinutes: plan.maxMinutes && Math.max(plan.maxMinutes, estimateMs(s.items, ctx.stats, ctx.exMap) / 60000) }));
+  return optimize({ ...ctx, sessions, targets: f.need, base: f.done, spread: false, maxChanges: 4 });
 }
 
 /* ---------- Words ---------- */

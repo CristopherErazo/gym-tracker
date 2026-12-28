@@ -27,6 +27,8 @@ import { openHelp, TIPS } from './help.js';
 import { startRest, stopRest, addRest, unlockAudio, onRestTick, getRest } from '../timer.js';
 import { currentCycle, cycleStatus, repsText } from '../logic/plans.js';
 import { remainingMs, estimateText } from '../logic/timing.js';
+import { partnerOf, tidy, pairUp, unpair, moveItem, afterSet } from '../logic/supersets.js';
+import { supersetTag, supersetButton, openPairPicker } from './superset.js';
 
 // UI-only state (not data). Drafts hold the values for the next set, weight in kg (converted for display).
 // Once set up, the draft stays as chosen for every following set until the user changes it.
@@ -164,7 +166,7 @@ function renderOverview(root, w) {
         <div class="ex-row">
           ${list.length > 1 ? `<button class="drag ghost" data-drag aria-label="Drag to reorder">⠿</button>` : ''}
           <div class="grow" data-act="open">
-            <h3>${esc(exName(e.exerciseId))}</h3>
+            <h3>${esc(exName(e.exerciseId))}</h3>${supersetTag(list, e.exerciseId)}
             <div class="ex-sum">${working ? esc(formatSetsShort(sets, fmtOpts(ex))) + unitHint(ex) : 'Not started'}</div>
             ${isCardio(ex) ? '' : `<div class="dots" aria-label="${working} of ${target} sets">${dotsHtml(working, target)}</div>`}
           </div>
@@ -182,7 +184,7 @@ function renderOverview(root, w) {
 
   root.onpointerdown = (ev) => {
     const handle = ev.target.closest('[data-drag]');
-    if (handle) startDrag(ev, handle, root, (from, to) => { w.exercises = moved(entries(w), from, to); persist(w); });
+    if (handle) startDrag(ev, handle, root, (from, to) => { w.exercises = tidy(moved(entries(w), from, to)); persist(w); });
   };
   root.onclick = (ev) => {
     const exId = ev.target.closest('[data-ex]')?.dataset.ex;
@@ -291,7 +293,7 @@ function editBlock(w, kind) {
 // "A · Legs · cycle 3 · ~35 min left" for a workout that belongs to a cycle.
 function planLine(w, list) {
   if (!w.planId) return '';
-  const rows = list.map((e) => ({ exerciseId: e.exerciseId, target: draftFor(w, e.exerciseId).target, done: workingCount(w, e.exerciseId) }));
+  const rows = list.map((e) => ({ exerciseId: e.exerciseId, target: draftFor(w, e.exerciseId).target, done: workingCount(w, e.exerciseId), ...(e.supersetGroup ? { supersetGroup: e.supersetGroup } : {}) }));
   const left = w.end ? '' : estimateText(remainingMs(rows, timing(), state.exMap, Date.now() - toMs(w.start)));
   return `<div class="plan-line small">🔁 <b>${esc(sessionLabel(planOf(w), w.sessionId))}</b> · cycle ${w.cycle}${left ? ` · ${left} left` : ''}</div>`;
 }
@@ -304,6 +306,7 @@ function openExerciseMenu(w, exId) {
     <div class="stack">
       <button class="block" data-m="up" ${i <= 0 ? 'disabled' : ''}>↑ Move up</button>
       <button class="block" data-m="down" ${i >= list.length - 1 ? 'disabled' : ''}>↓ Move down</button>
+      ${supersetButton(list, exId)}
       <button class="block" data-m="setup">📌 Machine setup (remembered)</button>
       <button class="block" data-m="note">📝 Note for today only</button>
       <button class="block" data-m="edit">✎ Edit exercise (name, muscles, kg/lb, setup)</button>
@@ -315,6 +318,8 @@ function openExerciseMenu(w, exId) {
     if (!m) return;
     await closeSheet();
     if (m === 'up' || m === 'down') moveExercise(w, exId, m === 'up' ? -1 : 1);
+    if (m === 'pair') openPairPicker(list, exId, (id) => { w.exercises = pairUp(entries(w), exId, id, uuid()); persist(w); });
+    if (m === 'unpair') { w.exercises = unpair(entries(w), exId); persist(w); }
     if (m === 'note') editEntryNote(w, exId);
     if (m === 'setup') editSetupNote(w, exId);
     if (m === 'edit') openExerciseForm({ exercise: state.exMap.get(exId) });
@@ -352,12 +357,17 @@ function updateTotal(root, ex, d) {
 const lastWorkingSet = (w, exId) => [...setsOf(w, exId)].reverse().find((s) => !s.warmup);
 
 // "How many more reps could you have done?" about the set just saved. One tap, optional (Settings → Workout).
-function effortCard(w, exId, ex, { onlyIfMissing = false } = {}) {
+// In a superset it is about the partner when that one did the last set.
+function effortCard(w, ownId, { onlyIfMissing = false } = {}) {
+  const partner = !w.end && partnerOf(entries(w), ownId)?.exerciseId;
+  const lastAt = (id) => toMs(lastWorkingSet(w, id)?.at) || 0;
+  const exId = partner && lastAt(partner) > lastAt(ownId) ? partner : ownId;
+  const ex = state.exMap.get(exId);
   const s = lastWorkingSet(w, exId);
   if (state.settings.askRir === false || !s || s.toFailure || isCardio(ex) || isTimed(ex)) return '';
   if (onlyIfMissing && Number.isFinite(s.rir)) return '';
-  return `<div class="card effort">
-      <div class="row"><b class="grow">Set ${workingCount(w, exId)}: how many more reps could you have done?</b><button class="info-btn ghost" data-tip="rir" aria-label="About reps left">ⓘ</button></div>
+  return `<div class="card effort" data-rated="${esc(exId)}">
+      <div class="row"><b class="grow">${exId === ownId ? 'Set' : `${esc(exName(exId))}, set`} ${workingCount(w, exId)}: how many more reps could you have done?</b><button class="info-btn ghost" data-tip="rir" aria-label="About reps left">ⓘ</button></div>
       <div class="chips">${RIR_OPTIONS.map((r) => `<button class="chip${s.rir === r ? ' on' : ''}" data-rir="${r}" aria-pressed="${s.rir === r}">${rirLabel(r)}</button>`).join('')}</div>
     </div>`;
 }
@@ -404,6 +414,9 @@ function renderFocus(root, w, exId) {
         : `<button class="ex-meta meta-btn" data-act="muscles" aria-label="Show muscles">${esc(typeLabel(ex?.type))} · ${esc(mainMusclesText(ex))}${isAssisted(ex) ? ' · assisted: less assistance = stronger' : ''} ›</button>`}
     </div>${phase === 'setup' && !isCardio(ex) ? `<span data-act="muscles">${exerciseMap(muscleWeightsOf(ex), { cls: 'mini' })}</span>` : ''}</div>`;
 
+  const mate = !w.end && !isCardio(ex) ? partnerOf(entries(w), exId)?.exerciseId : null;
+  const mateLine = mate ? `<button class="mate" data-act="mate">🔗 <span class="grow">Superset with <b>${esc(exName(mate))}</b></span> ${workingCount(w, mate)}/${draftFor(w, mate).target} ›</button>` : '';
+
   const doneSets = sets.length ? `<div class="done-sets">${(() => { let n = 0; return sets.map((s) => `<button class="${s.warmup ? 'w' : ''}" data-set="${s.id}">${s.warmup ? 'W' : ++n}: ${esc(setText(s, ex))}</button>`).join(''); })()}</div>` : '';
 
   const changeFold = (open = false) => `<details class="fold" ${open ? 'open' : ''}><summary>✎ Change weight / reps</summary><div class="body">${weightBlock(ex, d)}</div></details>`;
@@ -446,7 +459,7 @@ function renderFocus(root, w, exId) {
           <button data-act="rest-sub">−15 s</button><button data-act="rest-add">+15 s</button><button data-act="rest-skip">Skip rest</button>
         </div>
       </div>
-      ${effortCard(w, exId, ex)}
+      ${effortCard(w, exId)}
       <div class="card" style="text-align:center"><div class="muted small" style="font-weight:700;text-transform:uppercase">Next · ${esc(nextLabel)}</div>
         <div style="font-size:1.6rem;font-weight:800;margin-top:.2rem">${target}</div>${dots}${doneSets}</div>
       ${changeFold()}
@@ -471,7 +484,7 @@ function renderFocus(root, w, exId) {
         <div class="label">${isCardio(ex) ? 'Saved' : 'Exercise complete'}</div>
         ${dots}${doneSets}
       </div>
-      ${effortCard(w, exId, ex)}
+      ${effortCard(w, exId)}
       <button class="primary huge" data-act="next">${nextId ? `Next: ${esc(exName(nextId))} ›` : 'Next exercise ›'}</button>
       <div class="grid2" style="margin-top:.4rem">
         <button class="block" data-act="more-set">＋ ${isCardio(ex) ? 'Log another' : 'One more set'}</button>
@@ -494,8 +507,8 @@ function renderFocus(root, w, exId) {
         ${doneSets}
       </div>
       <button class="go huge" data-act="log">✓ Done · save ${d.warmup ? 'warm-up' : working + 1 >= d.target ? `last set (${working + 1})` : `set ${working + 1}`}</button>
-      <p class="hint" style="text-align:center">${d.warmup ? 'Warm-ups are saved but not counted, and don\'t start the rest timer.' : working ? 'Tap a set above to fix it.' : 'Do the set, then tap Done. The rest timer starts by itself.'}</p>
-      ${effortCard(w, exId, ex, { onlyIfMissing: true })}
+      <p class="hint" style="text-align:center">${d.warmup ? 'Warm-ups are saved but not counted, and don\'t start the rest timer.' : working ? 'Tap a set above to fix it.' : mate ? `Do the set, then tap Done. The rest starts after both exercises.` : 'Do the set, then tap Done. The rest timer starts by itself.'}</p>
+      ${effortCard(w, exId, { onlyIfMissing: true })}
       ${changeFold()}
       ${moreFold}
       <div class="grid2" style="margin-top:.4rem">
@@ -503,7 +516,7 @@ function renderFocus(root, w, exId) {
         <button class="block" data-act="add">＋ Next exercise</button>
       </div>`;
   }
-  root.innerHTML = top + body;
+  root.innerHTML = top + mateLine + body;
   startClock(w);
 
   // Keep the big timer moving; switch phase when the rest ends or is skipped.
@@ -653,7 +666,7 @@ async function onFocusClick(ev, root, w, exId) {
   }
   const rir = t.closest('[data-rir]')?.dataset.rir;
   if (rir) {
-    const s = lastWorkingSet(w, exId);
+    const s = lastWorkingSet(w, t.closest('[data-rated]').dataset.rated);
     if (!s) return;
     if (s.rir === Number(rir)) delete s.rir; else s.rir = Number(rir); // tap again to clear
     persist(w);
@@ -705,6 +718,7 @@ async function onFocusClick(ev, root, w, exId) {
       if (nextId) location.replace(focusHash(w, nextId)); else { backToOverview(w); setTimeout(() => openPicker(w), 50); }
       break;
     }
+    case 'mate': location.replace(focusHash(w, partnerOf(entries(w), exId).exerciseId)); break;
     case 'more-set': d.target = workingCount(w, exId) + 1; renderFocus(root, w, exId); break;
     case 'note': editEntryNote(w, exId); break;
     case 'add': openPicker(w); break;
@@ -740,28 +754,27 @@ async function logSet(w, exId) {
   if (d.warmup) { Object.assign(d, d.work || {}); d.warmup = false; d.work = null; }
   // No rest after the last planned set (or after cardio): the exercise is complete.
   const last = number >= d.target || isCardio(ex);
-  const rest = !w.end && !set.warmup && !last && state.settings.restTimerSec > 0;
+  // In a superset: over to the partner, and rest once both have done their set.
+  const mate = !w.end && !set.warmup && !isCardio(ex) ? partnerOf(entries(w), exId)?.exerciseId : null;
+  const turn = mate ? afterSet({ done: number, target: d.target }, { done: workingCount(w, mate), target: draftFor(w, mate).target }) : { go: false, rest: !last };
+  const rest = !w.end && !set.warmup && turn.rest && state.settings.restTimerSec > 0;
   if (rest) startRest(state.settings.restTimerSec); // before saving, so the re-render shows the rest screen
   const ok = await persist(w);
   if (!ok) { w.sets = w.sets.filter((s) => s.id !== set.id); Object.assign(d, prevDraft); if (rest) stopRest(); return; }
-  toast(set.warmup ? '✓ Warm-up saved' : isCardio(ex) ? '✓ Saved' : last ? `✓ ${ex.name} complete` : `✓ Set ${number} saved`, 1500);
+  toast(set.warmup ? '✓ Warm-up saved' : isCardio(ex) ? '✓ Saved' : last ? `✓ ${ex.name} complete` : turn.go ? `✓ Set ${number} saved · now ${exName(mate)}` : `✓ Set ${number} saved`, 1500);
   if (navigator.vibrate) navigator.vibrate(last && !set.warmup ? [60, 80, 60] : 30);
+  if (turn.go) { location.replace(focusHash(w, mate)); window.scrollTo(0, 0); }
 }
 
 function moveExercise(w, exId, dir) {
-  const list = entries(w);
-  const i = list.findIndex((e) => e.exerciseId === exId);
-  const j = i + dir;
-  if (i < 0 || j < 0 || j >= list.length) return;
-  [list[i], list[j]] = [list[j], list[i]];
-  w.exercises = list;
+  w.exercises = moveItem(entries(w), exId, dir);
   persist(w);
 }
 
 function removeExercise(w, exId) {
   const n = setsOf(w, exId).length;
   if (n && !confirm(`Remove ${exName(exId)} and its ${n} set${n > 1 ? 's' : ''} from this workout?`)) return;
-  w.exercises = entries(w).filter((e) => e.exerciseId !== exId);
+  w.exercises = tidy(entries(w).filter((e) => e.exerciseId !== exId));
   w.sets = (w.sets || []).filter((s) => s.exerciseId !== exId);
   persist(w);
 }

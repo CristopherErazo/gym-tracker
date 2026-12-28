@@ -1,6 +1,6 @@
 # Road to v1.0: plan and handoff
 
-Status 2026-12-28: **planning, nothing built yet.** App is at v0.5.1 (all PRs merged).
+Status 2026-12-28: **step 1 (foundations) built as v0.6.0; next is step 2 (visuals).**
 The user's personal routine analysis (with their data) is NOT in this public repo: they keep it as
 `gym-tracker-v1-review.md` and will attach it, plus their latest backup JSON, when continuing.
 
@@ -50,11 +50,11 @@ The user's personal routine analysis (with their data) is NOT in this public rep
   - **own** simple side-view figure animated from joint-angle keyframes for execution (free-exercise-db images are photos, rejected)
   - charts: estimated 1RM, sets per muscle per cycle, body weight with a 7-day average
 - **Icon**: 6 options were drawn (0 current, 1 cycle ring, 2 progress line, 3 body map, 4 checklist, 5 "GT" monogram);
-  the user still has to pick one.
+  the user likes the direction of 1 and 2.
 
 ## Build order (one PR each; the app stays fully usable after each)
-1. Foundations: muscle list v2, exercise knowledge for the library + the user's custom exercises (user approves the tags),
-   RIR chips, "to failure" toggle, base weight. **Data format change: remind the user to export a backup first.**
+1. ✅ **v0.6.0** Foundations: muscle regions, exercise knowledge, on-phone tag review for the user's own exercises,
+   reps left, "to failure", bar/machine weight. Details in `DECISIONS.md`.
 2. Visuals: body map component, per-exercise highlight, weekly/cycle heat map, icon, design polish.
 3. Plans + cycle tracker (next up, what's missing, time estimate).
 4. Optimiser: goal templates, coverage view, suggestions, minimal-change re-plan, session styles, supersets.
@@ -65,11 +65,15 @@ The user's personal routine analysis (with their data) is NOT in this public rep
 Later: spreadsheet (CSV) import, so a friend can bring their Excel history (one row per set:
 date, exercise, weight_kg, reps, warmup, optional unit/seconds/muscle/note). Postponed by the user.
 
-## Open decisions (ask the user before building)
-1. Each muscle 1× per cycle (current body-part split) or ~2× per cycle (e.g. a 4+1 rotation: Pull+posture,
-   Lower hinge/glutes, Push+posture, Lower knee/glutes, optional misc)? The research favours 2×.
-2. Goal weighting: posture + glutes as the main goal, general muscle gain second?
-3. Gym days per week, and the target length of a "normal" session (60–75 min?).
-4. Is our own simple figure OK for the execution visuals?
-5. Build order 1→7, or visuals first?
-6. Icon choice.
+## Decisions (answered 2026-12-28, see `DECISIONS.md`)
+Each muscle ~2× per cycle · posture + glutes first, muscle gain second · 4–5 days a week, short session ≈ 75 min,
+extended longer · simple figure first · order 1 → 7 · icon between "cycle ring" and "progress line".
+
+## Notes for the next steps
+- Step 2: body-map shapes can come from `body-highlighter` 3.x or `react-native-body-highlighter` 3.x (both checked: MIT,
+  keep the licence file in `vendor/`). Neither draws lats or side delts separately: split those shapes ourselves.
+  Colour by `muscleWeightsOf(ex)`. The muscle chips in `js/ui/muscle-picker.js` can then become taps on the map.
+- Step 3: ask the user how long an "extended" session is.
+- Step 4: the library has few posture and glute exercises (no face pull, hip abduction, chest-supported row…). Add some
+  before building the optimiser. `needsTagReview()` must be empty, or the optimiser falls back to coarse group tags.
+- Step 5: `rir` 3 means "3 or more". `toFailure` implies 0 left even when `rir` is missing. Old sets may have `rpe` (10 − rpe ≈ reps left).

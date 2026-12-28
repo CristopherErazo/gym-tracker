@@ -22,7 +22,7 @@ const SECTIONS = {
     html: `<ol class="steps">
       <li><span><b>Setup (once)</b>The blue box shows what you did last time. 📌 Machine setup is remembered for next time. Choose weight, reps and sets.</span></li>
       <li class="c-go"><span><b>Sets</b>The screen shows the next set (e.g. “Set 2 of 4”), dots for your progress and a big green Done button.</span></li>
-      <li class="c-rest"><span><b>Rest</b>Big countdown. −15 / +15 / Skip if you need.</span></li>
+      <li class="c-rest"><span><b>Rest</b>Big countdown. −15 / +15 / Skip if you need. Tap how many more reps you could have done (optional).</span></li>
       <li class="c-warn"><span><b>Need to change something?</b>Open “Change weight / reps” (e.g. heavier, or fewer reps). Tap a finished set to fix it.</span></li>
     </ol>
     <p class="small muted">Weight: dumbbells per hand (2 × 20 kg → 20); other exercises can be set to per hand in ✎ Edit exercise. Drag ⠿ to reorder the list. Machines can show kg or lb: use the kg | lb switch. Assisted machines: enter the assistance; less assistance = stronger. 📌 Machine setup is remembered; 📝 Note for today is only for this workout.</p>`,
@@ -39,11 +39,12 @@ const SECTIONS = {
     <p class="small muted">Only an exercise's main muscles count. Warm-up sets don't count. Change targets in Settings.</p>`,
   },
   extras: {
-    title: 'Rest timer, warm-up, “How hard?”',
+    title: 'Rest timer, warm-up, reps left',
     html: `<div class="legend">
       <div><span class="pill recent">Rest</span><span>Starts by itself after each saved set. Use −15 / +15 or Skip. Change the default in Settings.</span></div>
       <div><span class="pill behind">Warm-up</span><span>Turn on for light practice sets before the real ones. They're saved but don't count and don't start the timer.</span></div>
-      <div><span class="pill none">How hard?</span><span>Optional. 10 = no more reps possible, 8 = about 2 left, 6 = easy. Skip it if unsure.</span></div>
+      <div><span class="pill none">Reps left</span><span>After a set: how many more reps could you have done? 0 = none, 3+ = easy. One tap, optional. For building muscle, aim for 0–3 left. Turn the question off in Settings → Workout.</span></div>
+      <div><span class="pill none">To failure</span><span>On the last set you can do as many reps as possible and enter how many you got. It shows your real strength; every few weeks is enough. Skip it on heavy squats or presses without a spotter.</span></div>
     </div>`,
   },
   backup: {
@@ -67,6 +68,7 @@ export const helpSeen = () => localStorage.getItem(SEEN) === '1';
 // Short inline explanations for the ⓘ buttons.
 export const TIPS = {
   warmup: 'Warm-up: a light set before the real ones (starts at about half the weight; change it if you like). Saved, but not counted and no rest timer.',
-  rpe: 'How hard? 10 = no more reps possible, 8 = about 2 left. Optional.',
+  rir: 'Reps left: how many more you could have done with good form. 0 = none, 3+ = easy. Optional; tap again to clear.',
+  failure: 'As many reps as possible with good form; you enter how many you got. Every few weeks is enough. Use a spotter or a machine.',
   unit: 'Shows this exercise in kg or lb (e.g. a machine labeled in lb). Saved for next time.',
 };

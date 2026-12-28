@@ -64,3 +64,13 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Drag ⠿ to move an exercise up/down; the order is kept after reload.
 - [ ] Add exercise list: never-done exercises show "New".
 - [ ] Settings: tap Default rest, Sets per exercise and a weekly target: the keyboard stays open and the new value is kept.
+
+## Foundations (v0.6)
+
+- [ ] After updating: History, weekly totals and settings are the same as before.
+- [ ] Today shows "Check the muscles of N exercises" (only for exercises you created). Accept one, change another; the count goes down. "Hide" removes the card; Settings → Exercises still offers it.
+- [ ] New exercise: type "Face pull" → Rear delts turns on by itself. Tap a muscle: main → ½ → ¼ → off.
+- [ ] After a set, the rest screen asks how many more reps you could have done. One tap marks it; the set shows "· 2 left". Settings → Workout can turn the question off.
+- [ ] Last set: "Do this set to failure" → enter the reps you got, tap Done once → set shows "to failure"; "One more set" goes back to the planned reps.
+- [ ] Edit exercise → bar or machine weight 20 → the weight screen shows "Total … = … kg".
+- [ ] Old sets with a "How hard?" value can still be edited, and the CSV still has it.

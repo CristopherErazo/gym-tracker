@@ -1,5 +1,6 @@
 import { MUSCLE_LABELS, TYPE_LABELS } from '../logic/constants.js';
 import { daysBetween } from '../logic/time.js';
+import { hasWeights, regionsAt, regionLabel } from '../logic/muscles.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -7,6 +8,9 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const muscleLabel = (m) => MUSCLE_LABELS[m] || m;
 export const typeLabel = (t) => TYPE_LABELS[t] || t;
 export const musclesText = (list) => (list || []).map(muscleLabel).join(', ');
+
+// Main muscles of an exercise: fine regions when tagged (e.g. "Rear delts"), else the old groups.
+export const mainMusclesText = (ex) => (hasWeights(ex) ? regionsAt(ex.muscleWeights, 1).map(regionLabel).join(', ') : musclesText(ex?.primaryMuscles));
 
 let toastTimer;
 export function toast(msg, ms = 2500) {

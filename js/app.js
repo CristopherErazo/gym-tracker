@@ -9,6 +9,7 @@ import { renderWorkout } from './ui/workout.js';
 import { renderHistory } from './ui/history.js';
 import { renderBody } from './ui/body.js';
 import { renderSettings, renderExerciseManager } from './ui/settings.js';
+import { renderTagReview } from './ui/tag-review.js';
 import { openHelp, helpSeen } from './ui/help.js';
 import { renderNotes, updateFab, initFab } from './ui/feedback.js';
 import { updateWeighPill, initWeighPill } from './ui/weighin.js';
@@ -33,7 +34,7 @@ export function route() {
     workout: () => renderWorkout(view, arg, arg2),
     history: () => renderHistory(view),
     body: () => renderBody(view),
-    settings: () => (arg === 'exercises' ? renderExerciseManager(view) : arg === 'notes' ? renderNotes(view) : renderSettings(view)),
+    settings: () => (arg === 'exercises' ? renderExerciseManager(view) : arg === 'tags' ? renderTagReview(view) : arg === 'notes' ? renderNotes(view) : renderSettings(view)),
   };
   applyTextSize();
   updateFab();

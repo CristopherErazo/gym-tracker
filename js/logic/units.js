@@ -47,3 +47,21 @@ export const fmtLoad = (kg, ex) => `${fmtNum(shownWeight(kg, ex))} ${unitOf(ex)}
 // Weight entered per hand / per side (data rule 7: dumbbells per hand). `perSide` overrides the default,
 // e.g. a cable fly with two stacks (true) or a single heavy dumbbell held with both hands (false).
 export const isPerHand = (ex) => (typeof ex?.perSide === 'boolean' ? ex.perSide : ex?.type === 'dumbbell');
+
+// "per hand" for dumbbells, "per side" for plates or two stacks; '' when the weight is the whole load.
+export const sideLabel = (ex) => (!isPerHand(ex) ? '' : ex?.type === 'dumbbell' ? 'per hand' : 'per side');
+
+// `baseKg` = the empty bar or machine, which is NOT part of the logged weight.
+// Total load in kg, or null when no base weight is known (nothing to add up).
+export function totalLoadKg(kg, ex) {
+  if (!(ex?.baseKg > 0) || isAssisted(ex)) return null;
+  return (Number(kg) || 0) * (isPerHand(ex) ? 2 : 1) + ex.baseKg;
+}
+
+// "2 × 40 + 20 = 100 kg", or '' when there is no base weight.
+export function totalLoadText(kg, ex) {
+  const total = totalLoadKg(kg, ex);
+  if (total === null) return '';
+  const u = unitOf(ex);
+  return `${isPerHand(ex) ? '2 × ' : ''}${fmtNum(toDisplay(kg, u))} + ${fmtNum(toDisplay(ex.baseKg, u))} = ${fmtNum(toDisplay(total, u))} ${u}`;
+}

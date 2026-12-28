@@ -116,3 +116,16 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Today → Shorter or longer → 60 min: supersets, what is left out and where it goes. Switch supersets off. Start: the workout has the shorter list in the planned order, later sessions show "adjusted", the cycle (✎) is unchanged.
 - [ ] A session shorter than 75 min → Long: adds something, or says nothing is missing.
 - [ ] All sessions done → Shorter on the first one: starts a new cycle with the short session.
+
+## Weight and rep suggestions (v0.11)
+
+- [ ] After updating: History, the cycle and its progress are the same as before.
+- [ ] Exercise where all sets reached the top of the range last time: the weight is one step up, reps at the bottom, with the reason. "Last time" puts the old values back, 💡 the suggestion.
+- [ ] Same with 0 reps left logged last time: same weight, and it says why.
+- [ ] Exercise below the top: same weight, more reps. First time, cardio, timed: no suggestion.
+- [ ] kg | lb on the setup screen: the reason and both values change with it. Assisted machine: "−5 lb assist" when it gets harder.
+- [ ] Edit exercise → Weight step: + / − and the suggestion use it. Empty again: the usual step.
+- [ ] After 3 workouts without progress: "Last set to failure" switches on by itself at the last set; "Similar exercise" replaces it today and keeps sets and reps.
+- [ ] Between sets the values stay as chosen. A past workout shows no suggestions.
+- [ ] Finish summary: "Went up" lists the right exercises.
+- [ ] Settings → Workout → Suggest weight and reps off: starts from last time's values, as before.

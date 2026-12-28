@@ -145,6 +145,9 @@ label { display: block; font-size: .9rem; color: var(--muted); margin-bottom: .3
 .ex-meta { font-size: .88rem; color: var(--muted); margin-top: .15rem; }
 .last { font-size: .92rem; margin-top: .6rem; padding: .5rem .7rem; border-radius: .6rem; background: var(--accent-bg); }
 .last b { font-weight: 700; }
+.suggest-box { font-size: .95rem; padding: .6rem .7rem; border-radius: .6rem; border: 1px solid var(--accent); }
+.suggest-box .stuck { margin-top: .7rem; }
+.toggle-chip.on[data-use] { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); font-weight: 700; }
 .note { font-size: .92rem; margin-top: .4rem; }
 .sets { margin: .6rem 0 0; padding: 0; list-style: none; }
 .sets li { display: flex; align-items: center; gap: .7rem; min-height: 2.9rem; border-top: 1px solid var(--line); cursor: pointer; font-variant-numeric: tabular-nums; font-size: 1.05rem; }

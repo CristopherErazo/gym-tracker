@@ -9,3 +9,10 @@ export function effortText(s) {
   if (s?.toFailure) return 'to failure';
   return Number.isFinite(s?.rir) ? `${rirLabel(s.rir)} left` : '';
 }
+
+// Reps left as logged, or null when unknown (which is not the same as 0). Also reads the older `rpe`.
+export function repsLeft(s) {
+  if (s?.toFailure) return 0;
+  if (Number.isFinite(s?.rir)) return s.rir;
+  return Number.isFinite(s?.rpe) ? Math.max(0, 10 - s.rpe) : null;
+}

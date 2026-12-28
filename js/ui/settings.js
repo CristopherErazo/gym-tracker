@@ -46,6 +46,7 @@ export function renderSettings(root) {
       <div class="row"><label class="grow" style="margin:0;color:var(--text)">Sets per exercise (default; each exercise can have its own)</label>
         <input style="width:6rem;text-align:center" data-set="defaultTargetSets" inputmode="numeric" value="${s.defaultTargetSets ?? 4}"></div>
       <label class="check"><input type="checkbox" data-set="askRir" ${s.askRir !== false ? 'checked' : ''}> After each set, ask how many more reps I could have done</label>
+      <label class="check"><input type="checkbox" data-set="suggestLoads" ${s.suggestLoads !== false ? 'checked' : ''}> Suggest weight and reps (off: start from last time's)</label>
       <label class="check"><input type="checkbox" data-set="restBeep" ${s.restBeep ? 'checked' : ''}> Beep when rest ends (vibration is always on)</label>
       <div><div class="row"><label class="grow" for="vol" style="margin:0;color:var(--text)">Beep volume</label><b id="volv">${s.restVolume ?? 60}%</b></div>
         <div class="row"><input type="range" id="vol" class="grow" min="0" max="200" step="10" data-set="restVolume" value="${s.restVolume ?? 60}" aria-label="Beep volume">

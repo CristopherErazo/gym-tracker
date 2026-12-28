@@ -21,12 +21,15 @@ export function fromDisplay(value, unit = 'kg') {
 export const fmtNum = (v) => `${Math.round(v * 100) / 100}`;
 export const fmtWeight = (kg, unit = 'kg') => `${fmtNum(toDisplay(kg, unit))} ${unit}`;
 
-// +/− step in the exercise's display unit.
-export function stepFor(ex) {
+// The usual +/− step in the exercise's display unit.
+export function defaultStep(ex) {
   const bodyweight = ex?.type === 'bodyweight';
   if (unitOf(ex) === 'lb') return bodyweight ? 2.5 : 5;
   return bodyweight || ex?.type === 'dumbbell' ? 1 : 2.5;
 }
+
+// The step in use: the exercise's own (`stepKg`, stored in kg like every weight), else the usual one.
+export const stepFor = (ex) => (ex?.stepKg > 0 ? toDisplay(ex.stepKg, unitOf(ex)) : 0) || defaultStep(ex);
 
 // Assisted exercises (assisted pull-up, dips): stored as negative kg (data rule 7),
 // shown to the user as a positive "assistance" number, where less means stronger.

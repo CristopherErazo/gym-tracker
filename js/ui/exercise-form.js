@@ -3,7 +3,7 @@
 import { state, save } from '../store.js';
 import { EXERCISE_TYPES } from '../logic/constants.js';
 import { uuid } from '../logic/ids.js';
-import { isPerHand, unitOf, toDisplay, fromDisplay, fmtNum } from '../logic/units.js';
+import { isPerHand, unitOf, toDisplay, fromDisplay, fmtNum, defaultStep } from '../logic/units.js';
 import { hasWeights, muscleWeightsOf, groupsFromWeights, regionsAt, sameWeights, weightsFromGroups } from '../logic/muscles.js';
 import { PATTERNS, MECHANICS, suggestFromName } from '../logic/knowledge.js';
 import { muscleChips, tapMuscle } from './muscle-picker.js';
@@ -43,7 +43,8 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
         <button type="button" class="block" data-x="reset-muscles">Reset to the library's muscles</button></details>` : ''}
       <label class="check"><input type="checkbox" name="perSide" ${isPerHand(e) ? 'checked' : ''}> Weight is per hand / per side (dumbbells, plates on each side, two-stack cable fly…)</label>
       <div><label>Weight unit (what the machine or dumbbells are labeled in)</label><div class="chips">${['kg', 'lb'].map((u) => chip('unit', u, (e.unit === 'lb' ? 'lb' : 'kg') === u, u)).join('')}</div></div>
-      ${e.measure === 'cardio' ? '' : `<div><label>Empty bar or machine weight, <span id="base-unit">${unitOf(e)}</span> (optional; not part of the weight you log)</label><input name="base" inputmode="decimal" placeholder="e.g. 20 for an Olympic bar" value="${e.baseKg > 0 ? fmtNum(toDisplay(e.baseKg, unitOf(e))) : ''}" autocomplete="off"></div>`}
+      ${e.measure === 'cardio' ? '' : `<div><label>Empty bar or machine weight, <span id="base-unit">${unitOf(e)}</span> (optional; not part of the weight you log)</label><input name="base" inputmode="decimal" placeholder="e.g. 20 for an Olympic bar" value="${e.baseKg > 0 ? fmtNum(toDisplay(e.baseKg, unitOf(e))) : ''}" autocomplete="off"></div>
+      <div><label>Weight step, <span id="step-unit">${unitOf(e)}</span> (optional; for + / − and suggestions)</label><input name="step" inputmode="decimal" placeholder="usual step: ${fmtNum(defaultStep(e))}" value="${e.stepKg > 0 ? fmtNum(toDisplay(e.stepKg, unitOf(e))) : ''}" autocomplete="off"></div>`}
       <div><label>📌 Machine setup, remembered for next time (e.g. seat 4, pin on 3rd hole)</label><input name="notes" value="${esc(e.notes || '')}" autocomplete="off"></div>
       ${exercise ? `<label class="check"><input type="checkbox" name="archived" ${e.archived ? 'checked' : ''}> Archived (hidden from the add list; history is kept)</label>` : ''}
       ${exercise && e.measure !== 'cardio' ? `<label class="check"><input type="checkbox" name="noSuggest" ${e.noSuggest ? 'checked' : ''}> Never suggest it for a cycle</label>` : ''}
@@ -53,6 +54,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
   const libraryWeights = isLib ? state.library.find((x) => x.id === e.id)?.muscleWeights : null;
   const drawMuscles = () => { $('#muscles', sheet).innerHTML = muscleChips(weights); };
   let unit = unitOf(e);
+  const f0 = $('form', sheet);
 
   // New exercise: fill muscles and movement from the name while it's typed.
   if (!exercise) $('input[name="name"]', sheet).oninput = () => {
@@ -72,16 +74,22 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
     const c = ev.target.closest('.chip');
     if (!exercise && c?.dataset.group === 'type') $('input[name="perSide"]', sheet).checked = c.dataset.value === 'dumbbell';
     if (c?.dataset.group === 'unit' && c.dataset.value !== unit) {
-      // Same bar, other unit: 20 kg becomes 44.09 lb.
-      const base = $('input[name="base"]', sheet);
-      const v = num(base?.value, 0);
-      if (v > 0) base.value = fmtNum(toDisplay(fromDisplay(v, unit), c.dataset.value));
+      // Same bar and same step, other unit: 20 kg becomes 44.09 lb.
+      for (const name of ['base', 'step']) {
+        const input = $(`input[name="${name}"]`, sheet);
+        if (!input) continue;
+        const v = num(input.value, 0);
+        if (v > 0) input.value = fmtNum(toDisplay(fromDisplay(v, unit), c.dataset.value));
+        $(`#${name}-unit`, sheet).textContent = c.dataset.value;
+      }
       unit = c.dataset.value;
-      if (base) $('#base-unit', sheet).textContent = unit;
     }
     if (c) {
       if (c.dataset.group === 'type' || c.dataset.group === 'unit') $$(`.chip[data-group="${c.dataset.group}"]`, sheet).forEach((x) => x.classList.toggle('on', x === c));
       else c.classList.toggle('on');
+    }
+    if (f0.step && (c?.dataset.group === 'unit' || c?.dataset.group === 'type')) {
+      f0.step.placeholder = `usual step: ${fmtNum(defaultStep({ type: $('.chip.on[data-group="type"]', sheet)?.dataset.value || e.type, unit }))}`;
     }
     if (ev.target.closest('[data-x="close"]')) closeSheet();
   };
@@ -90,11 +98,13 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
     ev.preventDefault();
     const f = ev.target;
     const picked = (g) => $$(`.chip.on[data-group="${g}"]`, sheet).map((x) => x.dataset.value);
-    // Bar or machine weight, stored in kg. Empty = unknown.
-    const setBase = (r) => {
-      if (!f.base) return;
-      const v = num(f.base.value, 0);
-      if (v > 0) r.baseKg = fromDisplay(v, unit); else delete r.baseKg;
+    // Bar or machine weight and own step, stored in kg. Empty = unknown.
+    const setKg = (r) => {
+      for (const [input, field] of [[f.base, 'baseKg'], [f.step, 'stepKg']]) {
+        if (!input) continue;
+        const v = num(input.value, 0);
+        if (v > 0) r[field] = fromDisplay(v, unit); else delete r[field];
+      }
     };
     safely(async () => {
       let rec;
@@ -102,7 +112,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
         const prev = state.exercises.find((x) => x.id === e.id) || { id: e.id, source: 'library' };
         rec = { ...prev, notes: f.notes.value.trim(), archived: f.archived.checked, unit: picked('unit')[0] || 'kg' };
         if (f.perSide.checked !== isPerHand(e) || 'perSide' in prev) rec.perSide = f.perSide.checked;
-        setBase(rec);
+        setKg(rec);
         if (musclesTouched) {
           if (!regionsAt(weights, 1).length) { toast('Pick at least one main muscle'); return; }
           if (sameWeights(weights, libraryWeights)) delete rec.muscleWeights; else rec.muscleWeights = weights;
@@ -126,7 +136,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
         if (f.cardio.checked) rec.measure = 'cardio'; else if (f.timed.checked) rec.measure = 'time'; else if (rec.measure) rec.measure = 'reps';
         if (f.assisted.checked) rec.assisted = true; else if (rec.assisted) rec.assisted = false;
         rec.perSide = f.perSide.checked;
-        setBase(rec);
+        setKg(rec);
         // Old exercises keep their group tags (and stay in the review list) until the muscles are actually checked.
         if (!exercise || suggestion || musclesTouched || hasWeights(e)) Object.assign(rec, { muscleWeights: weights }, groupsFromWeights(weights));
         if (f.pattern.value) rec.pattern = f.pattern.value; else delete rec.pattern;

@@ -222,3 +222,17 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Proposed pairs** skip two heavy compound exercises in a row and rank two machines lower, because they are hard to keep free in a busy gym.
 - **Making up for a skipped session** no longer shortens other sessions that were already over the time limit.
 - **Data**: only the new optional field `supersetGroup`; `schemaVersion` stays 1, no migration.
+
+## v0.11.0: progression, weight and rep suggestions (2026-12-29)
+
+- **Answers**: weight and reps are filled in, with the reason in one line, and one tap goes back to last time's values. More weight when every planned set reached the top of the rep range and the user did not log 0 reps left (a missing "reps left" is unknown and doesn't block). Steps are the app's + / − steps, with an optional own step per exercise. Without progress: say so, and offer a last set to failure or a similar exercise. No lighter week.
+- **Double progression**: top reached → one step more, reps back to the bottom. Not reached → same weight, one rep more than last time's average. Fewer sets than planned at that weight → the same again.
+- **Which workout it compares with**: the last one, judged by the sets and rep range saved in it (a shortened workout by its shorter plan). One without a plan is judged by today's; without any plan it is 8–12, unless the reps were clearly different. When an exercise has two rep ranges in a cycle, the last workout in the same range counts. A range never done before gets an estimated weight.
+- **Big steps** (5 → 7.5 kg): if the estimate (Epley) falls more than 2 reps below the range, more reps first. The bar or machine weight counts when it is known. No estimate for bodyweight and assisted exercises, because the body is not in the log.
+- **Too heavy**: at least two sets below the range, twice in a row at the same weight → one step less (not asked for; can be ignored with one tap).
+- **Sets to failure** never count as 0 reps left, but one that misses the top does block the increase.
+- **No progress** means the last 3 workouts with the exercise, not 3 cycles: with an exercise in two sessions, 3 cycles would take too long to notice. "Similar exercise" replaces it in today's workout only.
+- **Assistance stored as a positive number** (typed before v0.4) can't be told from added weight, so there is no suggestion after it until it is corrected or a new workout is logged.
+- **Finish summary**: "Went up", more weight or more reps over the same number of sets than the time before.
+- **Optional**: Settings → Workout → "Suggest weight and reps" switches it off.
+- **Data**: only the new optional exercise field `stepKg` (in kg, also on library exercises) and the setting `suggestLoads`; `schemaVersion` stays 1, no migration. Suggestions are never stored.

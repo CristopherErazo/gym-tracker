@@ -4,6 +4,7 @@ import { needsTagReview, suggestFor } from '../logic/knowledge.js';
 import { groupsFromWeights } from '../logic/muscles.js';
 import { esc, musclesText, toast, safely } from './common.js';
 import { muscleTags } from './muscle-picker.js';
+import { exerciseMap } from './bodymap.js';
 import { openExerciseForm } from './exercise-form.js';
 
 async function accept(ex) {
@@ -21,9 +22,11 @@ export function renderTagReview(root) {
     ${list.map((ex) => {
       const s = suggestFor(ex);
       return `<div class="card stack" data-id="${esc(ex.id)}">
-        <h3>${esc(ex.name)}</h3>
-        <div class="small muted">Now: ${esc(musclesText(ex.primaryMuscles)) || '—'}${ex.secondaryMuscles?.length ? ` (helps: ${esc(musclesText(ex.secondaryMuscles))})` : ''}</div>
-        <div>${muscleTags(s.muscleWeights) || '<span class="muted">No muscles yet</span>'}</div>
+        <div class="with-map"><div class="stack">
+          <h3>${esc(ex.name)}</h3>
+          <div class="small muted">Now: ${esc(musclesText(ex.primaryMuscles)) || '—'}${ex.secondaryMuscles?.length ? ` (helps: ${esc(musclesText(ex.secondaryMuscles))})` : ''}</div>
+          <div>${muscleTags(s.muscleWeights) || '<span class="muted">No muscles yet</span>'}</div>
+        </div>${exerciseMap(s.muscleWeights, { cls: 'mini' })}</div>
         ${s.from === 'groups' ? '<p class="hint">I don\'t recognise this name, so this is just your current tag. Please check it.</p>' : ''}
         <div class="grid2"><button data-act="change">✎ Change</button><button class="go" data-act="accept" ${groupsFromWeights(s.muscleWeights).primaryMuscles.length ? '' : 'disabled'}>✓ Accept</button></div>
       </div>`;

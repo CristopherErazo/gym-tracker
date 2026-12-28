@@ -17,6 +17,10 @@ import {
   toLocalInput, fromLocalInput, num, go,
 } from './common.js';
 import { openExerciseForm } from './exercise-form.js';
+import { muscleWeightsOf } from '../logic/muscles.js';
+import { regionCoverage } from '../logic/coverage.js';
+import { exerciseMap, coverageMap, mapLegend } from './bodymap.js';
+import { muscleTags } from './muscle-picker.js';
 import { openHelp, TIPS } from './help.js';
 import { startRest, stopRest, addRest, unlockAudio, onRestTick, getRest } from '../timer.js';
 import { startWorkout } from '../actions.js';
@@ -137,6 +141,7 @@ function renderOverview(root, w) {
       <button class="icon-btn" data-act="details" aria-label="Workout notes and details">⋯</button>
     </div>
     ${w.notes ? `<div class="card small" data-act="details">📝 ${esc(w.notes)}</div>` : ''}
+    ${past && workoutMap(w) ? `<div class="card stack">${workoutMap(w)}</div>` : ''}
     ${blockCard(w, 'warmup')}
     ${list.length ? '' : `<div class="card empty stack"><div class="ico">👇</div><p><b>Add your first exercise</b></p><p class="muted small">Search by name or pick a muscle. Missing one? Create it in a few seconds.</p>
       ${state.exMap.has('lib-treadmill') ? `<button class="block" data-act="treadmill">🏃 Warming up on the treadmill? Log it</button>` : ''}</div>`}
@@ -425,8 +430,11 @@ function renderFocus(root, w, exId) {
       ${clockHtml(w)}
       <button class="help-btn" data-act="help" aria-label="How it works">?</button>
     </div>
-    <div class="focus-title">${esc(exName(exId))}</div>
-    <div class="ex-meta" style="margin:0 .2rem .5rem">${isCardio(ex) ? 'Cardio' : `${esc(typeLabel(ex?.type))} · ${esc(mainMusclesText(ex))}`}${isAssisted(ex) ? ' · assisted: less assistance = stronger' : ''}</div>`;
+    <div class="with-map"><div>
+      <div class="focus-title">${esc(exName(exId))}</div>
+      ${isCardio(ex) ? '<div class="ex-meta" style="margin:0 .2rem .5rem">Cardio</div>'
+        : `<button class="ex-meta meta-btn" data-act="muscles" aria-label="Show muscles">${esc(typeLabel(ex?.type))} · ${esc(mainMusclesText(ex))}${isAssisted(ex) ? ' · assisted: less assistance = stronger' : ''} ›</button>`}
+    </div>${phase === 'setup' && !isCardio(ex) ? `<span data-act="muscles">${exerciseMap(muscleWeightsOf(ex), { cls: 'mini' })}</span>` : ''}</div>`;
 
   const doneSets = sets.length ? `<div class="done-sets">${(() => { let n = 0; return sets.map((s) => `<button class="${s.warmup ? 'w' : ''}" data-set="${s.id}">${s.warmup ? 'W' : ++n}: ${esc(setText(s, ex))}</button>`).join(''); })()}</div>` : '';
 
@@ -688,6 +696,7 @@ async function onFocusClick(ev, root, w, exId) {
   switch (act) {
     case 'back': backToOverview(w); break;
     case 'help': openHelp('log'); break;
+    case 'muscles': openMuscles(ex); break;
     case 'start-sets': {
       readInputs(root, w, exId);
       const patch = {};
@@ -803,6 +812,26 @@ function editEntryNote(w, exId) {
     persist(w);
   };
 }
+
+// Which muscles an exercise trains, large.
+function openMuscles(ex) {
+  const weights = muscleWeightsOf(ex);
+  const sheet = openSheet(`
+    <div class="sheet-head"><h3 class="grow">${esc(ex.name)}</h3><button class="ghost icon-btn" data-x="close" aria-label="Close">✕</button></div>
+    <div class="stack">${exerciseMap(weights)}
+      <div>${muscleTags(weights)}</div>
+      <p class="hint"><b>½</b> and <b>¼</b>: muscles that help. They count as half or a quarter of a set on the muscle map.</p>
+      <button class="block" data-x="edit">✎ Edit exercise</button></div>`);
+  sheet.onclick = async (e) => {
+    const x = e.target.closest('[data-x]')?.dataset.x;
+    if (!x) return;
+    await closeSheet();
+    if (x === 'edit') openExerciseForm({ exercise: ex });
+  };
+}
+
+// Muscle map of one workout (finish summary and past workouts).
+const workoutMap = (w) => (workoutSummary(w, state.exMap).workingSets ? `${coverageMap(regionCoverage(w.sets, state.exMap))}${mapLegend()}` : '');
 
 // 📌 Machine setup: saved on the exercise, shown every time you do it.
 function editSetupNote(w, exId) {
@@ -984,6 +1013,7 @@ async function finishWorkout(w) {
   await go('#today');
   openSheet(`
     <div class="sheet-head"><h3 class="grow">Workout done 💪</h3></div>
+    ${workoutMap(w)}
     <table class="kv">
       <tr><td>Duration</td><td>${formatDuration(s2.durationMs)}</td></tr>
       <tr><td>Exercises</td><td>${s2.exercises}</td></tr>

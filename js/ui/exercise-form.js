@@ -25,7 +25,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
     <div class="sheet-head"><h3 class="grow">${exercise ? (isLib ? esc(e.name) : 'Edit exercise') : 'New exercise'}</h3>
       <button class="ghost icon-btn" data-x="close" aria-label="Close">✕</button></div>
     <form class="stack" novalidate>
-      ${isLib ? `<p class="muted small">Library exercise: the name is fixed. You can adjust everything else.</p>` : `
+      ${isLib ? `<p class="muted small">Library exercise: name and type are fixed. You can adjust everything else.</p>` : `
       <div><label>Name</label><input name="name" required value="${esc(e.name)}" placeholder="e.g. Hack squat" autocomplete="off"></div>
       <div><label>Type</label><div class="chips">${EXERCISE_TYPES.map((t) => chip('type', t, e.type === t, typeLabel(t))).join('')}</div></div>
       <div><label>Muscles</label><div id="muscles">${muscleChips(weights)}</div></div>

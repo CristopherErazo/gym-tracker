@@ -29,14 +29,15 @@ const SECTIONS = {
   },
   today: {
     title: 'The Today screen',
-    html: `<p>Each muscle group shows how many <b>working sets</b> it got this week (Monday–Sunday), out of your weekly target.</p>
+    html: `<p><b>Muscle map:</b> the darker a muscle, the more sets it got. Tap one to see which exercises trained it. Helping muscles count ½ or ¼ here.</p>
+    <p><b>This week:</b> each muscle group shows how many <b>working sets</b> it got this week (Monday–Sunday), out of your weekly target.</p>
     <div class="legend">
       <div><span class="pill met">✓ Done</span><span>Weekly target reached.</span></div>
       <div><span class="pill recent">Resting</span><span>Trained in the last 48 hours. Let it recover.</span></div>
       <div><span class="pill behind">5 to go</span><span>Trained this week but below target.</span></div>
       <div><span class="pill none">Not yet</span><span>No sets this week. Good candidate for today!</span></div>
     </div>
-    <p class="small muted">Only an exercise's main muscles count. Warm-up sets don't count. Change targets in Settings.</p>`,
+    <p class="small muted">In this list only an exercise's main muscles count. Warm-up sets don't count. Change targets in Settings.</p>`,
   },
   extras: {
     title: 'Rest timer, warm-up, reps left',

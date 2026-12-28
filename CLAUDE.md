@@ -13,6 +13,7 @@ The user's in-app notes (developer mode) arrive as a Markdown export: handle the
 - `js/app.js` and `js/ui/*`: screens. `js/db.js`: IndexedDB access. `js/logic/*`: pure functions (no DOM, no IndexedDB), tested in Node.
 - `data/exercises.json`: read-only exercise library shipped with the app.
 - Muscles: 13 groups (`constants.js`, used for weekly totals) are the parents of 19 regions (`js/logic/muscles.js`). `exercise.muscleWeights` holds 1 / 0.5 / 0.25 per region. Name-based tag suggestions: `js/logic/knowledge.js`.
+- Body map: drawing in `vendor/`, shape-to-muscle mapping in `js/logic/bodyshapes.js`, rendering in `js/ui/bodymap.js`, sets per region in `js/logic/coverage.js`.
 - This repository is public: never commit the user's backup, review file or anything taken from them.
 - All paths are relative (the app lives under `/gym-tracker/`).
 

@@ -24,6 +24,6 @@ test('every cached file exists', () => {
 });
 
 test('every app file is in the offline cache list', () => {
-  const app = [...walk(join(root, 'js')), ...walk(join(root, 'data')), ...walk(join(root, 'icons')), 'index.html', 'styles.css', 'manifest.json'];
+  const app = [...walk(join(root, 'js')), ...walk(join(root, 'data')), ...walk(join(root, 'icons')), ...walk(join(root, 'vendor')).filter((f) => f.endsWith('.js')), 'index.html', 'styles.css', 'manifest.json'];
   for (const f of app) assert.ok(files.includes(f.split('\\').join('/')), `not cached: ${f}`);
 });

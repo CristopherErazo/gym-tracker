@@ -16,6 +16,7 @@ export const state = {
   workouts: [],
   body: [],
   feedback: [], // developer-mode notes about the app (not training data)
+  plans: [], // cycles of sessions (js/logic/plans.js)
   meta: {},
   exMap: new Map(),
   readOnly: false,
@@ -56,6 +57,7 @@ export async function init() {
   state.workouts = data.workouts;
   state.body = data.body;
   state.feedback = data.feedback || [];
+  state.plans = data.plans || [];
   const stored = data.settings.find((s) => s.id === SETTINGS_ID);
   // Defaults fill in fields that older records don't have (missing = unknown, data rule 5).
   // Unsaved defaults get the oldest possible timestamp so imported settings always win over them.
@@ -71,7 +73,7 @@ function assertWritable() {
   if (state.readOnly) throw new Error(state.readOnlyReason);
 }
 
-const LIST = { exercises: 'exercises', workouts: 'workouts', body: 'body', feedback: 'feedback' };
+const LIST = { exercises: 'exercises', workouts: 'workouts', body: 'body', feedback: 'feedback', plans: 'plans' };
 
 // Save one record: stamps updatedAt, writes to IndexedDB, updates memory.
 export async function save(store, record) {
@@ -109,6 +111,7 @@ export function dataForExport() {
     workouts: state.workouts,
     body: state.body,
     feedback: state.feedback,
+    plans: state.plans,
   };
 }
 
@@ -121,6 +124,7 @@ export async function applyImport(toWrite) {
   state.workouts = data.workouts;
   state.body = data.body;
   state.feedback = data.feedback || [];
+  state.plans = data.plans || [];
   const s = data.settings.find((x) => x.id === SETTINGS_ID);
   if (s) state.settings = { ...defaultSettings(NEVER), ...s };
   rebuildExMap();
@@ -132,6 +136,8 @@ export const backups = () => db.getAll('backups');
 export const liveWorkouts = () => state.workouts.filter((w) => !w.deleted);
 export const activeWorkout = () =>
   liveWorkouts().filter((w) => !w.end).sort((a, b) => toMs(b.start) - toMs(a.start))[0] || null;
+export const livePlans = () => state.plans.filter((p) => !p.deleted);
+export const activePlan = () => livePlans().find((p) => p.id === state.settings.activePlanId) || null;
 export const liveBody = () => state.body.filter((b) => !b.deleted);
 
 export { emit };

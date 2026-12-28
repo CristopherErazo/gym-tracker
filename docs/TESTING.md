@@ -83,3 +83,14 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Edit exercise: tapping the body changes the muscle, and the chip below changes with it.
 - [ ] Finish summary and a past workout show the map of that workout.
 - [ ] The new icon appears on the home screen (Android can take a day or more; don't uninstall to force it, that can delete the data).
+
+## Cycles (v0.8)
+
+- [ ] After updating: History, Today's weekly list and settings are the same as before.
+- [ ] Today → Build a cycle → add a session from a past workout and an empty one; add exercises, change sets and reps, drag to reorder, swap one (similar exercises come first).
+- [ ] Today shows the cycle, "Next" and a time. Start it: the exercises are in the list, with the planned sets, and "~N min left".
+- [ ] Changing the number of sets in a planned workout doesn't change it for workouts outside the cycle.
+- [ ] Finish: the summary shows "Cycle 1: 1 of N done". Muscle map → This cycle → Still missing gets lighter.
+- [ ] Skip a session and undo it. Do the sessions in another order. When all are done, the next start begins cycle 2.
+- [ ] "Start without the plan" works as before. Then ⋯ → "Counts as session" links that workout to the cycle.
+- [ ] Export, then import on another browser: the cycle and its progress are there.

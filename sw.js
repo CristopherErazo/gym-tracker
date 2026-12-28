@@ -1,6 +1,6 @@
 // Offline cache. CACHE_VERSION must match APP_VERSION in js/version.js and change on every release,
 // otherwise phones keep running the old version.
-const CACHE_VERSION = '0.7.0';
+const CACHE_VERSION = '0.8.0';
 const CACHE = `gym-tracker-${CACHE_VERSION}`;
 
 // Every file the app needs offline. tests/sw.test.js checks this list against the repository.
@@ -38,19 +38,25 @@ const FILES = [
   'js/logic/merge.js',
   'js/logic/migrate.js',
   'js/logic/muscles.js',
+  'js/logic/plans.js',
   'js/logic/stats.js',
   'js/logic/time.js',
+  'js/logic/timing.js',
   'js/logic/units.js',
   'js/ui/body.js',
   'js/ui/bodymap.js',
   'js/ui/common.js',
+  'js/ui/cycle.js',
+  'js/ui/drag.js',
   'js/ui/exercise-form.js',
+  'js/ui/exercise-picker.js',
   'js/ui/feedback.js',
   'js/ui/weighin.js',
   'js/ui/help.js',
   'js/ui/history.js',
   'js/ui/settings.js',
   'js/ui/muscle-picker.js',
+  'js/ui/plans.js',
   'js/ui/tag-review.js',
   'js/ui/today.js',
   'js/ui/workout.js',

@@ -184,3 +184,16 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Also on**: exercise setup (small; tap for large), exercise form (tap muscles on the body), tag review, finish summary, past workouts.
 - **Common typos** in exercise names (calve, thrush, squad) are understood by the tag suggestions.
 - **Data**: no change. The map period is UI state in localStorage.
+
+## v0.8.0: cycles and sessions (2026-12-28)
+
+- **New store `plans`** (IndexedDB version 2 → 3, which only adds the store). A plan = one cycle: `{ id, name, sessions: [{ id, name, items: [{ exerciseId, sets, repMin?, repMax? }] }], cycles: [{ n, start, skipped }] }`. Included in backups and merged like other records. Sessions removed from a cycle get `deleted: true`, so old workouts keep their label.
+- **Workouts link to the plan** with new optional fields `planId`, `sessionId`, `cycle` (number). Their exercise entries get optional `plannedSets`, `repMin`, `repMax`: a copy of the plan on that day, so editing the plan never changes the past.
+- **Progress is calculated, not stored**: a session is done when a finished workout of this cycle with at least one working set belongs to it. Only the user's decisions are stored: when a cycle started and which sessions were skipped.
+- **A new cycle starts** with the first session started after all are done or skipped, or by hand (⋯ in the cycle). Sessions can be done in any order.
+- **"This cycle" counts every workout** since the cycle started, planned or not, plus older workouts the user links to it (⋯ in the workout → "Counts as session"). It is the default map period when a cycle is in use; "Still missing" = planned minus done.
+- **Time estimates** use medians of the user's own log: between two sets (per exercise when there is enough data), between exercises, before the first set and after the last. Pauses and sets added later are ignored; without enough data, defaults from the rest setting. Rounded to 5 minutes.
+- **Sets planned in a session** are not remembered on the exercise (outside a cycle they still are). Weights still start from last time; suggestions come in step 5.
+- **Optional**: without a cycle, Today and Workout are as before, plus one card that can be hidden (Settings → Cycles stays). With a cycle, "Start without the plan" is always there.
+- **Personal cycles are imported, not shipped**: the user's first cycle is a private file for Settings → Import backup, because this repository is public. General goal templates come with step 4.
+- **Data**: only new fields and a new store; `schemaVersion` stays 1, no migration.

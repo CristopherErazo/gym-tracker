@@ -40,6 +40,7 @@ export function defaultSettings(now) {
     restVolume: 60, // rest-over beep volume, 0–200 (above 100 = boosted)
     devMode: false, // shows the 💡 notes button
     askRir: true, // after a set, ask how many more reps were possible
+    activePlanId: null, // the cycle in use (plans store)
     defaultTargetSets: 4, // planned working sets per exercise unless the exercise has its own targetSets
   };
 }

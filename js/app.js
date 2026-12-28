@@ -9,6 +9,7 @@ import { renderWorkout } from './ui/workout.js';
 import { renderHistory } from './ui/history.js';
 import { renderBody } from './ui/body.js';
 import { renderSettings, renderExerciseManager } from './ui/settings.js';
+import { renderPlans } from './ui/plans.js';
 import { renderTagReview } from './ui/tag-review.js';
 import { openHelp, helpSeen } from './ui/help.js';
 import { renderNotes, updateFab, initFab } from './ui/feedback.js';
@@ -32,6 +33,7 @@ export function route() {
   const screens = {
     today: () => renderToday(view),
     workout: () => renderWorkout(view, arg, arg2),
+    plans: () => renderPlans(view, arg, arg2),
     history: () => renderHistory(view),
     body: () => renderBody(view),
     settings: () => (arg === 'exercises' ? renderExerciseManager(view) : arg === 'tags' ? renderTagReview(view) : arg === 'notes' ? renderNotes(view) : renderSettings(view)),
@@ -62,7 +64,7 @@ export function rerender() {
 
 function updateNav() {
   const { tab } = parseRoute();
-  for (const a of $$('#nav a')) a.classList.toggle('on', a.dataset.tab === tab);
+  for (const a of $$('#nav a')) a.classList.toggle('on', a.dataset.tab === (tab === 'plans' ? 'today' : tab)); // cycles are opened from Today
   $('#nav a[data-tab="workout"]').classList.toggle('live', !!activeWorkout());
 }
 

@@ -1,6 +1,7 @@
 import { state } from '../store.js';
 import { workoutSummary } from '../logic/stats.js';
 import { toMs, formatDuration } from '../logic/time.js';
+import { planOf, sessionLabel } from './cycle.js';
 import { esc, fmtDate, fmtTime, musclesText } from './common.js';
 
 export function renderHistory(root) {
@@ -12,7 +13,7 @@ export function renderHistory(root) {
       return `<div class="card tap" data-id="${esc(w.id)}">
         <div class="row"><h3 class="grow">${esc(fmtDate(w.start))}</h3>
           ${w.end ? `<span class="muted small">${fmtTime(w.start)} · ${formatDuration(s.durationMs)}</span>` : '<span class="tag" style="color:var(--ok);border-color:var(--ok)">in progress</span>'}</div>
-        <div style="margin-top:.3rem"><span class="tag ok">${s.workingSets} sets</span> <span class="tag">${s.exercises} exercises</span></div>
+        <div style="margin-top:.3rem"><span class="tag ok">${s.workingSets} sets</span> <span class="tag">${s.exercises} exercises</span>${w.planId ? ` <span class="tag">🔁 ${esc(sessionLabel(planOf(w), w.sessionId))}</span>` : ''}</div>
         <div class="small muted" style="margin-top:.3rem">${esc(musclesText(s.muscles)) || 'No working sets'}</div>
       </div>`;
     }).join('') : '<div class="card empty"><div class="ico">📅</div><p><b>No workouts yet</b></p><p class="muted">Finished workouts appear here, newest first.</p></div>'}`;

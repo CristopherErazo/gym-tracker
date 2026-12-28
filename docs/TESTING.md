@@ -94,3 +94,14 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Skip a session and undo it. Do the sessions in another order. When all are done, the next start begins cycle 2.
 - [ ] "Start without the plan" works as before. Then ⋯ → "Counts as session" links that workout to the cycle.
 - [ ] Export, then import on another browser: the cycle and its progress are there.
+
+## Goals and suggestions (v0.9)
+
+- [ ] After updating: History, Today and the cycle are the same as before; nothing about goals shows on Today.
+- [ ] Cycle → Choose a goal → time limit, change one muscle, "Back to the goal's own values". Done: muscles that are short are orange, the rest is under "On target".
+- [ ] Suggest changes: every change has a reason. Untick one: the times and "After this" change. Apply: only the ticked ones are in the sessions.
+- [ ] "Never suggest this": the exercise is gone from the list at once. Undo in Settings → Exercises → the exercise.
+- [ ] Skip a session on Today: "This cycle will end short". Adjust the rest → those sessions show "adjusted", the cycle itself (✎) is unchanged.
+- [ ] Open an adjusted session: "Back to the plan" undoes it. Starting it uses the adjusted exercises. Editing its exercises in the cycle ends the adjustment.
+- [ ] "Not now" hides the message until the next session is done or skipped. The next cycle starts as planned.
+- [ ] ⋯ → Make a copy keeps the goal and priorities.

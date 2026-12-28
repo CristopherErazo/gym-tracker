@@ -1,5 +1,7 @@
 // Plans: a cycle is an ordered list of sessions, not tied to weekdays.
-//   plan     { id, name, sessions: [{ id, name, items, deleted? }], cycles: [{ n, start, skipped: [sessionId] }] }
+//   plan     { id, name, sessions: [{ id, name, items, deleted? }], cycles: [{ n, start, skipped: [sessionId], items? }],
+//              goal?, priorities?, maxMinutes? (see goals.js) }
+//            cycles[].items = { sessionId: [item] }: accepted adjustments that count for that cycle only
 //   item     { exerciseId, sets, repMin?, repMax? }
 //   workout  { …, planId?, sessionId?, cycle? } + exercises[] entries with plannedSets?, repMin?, repMax? (a copy of the plan that day)
 // What's done, next or missing is always calculated from the workouts, never stored.
@@ -20,7 +22,8 @@ export const currentCycle = (plan) => (plan?.cycles || [])[(plan?.cycles || []).
 const isDone = (w) => !!w.end && (w.sets || []).some((s) => !s.warmup);
 const inCycle = (w, plan, c) => !w.deleted && !!c && w.planId === plan.id && w.cycle === c.n;
 
-// { n, rows: [{ session, state: 'done'|'active'|'skipped'|'todo', workout }], done, skipped, total, next, complete }
+// { n, rows: [{ session, state: 'done'|'active'|'skipped'|'todo', workout, adjusted }], done, skipped, total, next, complete }
+// `session.items` are the ones of this cycle: with its one-off adjustments, until the cycle is complete.
 export function cycleStatus(plan, workouts) {
   const c = currentCycle(plan);
   const linked = workouts.filter((w) => inCycle(w, plan, c)).sort((a, b) => toMs(b.start) - toMs(a.start));
@@ -29,13 +32,20 @@ export function cycleStatus(plan, workouts) {
     const active = own.find((w) => !w.end);
     const done = own.find(isDone);
     const state = active ? 'active' : done ? 'done' : c?.skipped?.includes(session.id) ? 'skipped' : 'todo';
-    return { session, state, workout: active || done || null };
+    return { session, state, workout: active || done || null, adjusted: false };
   });
   const count = (s) => rows.filter((r) => r.state === s).length;
+  const complete = rows.length > 0 && !count('todo') && !count('active');
+  if (!complete) {
+    for (const r of rows) {
+      const items = c?.items?.[r.session.id];
+      if (items) Object.assign(r, { session: { ...r.session, items }, adjusted: true });
+    }
+  }
   return {
     n: c?.n || 1, rows, done: count('done'), skipped: count('skipped'), total: rows.length,
     next: rows.find((r) => r.state === 'todo')?.session || null,
-    complete: rows.length > 0 && !count('todo') && !count('active'),
+    complete,
   };
 }
 
@@ -49,6 +59,23 @@ export const withSkipped = (plan, sessionId, on) => ({
   ...plan,
   cycles: plan.cycles.map((c, i) => (i < plan.cycles.length - 1 ? c
     : { ...c, skipped: [...(c.skipped || []).filter((x) => x !== sessionId), ...(on ? [sessionId] : [])] })),
+});
+
+// The plan with one-off items for sessions of the current cycle: { sessionId: [item] }; null removes them again.
+export const withAdjusted = (plan, bySession) => ({
+  ...plan,
+  cycles: (plan.cycles || []).map((c, i) => {
+    if (i < plan.cycles.length - 1) return c;
+    const { items: old, ...rest } = c;
+    const items = Object.fromEntries(Object.entries({ ...old, ...bySession }).filter(([, v]) => v));
+    return Object.keys(items).length ? { ...rest, items } : rest;
+  }),
+});
+
+// A new cycle to build on, with the same goal. Its history stays with the original.
+export const copyOfPlan = (plan, newId) => ({
+  ...Object.fromEntries(['goal', 'priorities', 'maxMinutes'].filter((k) => plan[k] !== undefined).map((k) => [k, structuredClone(plan[k])])),
+  id: newId(), name: `${plan.name} (copy)`, sessions: liveSessions(plan).map((s) => ({ ...structuredClone(s), id: newId() })), cycles: [],
 });
 
 // Everything trained in the current cycle: its own sessions plus unplanned workouts since it started.

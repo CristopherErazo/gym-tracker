@@ -24,6 +24,7 @@ const SECTIONS = {
       <li class="c-go"><span><b>Start the next session</b>Its exercises are already in the list. You can still add, skip or change anything while training.</span></li>
       <li><span><b>Any order, any day</b>Tap another session on Today to do it first, or skip it this time. When all are done, the next start begins a new cycle.</span></li>
       <li class="c-rest"><span><b>What's missing</b>Muscle map → “This cycle” → “Still missing” shows what the plan has left.</span></li>
+      <li><span><b>Suggestions</b>Cycle → “Choose a goal” gives every muscle a target and suggests a few changes, with reasons. If you skip or swap something, Today offers to adjust the sessions left.</span></li>
     </ol>
     <p class="small muted">Times come from your own past workouts. Trained without the plan? Open the workout, tap ⋯ and choose the session it counts as.</p>`,
   },

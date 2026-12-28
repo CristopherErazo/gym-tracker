@@ -1,35 +1,33 @@
-// Building cycles.  #plans  all cycles  ·  #plans/<id>  one cycle  ·  #plans/<id>/<sessionId>  one session
+// Building cycles.  #plans  all cycles  ·  #plans/<id>  one cycle  ·  #plans/<id>/<sessionId>  one session  ·  #plans/<id>/goal  see suggest.js
 import { state, save, saveSettings, activePlan, livePlans } from '../store.js';
 import {
   liveSessions, sessionOf, currentCycle, cycleStatus, plannedCoverage, itemFor, itemsFromWorkout, swapItem, withReps,
+  withAdjusted, copyOfPlan,
 } from '../logic/plans.js';
 import { REGION_IDS, regionLabel } from '../logic/muscles.js';
 import { isCardio } from '../logic/cardio.js';
 import { toMs } from '../logic/time.js';
 import { uuid } from '../logic/ids.js';
-import { usePlan, startNewCycle } from '../actions.js';
+import { usePlan, startNewCycle, editPlan } from '../actions.js';
 import { esc, num, fmtDate, openSheet, closeSheet, toast, safely, go } from './common.js';
 import { coverageMap, mapLegend } from './bodymap.js';
 import { openExercisePicker } from './exercise-picker.js';
 import { startDrag, moved } from './drag.js';
 import { sessionLabel, sessionTime, timing } from './cycle.js';
+import { goalCard, renderGoal, openPlanSuggestions } from './suggest.js';
 
 const planHash = (id, sessionId = null) => `#plans/${encodeURIComponent(id)}${sessionId ? `/${encodeURIComponent(sessionId)}` : ''}`;
 const back = (hash, title, extra = '') => `<div class="row" style="margin:8px 0 12px"><a class="btn ghost icon-btn" href="${hash}" aria-label="Back">←</a><h1 class="grow" style="margin:0">${title}</h1>${extra}</div>`;
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const names = (items) => (items || []).map((i) => state.exMap.get(i.exerciseId)?.name).filter(Boolean).join(', ');
 
-// Edits run one after the other on the newest copy of the plan, so quick taps never undo each other.
-let queue = Promise.resolve();
-const editPlan = (id, change) => {
-  queue = queue.then(() => safely(async () => {
-    const plan = structuredClone(state.plans.find((p) => p.id === id));
-    change(plan);
-    await save('plans', plan);
-  }));
-  return queue;
-};
-const editSession = (planId, sessionId, change) => editPlan(planId, (p) => change(sessionOf(p, sessionId)));
+// Editing the exercises of a session ends its one-off adjustment in the current cycle: the newest choice counts.
+const editSession = (planId, sessionId, change) => editPlan(planId, (p) => {
+  const s = sessionOf(p, sessionId);
+  const before = JSON.stringify(s.items);
+  change(s);
+  if (JSON.stringify(s.items) !== before) Object.assign(p, withAdjusted(p, { [sessionId]: null }));
+});
 
 export function renderPlans(root, planId, sessionId) {
   // Saving a field redraws the screen; keep the field the user has moved on to (and what is typed in it).
@@ -39,6 +37,7 @@ export function renderPlans(root, planId, sessionId) {
   const session = plan && liveSessions(plan).find((s) => s.id === sessionId);
   root.onpointerdown = null;
   if (session) renderSession(root, plan, session);
+  else if (plan && sessionId === 'goal') renderGoal(root, plan, back(planHash(plan.id), 'Goal'));
   else if (plan) renderPlan(root, plan);
   else renderList(root);
   const again = keep && root.querySelector(`[data-f="${keep.f}"]${keep.i ? `[data-i="${keep.i}"]` : ''}`);
@@ -86,6 +85,7 @@ function renderPlan(root, plan) {
           <div class="ex-sum">${(s.items || []).length ? `${count(s.items.length, 'exercise')}${sessionTime(s, stats) ? ` · ${sessionTime(s, stats)}` : ''}<br>${esc(names(s.items))}` : 'Empty: tap to add exercises'}</div></div>
         <button class="icon-btn ghost" data-act="session-menu" data-i="${i}" aria-label="Options">⋯</button></div></div>`).join('')}
     <button class="big add-ex" data-act="add">＋ Add session</button>
+    ${goalCard(plan)}
     ${sessions.some((s) => (s.items || []).length) ? `<h2>Sets per muscle in one cycle</h2><div class="card stack">${coverageMap(cov)}${mapLegend()}
       <p class="small muted">${none.length ? `Not trained: ${esc(none.join(', '))}` : 'Every muscle gets some work.'}</p></div>` : ''}`;
 
@@ -105,6 +105,7 @@ function renderPlan(root, plan) {
       case 'open': location.hash = planHash(plan.id, id); break;
       case 'add': openAddSession(plan); break;
       case 'menu': openPlanMenu(plan); break;
+      case 'suggest': openPlanSuggestions(plan.id); break;
       case 'session-menu': openSessionMenu(plan, id); break;
       default:
     }
@@ -142,8 +143,7 @@ function openPlanMenu(plan) {
     }
     if (m === 'stop') { await saveSettings({ activePlanId: null }); toast('You can find it in Settings → Cycles', 4000); }
     if (m === 'copy') {
-      const sessions = liveSessions(plan).map((s) => ({ ...structuredClone(s), id: uuid() }));
-      const copy = await save('plans', { id: uuid(), name: `${plan.name} (copy)`, sessions, cycles: [] });
+      const copy = await save('plans', copyOfPlan(plan, uuid));
       location.hash = planHash(copy.id);
     }
     if (m === 'delete') {
@@ -197,6 +197,7 @@ function renderSession(root, plan, session) {
     <div class="card stack">
       <div><label for="sname">Name</label><input id="sname" data-f="name" value="${esc(session.name)}" autocomplete="off" placeholder="e.g. Legs"></div>
       ${items.length ? `<p><b>${sessionTime(session, stats)}</b> <span class="small muted">${stats.measured ? 'based on your past workouts' : 'rough guess until you have logged more workouts'}, incl. warm-up</span></p>` : ''}
+      ${activePlan()?.id === plan.id && currentCycle(plan)?.items?.[session.id] ? '<p class="small muted">This cycle uses an adjusted version of this session. Changing the exercises here replaces it.</p>' : ''}
     </div>
     ${items.map((it, i) => {
       const ex = state.exMap.get(it.exerciseId);

@@ -46,6 +46,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
       ${e.measure === 'cardio' ? '' : `<div><label>Empty bar or machine weight, <span id="base-unit">${unitOf(e)}</span> (optional; not part of the weight you log)</label><input name="base" inputmode="decimal" placeholder="e.g. 20 for an Olympic bar" value="${e.baseKg > 0 ? fmtNum(toDisplay(e.baseKg, unitOf(e))) : ''}" autocomplete="off"></div>`}
       <div><label>📌 Machine setup, remembered for next time (e.g. seat 4, pin on 3rd hole)</label><input name="notes" value="${esc(e.notes || '')}" autocomplete="off"></div>
       ${exercise ? `<label class="check"><input type="checkbox" name="archived" ${e.archived ? 'checked' : ''}> Archived (hidden from the add list; history is kept)</label>` : ''}
+      ${exercise && e.measure !== 'cardio' ? `<label class="check"><input type="checkbox" name="noSuggest" ${e.noSuggest ? 'checked' : ''}> Never suggest it for a cycle</label>` : ''}
       <button class="go big" type="submit">${exercise ? 'Save' : 'Add exercise'}</button>
     </form>`);
 
@@ -132,6 +133,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
         if (f.mechanic.value) rec.mechanic = f.mechanic.value; else delete rec.mechanic;
         if (f.unilateral.checked) rec.unilateral = true; else if (rec.unilateral) rec.unilateral = false;
       }
+      if (f.noSuggest?.checked) rec.noSuggest = true; else if (rec.noSuggest) rec.noSuggest = false;
       await save('exercises', rec);
       await closeSheet();
       toast(exercise ? 'Saved' : 'Exercise added');

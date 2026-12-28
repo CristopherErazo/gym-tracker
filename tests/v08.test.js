@@ -4,7 +4,7 @@ import {
   cycleStatus, withNewCycle, withSkipped, cycleWorkouts, cycleCoverage, currentCycle, itemFor, itemsFromWorkout, repRangeFor,
   withReps, swapItem, entriesFor, itemText, similarity, sortBySimilarity,
 } from '../js/logic/plans.js';
-import { timingStats, estimateMs, remainingMs, estimateText, median } from '../js/logic/timing.js';
+import { timingStats, estimateMs, remainingMs, estimateText, average } from '../js/logic/timing.js';
 import { previewImport } from '../js/logic/merge.js';
 import { buildExport, parseImport } from '../js/logic/backup.js';
 
@@ -98,7 +98,7 @@ test('similar exercises come first, done ones before new ones', () => {
   assert.deepEqual(sortBySimilarity(list, ex.get('row'), new Set(['row3'])).map((e) => e.id), ['row3', 'row2', 'pull', 'press']);
 });
 
-test('timing: medians from the log, ignoring pauses, cardio and sets added later', () => {
+test('timing: averages from the log, ignoring pauses, cardio and sets added later', () => {
   const s = (exerciseId, min, x = {}) => ({ exerciseId, at: at(min), ...x });
   const w = (d) => ({
     start: at(d), end: at(d + 60), sets: [
@@ -108,10 +108,10 @@ test('timing: medians from the log, ignoring pauses, cardio and sets added later
   });
   const t = timingStats([w(0), w(1000), w(2000), { ...w(3000), deleted: true }, { ...w(4000), end: null }], ex, { restSec: 60 });
   assert.equal(t.measured, true);
-  assert.equal(t.gap, 3 * MIN);
+  assert.equal(t.gap, 2.6 * MIN);
   assert.equal(t.gapOf('row'), 3 * MIN);
   assert.equal(t.gapOf('press'), 2 * MIN);
-  assert.equal(t.gapOf('plank'), 3 * MIN); // one-minute gaps and the 18-minute pause are ignored: falls back to the overall median
+  assert.equal(t.gapOf('plank'), t.gap); // one-minute gaps and the 18-minute pause are ignored: falls back to the overall average
   assert.equal(t.move, 5.5 * MIN);
   assert.equal(t.lead, 5 * MIN); // 15 min to the first set, 10 of them on the treadmill
   assert.equal(t.tail, 2 * MIN);
@@ -126,7 +126,7 @@ test('timing without history uses the rest setting; texts are rounded', () => {
   const t = timingStats([], ex, { restSec: 90 });
   assert.equal(t.measured, false);
   assert.equal(t.gap, 135000);
-  assert.deepEqual([median([]), median([3, 1, 2]), median([1, 2, 3, 4])], [null, 2, 2.5]);
+  assert.deepEqual([average([]), average([3, 1, 2]), average([1, 2, 3, 4])], [null, 2, 2.5]);
   assert.deepEqual([0, 1, 63, 82, 101].map((m) => estimateText(m * MIN)), ['', '~5 min', '~65 min', '~80 min', '~1 h 40']);
 });
 

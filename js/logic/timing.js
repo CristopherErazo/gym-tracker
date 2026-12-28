@@ -1,4 +1,5 @@
-// How long sessions take, measured from the user's own workouts (medians). Calculated, never stored.
+// How long sessions take, measured from the user's own workouts. Calculated, never stored.
+// Averages, not medians: a session is a sum of many steps, and medians leave out the occasional long one, so the sum comes out short.
 // A set's `at` is the moment it was saved, so the time up to the first set already includes doing that set.
 import { isCardio } from './cardio.js';
 import { toMs } from './time.js';
@@ -9,12 +10,7 @@ const NEEDED = { gap: 6, own: 3, move: 4, ends: 2 }; // samples before a measure
 const CARDIO_SEC = 600;
 const ADDED_LATER = MIN; // sets added to a past workout get exactly one minute (see logSet): not a real gap
 
-export function median(list) {
-  if (!list.length) return null;
-  const s = [...list].sort((a, b) => a - b);
-  const m = s.length >> 1;
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-}
+export const average = (list) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : null);
 
 // All in ms: gapOf(exId) between two sets, move = from one exercise to the next, lead = start → first set, tail = last set → end.
 export function timingStats(workouts, exMap, { restSec = 90 } = {}) {
@@ -42,7 +38,7 @@ export function timingStats(workouts, exMap, { restSec = 90 } = {}) {
     if (lead >= 0 && lead <= MAX.lead) leads.push(lead);
     if (tail >= 0 && tail <= MAX.tail) tails.push(tail);
   }
-  const pick = (list, need, fallback) => (list.length >= need ? median(list) : fallback);
+  const pick = (list, need, fallback) => (list.length >= need ? average(list) : fallback);
   const gap = pick(gaps, NEEDED.gap, restSec * 1000 + 45000);
   return {
     gap,
@@ -50,7 +46,7 @@ export function timingStats(workouts, exMap, { restSec = 90 } = {}) {
     move: pick(moves, NEEDED.move, restSec * 1000 + 2 * MIN),
     lead: pick(leads, NEEDED.ends, 8 * MIN),
     tail: pick(tails, NEEDED.ends, 3 * MIN),
-    cardioMs: (exId) => (median(cardio.get(exId) || []) ?? CARDIO_SEC) * 1000,
+    cardioMs: (exId) => (average(cardio.get(exId) || []) ?? CARDIO_SEC) * 1000,
     measured: gaps.length >= NEEDED.gap && moves.length >= NEEDED.move, // false = mostly defaults
   };
 }

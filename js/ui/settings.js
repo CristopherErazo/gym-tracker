@@ -1,15 +1,16 @@
-import { state, saveSettings, applyImport, dataForExport, backups } from '../store.js';
+import { state, saveSettings, applyImport, dataForExport, backups, trainingLog } from '../store.js';
 import { MUSCLES, EXERCISE_TYPES, SCHEMA_VERSION } from '../logic/constants.js';
 import { previewImport, STORES } from '../logic/merge.js';
 import { parseImport } from '../logic/backup.js';
 import { targetIdOf } from '../logic/merges.js';
 import { targetFor } from '../logic/stats.js';
-import { muscleWeightsOf } from '../logic/muscles.js';
+import { muscleWeightsOf, REGIONS, regionLabel } from '../logic/muscles.js';
 import { isCardio } from '../logic/cardio.js';
 import { exerciseMap } from './bodymap.js';
 import { muscleTags } from './muscle-picker.js';
-import { searchExercises } from '../logic/exercises.js';
-import { esc, $, $$, muscleLabel, typeLabel, num, openSheet, closeSheet, toast, safely, fmtDate } from './common.js';
+import { CARDIO } from '../logic/exercises.js';
+import { browseExercises, exerciseUse, mainMuscle, SHOW, ORDER } from '../logic/browse.js';
+import { esc, $, $$, muscleLabel, typeLabel, num, openSheet, closeSheet, toast, safely, fmtDate, agoText } from './common.js';
 import { exportJson, exportCsv } from '../actions.js';
 import { pickFile, shareOrDownload } from '../files.js';
 import { openExerciseForm } from './exercise-form.js';
@@ -195,28 +196,49 @@ async function showBackups() {
 }
 
 // #settings/exercises
-const mgr = { query: '', showArchived: false };
+const NO_FILTER = { query: '', muscle: '', type: '', show: '', archived: false };
+const mgr = { ...NO_FILTER, order: 'name' };
 export function renderExerciseManager(root) {
-  const res = searchExercises(state.exMap, { query: mgr.query, includeArchived: true })
-    .filter((e) => mgr.showArchived || !e.archived);
+  const use = exerciseUse(trainingLog());
+  const res = browseExercises(state.exMap, use, mgr);
+  const filtered = Object.keys(NO_FILTER).some((k) => mgr[k] !== NO_FILTER[k]);
+  const select = (key, label, options) => `<div><label for="mgr-${key}">${label}</label><select id="mgr-${key}" data-mgr="${key}"${mgr[key] && mgr[key] !== 'name' ? ' class="set"' : ''}>${options.map(([v, l]) => `<option value="${v}"${v === mgr[key] ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
+  const useText = (e) => { const u = use.get(e.id); return u && (mgr.order === 'recent' || mgr.order === 'most') ? ` · ${u.count} workout${u.count === 1 ? '' : 's'}, ${agoText(u.last)}` : ''; };
+  const groupOf = (e) => (mgr.order === 'muscle' && !mgr.muscle ? mainMuscle(e) : null);
+  const groupName = (g) => (g === CARDIO ? 'Cardio' : g ? regionLabel(g) : 'No muscle set');
   root.innerHTML = `
     <div class="row" style="margin:8px 0 12px"><a class="btn ghost icon-btn" href="#settings" aria-label="Back">←</a><h1 class="grow" style="margin:0">Exercises</h1>
       <button class="primary" data-act="new">＋ New</button></div>
     <input type="search" id="q" placeholder="Search" value="${esc(mgr.query)}" autocomplete="off">
-    <label class="check"><input type="checkbox" id="arch" ${mgr.showArchived ? 'checked' : ''}> Show archived</label>
+    <div class="mgr-filters">
+      ${select('muscle', 'Muscle', [['', 'All'], ...REGIONS.map((r) => [r.id, r.label]), [CARDIO, 'Cardio']])}
+      ${select('type', 'Equipment', [['', 'All'], ...EXERCISE_TYPES.map((t) => [t, typeLabel(t)])])}
+      ${select('show', 'Show', Object.entries(SHOW))}
+      ${select('order', 'Order by', Object.entries(ORDER))}
+    </div>
+    <label class="check"><input type="checkbox" id="arch" ${mgr.archived ? 'checked' : ''}> Show archived</label>
+    <div class="row mgr-count"><span class="small muted grow" aria-live="polite">${res.length} exercise${res.length === 1 ? '' : 's'}${res.length && mgr.muscle && mgr.muscle !== CARDIO ? ', main muscle first' : ''}</span>
+      ${filtered ? '<button data-act="clear">✕ Clear filters</button>' : ''}</div>
     <p class="hint">Each set counts <b>1</b> for a main muscle, <b>½</b> or <b>¼</b> for the ones that help. Tap an exercise to change it.</p>
     <div class="card" id="list">
-      ${res.map((e) => `<div class="list-item" data-id="${esc(e.id)}"><div class="grow">
+      ${res.map((e, i) => `${groupOf(e) !== null && (!i || groupOf(res[i - 1]) !== groupOf(e)) ? `<h3 class="mgr-group">${esc(groupName(groupOf(e)))}</h3>` : ''}<div class="list-item" data-id="${esc(e.id)}"><div class="grow">
         <div>${esc(e.name)}${e.mergedInto ? ` <span class="tag">merged into ${esc(state.exMap.get(targetIdOf(e.id, state.exMap)).name)}</span>` : e.archived ? ' <span class="tag">archived</span>' : ''}${e.source === 'user' ? ' <span class="tag">yours</span>' : ''}</div>
-        <div class="small muted">${esc(typeLabel(e.type))}${isCardio(e) ? ' · cardio' : ''}${e.notes ? ` · 📌 ${esc(e.notes)}` : ''}</div>
+        <div class="small muted">${esc(typeLabel(e.type))}${isCardio(e) ? ' · cardio' : ''}${useText(e)}${e.notes ? ` · 📌 ${esc(e.notes)}` : ''}</div>
         ${isCardio(e) ? '' : `<div class="ex-muscles">${muscleTags(muscleWeightsOf(e), { one: true })}</div>`}</div>
-        ${isCardio(e) ? '' : exerciseMap(muscleWeightsOf(e), { cls: 'mini' })}</div>`).join('') || '<p class="muted">No match.</p>'}
+        ${isCardio(e) ? '' : exerciseMap(muscleWeightsOf(e), { cls: 'mini' })}</div>`).join('') || '<p class="muted">No exercise fits these filters.</p>'}
     </div>`;
   const q = $('#q', root);
   q.oninput = () => { mgr.query = q.value; renderExerciseManager(root); const n = $('#q', root); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
-  $('#arch', root).onchange = (e) => { mgr.showArchived = e.target.checked; renderExerciseManager(root); };
+  root.onchange = (e) => {
+    const key = e.target.dataset.mgr;
+    if (e.target.id === 'arch') mgr.archived = e.target.checked; else if (key) mgr[key] = e.target.value; else return;
+    const id = e.target.id;
+    renderExerciseManager(root);
+    $(`#${id}`, root).focus({ preventScroll: true });
+  };
   root.onclick = (e) => {
     if (e.target.closest('[data-act="new"]')) { openExerciseForm(); return; }
+    if (e.target.closest('[data-act="clear"]')) { Object.assign(mgr, NO_FILTER); renderExerciseManager(root); return; }
     const id = e.target.closest('[data-id]')?.dataset.id;
     if (id) openExerciseForm({ exercise: state.exMap.get(id) });
   };

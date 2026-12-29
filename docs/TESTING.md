@@ -175,3 +175,10 @@ Before testing a release that changes the data format: **export a backup first**
 
 - [ ] Settings → Manage exercises: every exercise shows its body map and its muscles with 1, ½ or ¼; cardio shows none. Search and "Show archived" stay quick.
 - [ ] Tap one, change a muscle, save: the list shows the change.
+
+## Filter and order the exercise list (v1.1.2)
+
+- [ ] Settings → Manage exercises: Muscle, Equipment and Show can be combined, also with the search; the number of exercises follows. "Clear filters" brings everything back.
+- [ ] A muscle: the exercises where it counts 1 come first, then ½, then ¼.
+- [ ] Order by main muscle shows headings; last done and most done show the number of workouts and when.
+- [ ] Open and save an exercise: the filters are still there.

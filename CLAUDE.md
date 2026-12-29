@@ -22,6 +22,7 @@ The user's in-app notes (developer mode) arrive as a Markdown export: handle the
 - Charts and progress: numbers `js/logic/insights.js`, drawing `js/ui/charts.js`, screen `js/ui/insights.js` (History → Progress; weight and waist in `js/ui/body.js`).
 - Readiness, pain notes, posture check: record formats at the top of `js/logic/wellbeing.js`, cards and sheets `js/ui/wellbeing.js`.
 - Today: `js/ui/today.js` (To do card, muscle card), rows of the muscle list `js/logic/muscleview.js`.
+- Exercise list in Settings: filters and order `js/logic/browse.js`, screen `renderExerciseManager` in `js/ui/settings.js`.
 - Merged exercises: `js/logic/merges.js`. For calculations over the history use `trainingLog()` (`js/store.js`), which reads merged exercises as their target; never save its copies.
 - Changes to the current cycle: exercises done early `js/logic/early.js`, fewer or more sessions `js/logic/refit.js`. Where an exercise was felt: `js/logic/felt.js`. Screens have the same names in `js/ui/`; the bar back to a running workout is `js/ui/backbar.js`.
 - This repository is public: never commit the user's backup, review file or anything taken from them.

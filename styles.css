@@ -511,3 +511,11 @@ button.cyc { flex-direction: column; justify-content: flex-start; gap: .25rem; m
 /* Exercises in Settings: muscles with their share, map beside them */
 .ex-muscles { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .35rem; }
 #list .bodymap.mini { width: 6.2rem; }
+
+.mgr-filters { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .6rem; margin-top: .7rem; }
+.mgr-filters > div { min-width: 0; }
+.mgr-filters select { width: 100%; }
+.mgr-filters select.set { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.mgr-count { min-height: 2.8rem; }
+.mgr-group { margin: 0; padding: 1rem 0 .3rem; color: var(--accent); }
+.mgr-group:first-child { padding-top: 0; }

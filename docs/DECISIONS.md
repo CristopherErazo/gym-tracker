@@ -281,3 +281,9 @@ From the notes export of 2026-12-26 and the user's answers:
 ## v1.1.1: muscles in the exercise list (2026-12-29)
 
 - **Settings → Manage exercises** shows a small body map per exercise and every muscle with its share: 1, ½ or ¼ (user's request). Opening one of the app's own exercises shows its large map straight away instead of behind a tap.
+
+## v1.1.2: filter and order the exercise list (2026-12-29)
+
+- **Filters**: muscle (the 19 regions, or cardio), equipment, and all / done before / never done / created by me; they combine with the search. Choosing a muscle also finds exercises where it only helps, main ones first.
+- **Order**: name, main muscle (with headings), last done, most done (number of workouts).
+- The choices stay while the app is open and are not stored.

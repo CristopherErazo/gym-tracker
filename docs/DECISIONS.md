@@ -262,3 +262,14 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Posture check**: head to the wall in cm, and whether the arms touch it, about once a month. A quiet label on Body, no reminder elsewhere.
 - **Finish summary** has a "💡 How did the app do today?" button in developer mode.
 - **Data**: new optional fields `workout.readiness`, `workout.pains`, `body.measurements.headWallCm`, `body.measurements.armsWall`, setting `askReadiness`; two new columns at the end of the body CSV. `schemaVersion` stays 1, no migration.
+
+## v1.1.0: notes from the test week (2026-12-29)
+
+- **Built**: 10 of the 11 notes in `NOTES-HANDOFF.md`. Today simplified (4cfed8b7) waits for the user's choice between two mock-ups.
+- **Merging exercises**: old sets keep their `exerciseId`; the target is looked up when calculating (`trainingLog()`), and those copies are never saved. Plan items move to the target and keep the original in `mergedFrom`, so a merge can be undone. All records of a merge are saved together or not at all.
+- **Done early**: only exercises added outside the plan count, and only the sets really done. When several sessions plan the exercise, the latest one gives way first. Nothing changes until the user taps. A session left empty is skipped.
+- **Fewer or more sessions**: only this cycle. With a goal the most useful exercises are placed first; without one, the plan's order. The limit is the cycle's own maximum time, or 105 min. The screen shows what is left out and which muscles end up shorter.
+- **Where did you feel it**: strong or some per muscle, plus what stopped the set. The offer to change muscle weights needs 3 of the last 4 answers: often strong → at least ½, often some → at least ¼, a main muscle hardly ever felt → ½, but one main muscle always stays. "Not now" hides it until the next answer.
+- **Cardio** has its own card on top of every workout, before the warm-up.
+- **Reps left** becomes a small badge once chosen; tapping it opens the choices again.
+- **Data**: new optional fields `exercise.mergedInto`, plan item `mergedFrom`, `plan.cycles[].fit`, `workout.exercises[].felt`; `schemaVersion` stays 1, no migration. Export a backup before updating all the same.

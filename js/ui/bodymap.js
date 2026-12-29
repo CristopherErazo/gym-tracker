@@ -15,7 +15,7 @@ function ensureDefs() {
     <g id="bm-body">${paths(false)}</g></defs></svg>`);
 }
 
-// steps: { region: 0–4 }. `tappable` maps carry data-region on every muscle; `selected` outlines one.
+// steps: { region: 0–4, or 'left' | 'part' | 'full' (today's workout) }. `tappable` maps carry data-region on every muscle; `selected` outlines one.
 export function bodyMap(steps, { tappable = false, selected = null, label = 'Body map', cls = '' } = {}) {
   ensureDefs();
   const vars = REGION_IDS.filter((r) => steps[r]).map((r) => `--m-${r}:var(--bm-${steps[r]})`).join(';');
@@ -35,6 +35,14 @@ export function coverageMap(coverage, { title = 'Sets per muscle', ...opts } = {
   const steps = Object.fromEntries(REGION_IDS.map((r) => [r, stepForSets(coverage[r].sets)]));
   return bodyMap(steps, { label: `${title}: ${REGION_IDS.filter((r) => coverage[r].sets > 0).map((r) => `${regionLabel(r)} ${coverage[r].sets}`).join(', ') || 'none'}`, ...opts });
 }
+
+// Today's workout (from workoutProgress): still to do, started, done.
+const STATE = { left: ['left', 'to do'], part: ['part', 'started'], done: ['full', 'done'] };
+export const progressMap = (progress, opts = {}) => {
+  const list = (s) => REGION_IDS.filter((r) => progress[r].state === s).map(regionLabel).join(', ') || 'none';
+  return bodyMap(Object.fromEntries(REGION_IDS.filter((r) => progress[r].state).map((r) => [r, STATE[progress[r].state][0]])), { label: `Today. Done: ${list('done')}. Started: ${list('part')}. To do: ${list('left')}`, ...opts });
+};
+export const progressLegend = () => `<div class="bm-legend">${Object.values(STATE).map(([c, l]) => `<span><i style="background:var(--bm-${c})"></i>${l}</span>`).join('')}</div>`;
 
 export const mapLegend = () => `<div class="bm-legend" aria-label="Sets per muscle">${STEP_LABELS.map((l, i) => `<span><i style="background:var(--bm-${i})"></i>${l}</span>`).join('')}<span class="muted">sets</span></div>`;
 

@@ -431,3 +431,53 @@ a.btn.big { display: flex; }
 .as-line { display: block; width: 100%; min-height: 2.2rem; text-align: left; border: 0; background: transparent; color: var(--muted); font-weight: 500; padding: 0 .3rem; }
 .pain-line { display: flex; width: 100%; min-height: 2.6rem; justify-content: flex-start; text-align: left; margin-bottom: .5rem; font-size: .92rem; }
 html[data-size="xl"] .page-head h1, html[data-size="xxl"] .page-head h1 { font-size: 1.35rem; }
+
+/* v1.1: back to the workout, cardio block, last time next to today, today's muscles, where it was felt */
+:root { --bm-left: #f2b84b; --bm-part: #84b9f3; --bm-full: #1b64be; }
+@media (prefers-color-scheme: dark) { :root { --bm-left: #c98a1b; --bm-part: #1757ac; --bm-full: #6aabf1; } }
+#backbar {
+  position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); z-index: 21; width: 100%; min-height: 3.6rem; height: 3.6rem;
+  border: 0; border-radius: 0; background: var(--ok-btn); color: #fff; justify-content: flex-start; gap: .7rem; padding: 0 1rem; text-align: left; line-height: 1.2;
+}
+#backbar:active { transform: none; }
+#backbar .what { display: block; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#backbar .time { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+#backbar.go-now { box-shadow: inset 0 0 0 3px var(--card); }
+@media (prefers-color-scheme: dark) { #backbar { color: #062b12; } }
+body.has-back #restbar { display: none !important; }
+body.has-back, body.has-back.has-rest { padding-bottom: calc(var(--nav-h) + 3.6rem + env(safe-area-inset-bottom) + .5rem); }
+body.has-back #fab, body.has-back #weighpill, body.has-back.has-rest:not(.rest-big) #fab, body.has-back.has-rest:not(.rest-big) #weighpill { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 4.5rem); }
+
+.block-start.cardio { border-color: var(--accent); color: var(--accent); }
+.card.blk.cardio { border-left-color: var(--accent); }
+.card.blk.cardio .ex-row { margin-top: .5rem; }
+
+.today-map { display: flex; width: 100%; height: auto; padding: .7rem .8rem; text-align: left; gap: .8rem; font-weight: 400; border-radius: var(--radius); }
+.today-map .bodymap.mini { width: 6.2rem; }
+.today-map .grow > * { display: block; }
+.today-map .grow > * + * { margin-top: .2rem; }
+
+.compare { border: 1px solid var(--accent); border-radius: .8rem; padding: .7rem .8rem; }
+.compare table { width: 100%; border-collapse: collapse; margin-top: .4rem; font-variant-numeric: tabular-nums; }
+.compare th, .compare td { padding: .35rem .5rem; text-align: left; vertical-align: baseline; }
+.compare thead th { font-size: .82rem; color: var(--muted); font-weight: 700; }
+.compare thead small { font-weight: 500; margin-left: .35rem; }
+.compare tbody th { color: var(--muted); font-weight: 600; width: 2.4rem; }
+.compare tbody tr { border-top: 1px solid var(--line); }
+.compare td small { color: var(--muted); white-space: nowrap; }
+.compare .now { background: var(--accent-bg); color: var(--accent); font-weight: 800; }
+.compare .why { margin-top: .6rem; font-size: .95rem; }
+.compare .links { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.link { background: transparent; border: 0; padding: 0; min-height: 2.6rem; color: var(--accent); font-size: .92rem; text-decoration: underline; }
+
+.effort .chip { flex-direction: column; gap: 0; line-height: 1.15; }
+.effort .chip small { font-size: .75rem; font-weight: 500; }
+.rir-badge { display: flex; width: fit-content; margin: 0 auto .7rem; min-height: 2.6rem; border-radius: 999px; font-size: .92rem; background: var(--accent-bg); color: var(--accent); border-color: transparent; }
+.felt-btn { margin-bottom: .7rem; height: auto; padding: .5rem 1rem; }
+.chip.felt-2 { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.chip.felt-1 { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
+#felt .bodymap { max-width: 17rem; }
+
+.hint-box .tips { margin-bottom: .6rem; }
+.nudge { border-top: 1px solid var(--line); padding-top: .5rem; }
+.fit-row { padding: .5rem 0; border-bottom: 1px solid var(--line); }

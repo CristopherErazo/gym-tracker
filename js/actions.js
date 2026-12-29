@@ -1,10 +1,11 @@
 // Actions used from more than one screen.
-import { state, dataForExport, setMeta, save, saveSettings, activeWorkout, livePlans } from './store.js';
+import { state, dataForExport, setMeta, save, saveMany, saveSettings, activeWorkout, livePlans } from './store.js';
 import { buildExport } from './logic/backup.js';
 import { setsCsv, bodyCsv } from './logic/csv.js';
 import { isoLocal } from './logic/time.js';
 import { uuid } from './logic/ids.js';
 import { cycleStatus, currentCycle, withNewCycle, withSkipped, withAdjusted, entriesFor } from './logic/plans.js';
+import { mergeInPlan, unmergeInPlan } from './logic/merges.js';
 import { shareOrDownload, stamp } from './files.js';
 import { toast, safely } from './ui/common.js';
 import { APP_VERSION } from './version.js';
@@ -69,6 +70,20 @@ export function editPlan(id, change) {
   }));
   return queue;
 }
+
+// Merge exercise `from` into `to`, or undo it: the exercise and every plan that has it change together. The log is not touched.
+const saveMerge = (id, patch, change) => {
+  const run = queue.then(async () => {
+    const rec = state.exercises.find((r) => r.id === id) || { id, source: 'library' };
+    const plans = state.plans.map((p) => [p, change(p)]).filter(([a, b]) => JSON.stringify(a) !== JSON.stringify(b)).map(([, b]) => b);
+    await saveMany({ exercises: [{ ...rec, ...patch }], plans });
+    return true;
+  });
+  queue = run.catch(() => {});
+  return run;
+};
+export const mergeExercise = (from, to) => saveMerge(from, { archived: true, mergedInto: to }, (p) => mergeInPlan(p, from, to));
+export const unmergeExercise = (id) => saveMerge(id, { archived: false, mergedInto: null }, (p) => unmergeInPlan(p, id));
 
 // Makes this the cycle shown on Today. A cycle used before continues where it was.
 export async function usePlan(plan) {

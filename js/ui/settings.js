@@ -2,6 +2,7 @@ import { state, saveSettings, applyImport, dataForExport, backups } from '../sto
 import { MUSCLES, EXERCISE_TYPES, SCHEMA_VERSION } from '../logic/constants.js';
 import { previewImport, STORES } from '../logic/merge.js';
 import { parseImport } from '../logic/backup.js';
+import { targetIdOf } from '../logic/merges.js';
 import { targetFor } from '../logic/stats.js';
 import { searchExercises } from '../logic/exercises.js';
 import { esc, $, $$, muscleLabel, typeLabel, num, openSheet, closeSheet, toast, safely, fmtDate, mainMusclesText } from './common.js';
@@ -201,7 +202,7 @@ export function renderExerciseManager(root) {
     <label class="check"><input type="checkbox" id="arch" ${mgr.showArchived ? 'checked' : ''}> Show archived</label>
     <div class="card" id="list">
       ${res.map((e) => `<div class="list-item" data-id="${esc(e.id)}"><div class="grow">
-        <div>${esc(e.name)}${e.archived ? ' <span class="tag">archived</span>' : ''}${e.source === 'user' ? ' <span class="tag">yours</span>' : ''}</div>
+        <div>${esc(e.name)}${e.mergedInto ? ` <span class="tag">merged into ${esc(state.exMap.get(targetIdOf(e.id, state.exMap)).name)}</span>` : e.archived ? ' <span class="tag">archived</span>' : ''}${e.source === 'user' ? ' <span class="tag">yours</span>' : ''}</div>
         <div class="small muted">${esc(typeLabel(e.type))} · ${esc(mainMusclesText(e))}${e.notes ? ` · 📌 ${esc(e.notes)}` : ''}</div></div></div>`).join('') || '<p class="muted">No match.</p>'}
     </div>`;
   const q = $('#q', root);

@@ -151,3 +151,19 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Past workout → ⋯: "How I felt" and "Something hurt" work there too.
 - [ ] Body: weight with its average; posture check; edit an entry with a posture check.
 - [ ] Developer mode: finish a workout → "💡 How did the app do today?" saves a note.
+
+## Notes from the test week (v1.1)
+
+- [ ] Export a backup, then update: History, the cycle and its progress are the same as before.
+- [ ] During a workout open another tab: the bar shows the exercise and the rest time; one tap returns to that exact exercise.
+- [ ] After a set choose the reps left: it becomes a badge. Tap the badge to change it.
+- [ ] Workout list: 🏃 Cardio is on top, then the warm-up. Pick a machine and log it. The add-exercise list has a Cardio chip.
+- [ ] Drag exercises to another place in a workout with cardio: the order stays right.
+- [ ] Setup screen: last time and today stand side by side per set; "Use last time" and back again.
+- [ ] Workout list: the muscle map shows done and missing; an extra exercise changes it. Tap it for the list per muscle.
+- [ ] Complete an exercise → "Where did you feel it?": tap muscles for strong, some, off. Next time it shows on the setup screen.
+- [ ] Do an exercise of a later session as an extra: the finish summary and Today offer to take it off there. History stays the same.
+- [ ] Today → fewer or more sessions: the preview shows what is left out; going back to the original number brings it back.
+- [ ] Edit exercise → Merge into…: history and progress are joined, the cycle uses the other exercise. Undo restores both.
+- [ ] A cycle without a goal shows a nudge on Today. "How suggestions work" opens from the goal and from ?.
+- [ ] Dark mode; text size A++; airplane mode.

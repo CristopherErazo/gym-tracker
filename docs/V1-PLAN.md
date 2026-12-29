@@ -1,6 +1,6 @@
 # Road to v1.0: plan and handoff
 
-Status 2026-12-29: **notes from the test week: plan in `NOTES-HANDOFF.md` (not built yet).** Steps 1 (v0.6.0), 2 (v0.7.0), 3 (v0.8.0), 4 (v0.9.0, v0.10.0) and 5 (v0.11.0) built. Step 6 (execution figures): first 6 in v0.12.0, the rest postponed by the user (`STEP6-HANDOFF.md`). Step 7 built: v1.0.0, being tested for a week. Next: the user's notes from that week (`FEEDBACK.md`), then automatic backup.
+Status 2026-12-29: **notes from the test week built in v1.1.0, except the simpler Today screen, which waits for the user's choice of mock-up (`NOTES-HANDOFF.md`).** Steps 1 (v0.6.0), 2 (v0.7.0), 3 (v0.8.0), 4 (v0.9.0, v0.10.0) and 5 (v0.11.0) built. Step 6 (execution figures): first 6 in v0.12.0, the rest postponed by the user (`STEP6-HANDOFF.md`). Step 7 built: v1.0.0, being tested for a week. Next: the user's notes from that week (`FEEDBACK.md`), then automatic backup.
 The user's personal routine analysis (with their data) is NOT in this public repo: they keep it as
 `gym-tracker-v1-review.md` and will attach it, plus their latest backup JSON, when continuing.
 

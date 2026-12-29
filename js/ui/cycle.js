@@ -1,5 +1,5 @@
 // The cycle on Today: what's done, what's next, how long it takes. Building cycles: plans.js.
-import { state, activePlan, activeWorkout, livePlans } from '../store.js';
+import { state, activePlan, activeWorkout, livePlans, trainingLog } from '../store.js';
 import { cycleStatus, currentCycle, liveSessions, plannedCoverage, itemText, withAdjusted } from '../logic/plans.js';
 import { timingStats, estimateMs, estimateText } from '../logic/timing.js';
 import { esc, fmtDate, openSheet, closeSheet, toast, safely } from './common.js';
@@ -7,11 +7,13 @@ import { coverageMap, mapLegend } from './bodymap.js';
 import { startWorkout, startSession, usePlan, skipSession, editPlan } from '../actions.js';
 import { openSessionStyle } from './session-style.js';
 import { partnerOf } from '../logic/supersets.js';
-import { cycleHint, hideCycleHint, openCycleSuggestions } from './suggest.js';
+import { openRefit, canRefit } from './refit.js';
+import { earlyHint, onEarlyClick } from './early.js';
+import { goalNudge, onGoalNudge, cycleHint, hideCycleHint, openCycleSuggestions } from './suggest.js';
 
 const HIDE = 'gt.planCardHidden'; // UI state: the card shown without a cycle was dismissed ('1', or the id of the offered cycle)
 
-export const timing = () => timingStats(state.workouts, state.exMap, { restSec: state.settings.restTimerSec });
+export const timing = () => timingStats(trainingLog(), state.exMap, { restSec: state.settings.restTimerSec });
 export const planOf = (w) => state.plans.find((p) => p.id === w?.planId) || null; // deleted plans too: old workouts keep their label
 
 // "C · Push": the letter is the position in the cycle. Sessions removed from the cycle keep only their name.
@@ -33,7 +35,7 @@ export function ring(done, total) {
 
 // The session to do next: the first one left, or the first of a new cycle when this one is complete.
 function upNext(plan) {
-  const st = cycleStatus(plan, state.workouts);
+  const st = cycleStatus(plan, trainingLog());
   const session = st.next || (st.complete ? liveSessions(plan)[0] : null);
   return { st, session };
 }
@@ -87,7 +89,9 @@ export function cycleCard() {
         <div class="grow"><div>${esc(s.name || 'Session')}${!st.complete && s.id === session?.id ? ' <span class="tag new">Next</span>' : ''}</div>
           <div class="small muted">${is === 'done' ? `Done ${esc(fmtDate(workout.start))}` : is === 'active' ? 'In progress' : is === 'skipped' ? 'Skipped this time' : `${count((s.items || []).length, 'exercise')}${sessionTime(s, stats) ? ` · ${sessionTime(s, stats)}` : ''}${adjusted ? ' · adjusted' : ''}`}</div></div>
         <span class="muted" aria-hidden="true">›</span></div>`).join('')}</div>
-      ${cycleHint(plan)}
+      ${canRefit(plan) ? '<button class="block" data-act="refit">⇄ Fewer or more sessions this cycle</button>' : ''}
+      ${earlyHint(plan) || cycleHint(plan)}
+      ${goalNudge(plan)}
     </div>`;
 }
 
@@ -95,7 +99,9 @@ export function cycleCard() {
 export function onCycleClick(e, redraw) {
   const b = e.target.closest('[data-act]');
   const plan = activePlan();
+  if (onEarlyClick(e, redraw) || onGoalNudge(e, plan, redraw)) return true;
   switch (b?.dataset.act) {
+    case 'refit': openRefit(plan.id); return true;
     case 'plans': location.hash = '#plans'; return true;
     case 'edit-plan': location.hash = `#plans/${encodeURIComponent(plan.id)}`; return true;
     case 'plan-hide': localStorage.setItem(HIDE, b.dataset.plan); toast('You can find it in Settings → Cycles', 4000); redraw(); return true;
@@ -109,7 +115,7 @@ export function onCycleClick(e, redraw) {
 
 // One session: exercises, muscles, time; start, skip or edit it.
 function openSession(plan, sessionId) {
-  const st = cycleStatus(plan, state.workouts);
+  const st = cycleStatus(plan, trainingLog());
   const row = st.rows.find((r) => r.session.id === sessionId);
   if (!row) return;
   const { session, state: is, workout, adjusted } = row;

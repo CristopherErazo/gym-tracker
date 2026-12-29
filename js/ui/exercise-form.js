@@ -4,18 +4,22 @@ import { state, save } from '../store.js';
 import { EXERCISE_TYPES } from '../logic/constants.js';
 import { uuid } from '../logic/ids.js';
 import { isPerHand, unitOf, toDisplay, fromDisplay, fmtNum, defaultStep } from '../logic/units.js';
+import { CARDIO } from '../logic/exercises.js';
 import { hasWeights, muscleWeightsOf, groupsFromWeights, regionsAt, sameWeights, weightsFromGroups } from '../logic/muscles.js';
 import { PATTERNS, MECHANICS, suggestFromName } from '../logic/knowledge.js';
 import { FIGURES } from '../logic/figures.js';
 import { muscleChips, tapMuscle } from './muscle-picker.js';
+import { mergeSection, onMergeClick } from './merge.js';
 import { esc, typeLabel, mainMusclesText, num, openSheet, closeSheet, toast, safely, $, $$ } from './common.js';
 
 const options = (labels, selected) => `<option value="">Not set</option>${Object.entries(labels).map(([k, v]) => `<option value="${k}" ${selected === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}`;
 
 export function openExerciseForm({ exercise = null, presetMuscle = '', suggestion = null, onSaved = null } = {}) {
   const isLib = exercise?.source === 'library';
-  const e = exercise || { name: '', type: 'machine', primaryMuscles: presetMuscle ? [presetMuscle] : [], secondaryMuscles: [], notes: '' };
-  const preset = weightsFromGroups(presetMuscle ? [presetMuscle] : []);
+  const cardio = presetMuscle === CARDIO;
+  const groups = presetMuscle && !cardio ? [presetMuscle] : [];
+  const e = exercise || { name: '', type: 'machine', primaryMuscles: groups, secondaryMuscles: [], notes: '', ...(cardio ? { measure: 'cardio' } : {}) };
+  const preset = weightsFromGroups(groups);
   let weights = { ...(suggestion?.muscleWeights || (exercise ? muscleWeightsOf(e) : preset)) };
   let musclesTouched = false; // once the user edits the muscles, typing a name no longer changes them
   const move = { pattern: e.pattern || suggestion?.pattern, mechanic: e.mechanic || suggestion?.mechanic, unilateral: e.unilateral ?? suggestion?.unilateral };
@@ -50,9 +54,10 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
         <option value="">Automatic (from the name)</option><option value="none" ${e.figure === 'none' ? 'selected' : ''}>None</option>
         ${Object.entries(FIGURES).map(([id, f]) => `<option value="${id}" ${e.figure === id ? 'selected' : ''}>${esc(f.label)}</option>`).join('')}</select></div>`}
       <div><label>📌 Machine setup, remembered for next time (e.g. seat 4, pin on 3rd hole)</label><input name="notes" value="${esc(e.notes || '')}" autocomplete="off"></div>
-      ${exercise ? `<label class="check"><input type="checkbox" name="archived" ${e.archived ? 'checked' : ''}> Archived (hidden from the add list; history is kept)</label>` : ''}
+      ${exercise && !e.mergedInto ? `<label class="check"><input type="checkbox" name="archived" ${e.archived ? 'checked' : ''}> Archived (hidden from the add list; history is kept)</label>` : ''}
       ${exercise && e.measure !== 'cardio' ? `<label class="check"><input type="checkbox" name="noSuggest" ${e.noSuggest ? 'checked' : ''}> Never suggest it for a cycle</label>` : ''}
       <button class="go big" type="submit">${exercise ? 'Save' : 'Add exercise'}</button>
+      ${exercise ? mergeSection(e) : ''}
     </form>`);
 
   const libraryWeights = isLib ? state.library.find((x) => x.id === e.id)?.muscleWeights : null;
@@ -73,6 +78,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
   };
 
   sheet.onclick = (ev) => {
+    if (exercise && onMergeClick(ev, e)) return;
     if (tapMuscle(ev, weights)) { musclesTouched = true; drawMuscles(); return; }
     if (ev.target.closest('[data-x="reset-muscles"]')) { weights = { ...libraryWeights }; musclesTouched = true; drawMuscles(); return; }
     const c = ev.target.closest('.chip');
@@ -114,7 +120,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
       let rec;
       if (isLib) {
         const prev = state.exercises.find((x) => x.id === e.id) || { id: e.id, source: 'library' };
-        rec = { ...prev, notes: f.notes.value.trim(), archived: f.archived.checked, unit: picked('unit')[0] || 'kg' };
+        rec = { ...prev, notes: f.notes.value.trim(), archived: f.archived ? f.archived.checked : !!e.archived, unit: picked('unit')[0] || 'kg' };
         if (f.perSide.checked !== isPerHand(e) || 'perSide' in prev) rec.perSide = f.perSide.checked;
         setKg(rec);
         if (musclesTouched) {
@@ -133,7 +139,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
           primaryMuscles: e.primaryMuscles,
           secondaryMuscles: e.secondaryMuscles || [],
           notes: f.notes.value.trim(),
-          archived: exercise ? f.archived.checked : false,
+          archived: exercise ? (f.archived ? f.archived.checked : !!e.archived) : false,
           unit: picked('unit')[0] || 'kg',
         };
         delete rec.createdAt;

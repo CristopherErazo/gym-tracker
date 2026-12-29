@@ -1,4 +1,4 @@
-import { state, activeWorkout, activePlan } from '../store.js';
+import { state, activeWorkout, activePlan, trainingLog } from '../store.js';
 import { MUSCLES } from '../logic/constants.js';
 import { REGION_IDS, regionLabel } from '../logic/muscles.js';
 import { setsBetween, regionCoverage, stepForSets } from '../logic/coverage.js';
@@ -10,6 +10,7 @@ import { weekStart, formatDuration } from '../logic/time.js';
 import { esc, muscleLabel, agoText, fmtDate, toast } from './common.js';
 import { cycleCard, onCycleClick, startButtons, onStartClick, ring } from './cycle.js';
 import { openHelp } from './help.js';
+import { workoutHash } from './backbar.js';
 import { needsTagReview } from '../logic/knowledge.js';
 
 const LATER = 'gt.tagsLater'; // UI state: the user hid the muscle-tag card (it stays reachable in Settings)
@@ -26,9 +27,9 @@ function mapData(now, ws) {
   const periods = [...(plan ? [['cycle', 'This cycle']] : []), ['7d', plan ? '7 days' : 'Last 7 days'], ['week', 'This week']];
   const stored = localStorage.getItem(PERIOD);
   const period = periods.some(([v]) => v === stored) ? stored : periods[0][0];
-  if (period === 'cycle') return { period, periods, ...cycleCoverage(plan, state.workouts, state.exMap) };
+  if (period === 'cycle') return { period, periods, ...cycleCoverage(plan, trainingLog(), state.exMap) };
   const from = period === 'week' ? ws.getTime() : now.getTime() - 7 * 86400000;
-  return { period, periods, done: regionCoverage(setsBetween(state.workouts, from, now.getTime()), state.exMap) };
+  return { period, periods, done: regionCoverage(setsBetween(trainingLog(), from, now.getTime()), state.exMap) };
 }
 
 // Body map of sets per muscle, with details for the tapped one.
@@ -74,8 +75,8 @@ function pill(st, sets, target) {
 export function renderToday(root) {
   const now = new Date();
   const s = state.settings;
-  const totals = weeklyMuscleSets(state.workouts, state.exMap, { now, weekStartsOn: s.weekStartsOn });
-  const last = lastTrained(state.workouts, state.exMap, { now });
+  const totals = weeklyMuscleSets(trainingLog(), state.exMap, { now, weekStartsOn: s.weekStartsOn });
+  const last = lastTrained(trainingLog(), state.exMap, { now });
   const ws = weekStart(now, s.weekStartsOn);
   const we = new Date(ws); we.setDate(we.getDate() + 6);
   const active = activeWorkout();
@@ -93,7 +94,7 @@ export function renderToday(root) {
     </div>`, st, met: st === 'met' };
   });
   const metCount = rows.filter((r) => r.met).length;
-  const anyData = state.workouts.some((w) => !w.deleted && (w.sets || []).length);
+  const anyData = trainingLog().some((w) => !w.deleted && (w.sets || []).length);
 
   const toReview = localStorage.getItem(LATER) ? 0 : needsTagReview(state.exMap).length;
 
@@ -134,7 +135,7 @@ export function renderToday(root) {
     }
     const a = e.target.closest('[data-act]')?.dataset.act;
     if (onStartClick(e) || onCycleClick(e, () => renderToday(root))) return;
-    if (a === 'resume') location.hash = '#workout';
+    if (a === 'resume') location.hash = workoutHash();
     if (a === 'help') openHelp('start');
     if (a === 'legend') openHelp('today');
     if (a === 'tags') location.hash = '#settings/tags';

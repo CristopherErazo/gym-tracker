@@ -14,6 +14,7 @@ import { renderPlans } from './ui/plans.js';
 import { renderTagReview } from './ui/tag-review.js';
 import { openHelp, helpSeen } from './ui/help.js';
 import { renderNotes, updateFab, initFab } from './ui/feedback.js';
+import { updateBackBar, initBackBar } from './ui/backbar.js';
 import { updateWeighPill, initWeighPill } from './ui/weighin.js';
 
 let waitingWorker = null;
@@ -41,6 +42,7 @@ export function route() {
   };
   applyTextSize();
   updateFab();
+  updateBackBar(); // before the screen: it decides whether the rest bar is needed
   (screens[tab] || screens.today)();
   const active = activeWorkout();
   setWakeLock(tab === 'workout' && (!arg || arg === 'now') && !!active && state.settings.keepScreenOn);
@@ -122,6 +124,7 @@ async function main() {
   initTimer(() => state.settings || {});
   initFab();
   initWeighPill();
+  initBackBar();
   $('#banners').addEventListener('click', (e) => {
     const a = e.target.closest('[data-banner]')?.dataset.banner;
     if (a === 'export') safely(exportJson);
@@ -142,7 +145,7 @@ async function main() {
     return;
   }
   setAfterSheetClose(rerender);
-  store.onChange(() => { if (!sheetOpen()) rerender(); else { updateNav(); renderBanners(); } updateWeighPill(); });
+  store.onChange(() => { if (!sheetOpen()) rerender(); else { updateNav(); renderBanners(); updateBackBar(); } updateWeighPill(); });
   route();
   if (!helpSeen() && !state.workouts.length) openHelp('start');
   registerSW();

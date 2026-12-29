@@ -1,5 +1,5 @@
 // History → Progress: sets per week or cycle, progress per exercise, pain noted. All calculated from the log.
-import { state, activePlan } from '../store.js';
+import { state, activePlan, trainingLog } from '../store.js';
 import { trendOf, trendsByExercise, weeksUntil, setsInWeek, setsInCycle } from '../logic/insights.js';
 import { painSummary, painText, PAIN_LEVELS } from '../logic/wellbeing.js';
 import { REGIONS, regionLabel } from '../logic/muscles.js';
@@ -28,7 +28,7 @@ function volumeCard() {
   const plan = activePlan();
   const cycles = (plan?.cycles || []).slice(-8);
   const by = cycles.length ? ui.by || 'week' : 'week';
-  const ws = state.workouts;
+  const ws = trainingLog();
   const n = (x) => `${fmtNum(x)} set${x === 1 ? '' : 's'}`;
   const bars = by === 'cycle'
     ? cycles.map((c) => { const y = setsInCycle(plan, c, ws, state.exMap, ui.region); return { y, name: `C${c.n}`, value: n(y), text: `cycle ${c.n}, since ${day(c.start)}` }; })
@@ -50,7 +50,7 @@ function exerciseRow({ ex, trend: t }) {
 }
 
 function painCard() {
-  const rows = painSummary(state.workouts);
+  const rows = painSummary(trainingLog());
   if (!rows.length) return '';
   return `<h2>Pain noted, last 90 days</h2><div class="card">
       ${rows.map((r) => `<div class="list-item" style="cursor:default"><div class="grow"><div>🩹 ${esc(painText(r))}</div>
@@ -61,7 +61,7 @@ function painCard() {
 
 export function renderProgress(root, exId) {
   if (exId && state.exMap.has(exId)) { renderExercise(root, state.exMap.get(exId)); return; }
-  const rows = trendsByExercise(state.workouts, state.exMap);
+  const rows = trendsByExercise(trainingLog(), state.exMap);
   const shown = ui.all ? rows : rows.slice(0, FEW);
   root.innerHTML = `<div class="page-head"><h1>History</h1></div>${historyTabs('progress')}
     ${rows.length ? `${volumeCard()}
@@ -82,7 +82,7 @@ export function renderProgress(root, exId) {
 }
 
 function renderExercise(root, ex) {
-  const t = trendOf(ex, state.workouts);
+  const t = trendOf(ex, trainingLog());
   const pts = t.points;
   const tile = (label, value) => `<div><span class="small muted">${label}</span><b>${esc(value)}</b></div>`;
   root.innerHTML = `<div class="page-head"><a class="btn ghost icon-btn" href="#history/progress" aria-label="Back">←</a><h1>${esc(ex.name)}</h1></div>

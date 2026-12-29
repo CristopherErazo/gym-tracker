@@ -1,5 +1,5 @@
 // Building cycles.  #plans  all cycles  ·  #plans/<id>  one cycle  ·  #plans/<id>/<sessionId>  one session  ·  #plans/<id>/goal  see suggest.js
-import { state, save, saveSettings, activePlan, livePlans } from '../store.js';
+import { state, save, saveSettings, activePlan, livePlans, trainingLog } from '../store.js';
 import {
   liveSessions, sessionOf, currentCycle, cycleStatus, plannedCoverage, itemFor, itemsFromWorkout, swapItem, withReps,
   withAdjusted, copyOfPlan,
@@ -17,6 +17,7 @@ import { sessionLabel, sessionTime, timing } from './cycle.js';
 import { tidy, pairUp, unpair, moveItem } from '../logic/supersets.js';
 import { pairIdeas } from '../logic/styles.js';
 import { supersetTag, supersetButton, openPairPicker } from './superset.js';
+import { openHelp } from './help.js';
 import { goalCard, renderGoal, openPlanSuggestions } from './suggest.js';
 
 const planHash = (id, sessionId = null) => `#plans/${encodeURIComponent(id)}${sessionId ? `/${encodeURIComponent(sessionId)}` : ''}`;
@@ -109,6 +110,7 @@ function renderPlan(root, plan) {
       case 'open': location.hash = planHash(plan.id, id); break;
       case 'add': openAddSession(plan); break;
       case 'menu': openPlanMenu(plan); break;
+      case 'how-picked': openHelp('picked'); break;
       case 'suggest': openPlanSuggestions(plan.id); break;
       case 'session-menu': openSessionMenu(plan, id); break;
       default:
@@ -139,7 +141,7 @@ function openPlanMenu(plan) {
     <button class="block" data-m="copy">⧉ Make a copy</button>
     <button class="block danger" data-m="delete">Delete cycle</button>`, (m) => safely(async () => {
     if (m === 'restart') {
-      const st = cycleStatus(plan, state.workouts);
+      const st = cycleStatus(plan, trainingLog());
       const left = st.total - st.done - st.skipped;
       if (left && !confirm(`${count(left, 'session')} of cycle ${st.n} ${left === 1 ? 'is' : 'are'} not done. Start a new cycle anyway?`)) return;
       await startNewCycle(plan);
@@ -179,7 +181,7 @@ function openSessionMenu(plan, sessionId) {
 
 // New session: empty, or a copy of a past workout.
 function openAddSession(plan) {
-  const past = state.workouts.filter((w) => !w.deleted && w.end).sort((a, b) => toMs(b.start) - toMs(a.start))
+  const past = trainingLog().filter((w) => !w.deleted && w.end).sort((a, b) => toMs(b.start) - toMs(a.start))
     .map((w) => ({ w, items: itemsFromWorkout(w, state.exMap) })).filter((x) => x.items.length).slice(0, 12);
   menuSheet('Add session', `<button class="primary block" data-m="">＋ Empty session</button>
     ${past.length ? `<div><label>Or copy a past workout</label>${past.map(({ w, items }) => `<div class="list-item" data-m="${esc(w.id)}"><div class="grow"><div>${esc(fmtDate(w.start))} · ${count(items.length, 'exercise')}</div>

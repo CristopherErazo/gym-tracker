@@ -1,14 +1,17 @@
 // "How it works" guide. Opens on first launch and from the ? buttons.
 import { openSheet, closeSheet, $ } from './common.js';
+import { PRIORITIES } from '../logic/goals.js';
 
 const SEEN = 'gt.helpSeen';
+
+const range = (p) => `${PRIORITIES[p].min}–${PRIORITIES[p].max}`;
 
 const SECTIONS = {
   start: {
     title: 'Getting started',
     html: `<ol class="steps">
       <li><span><b>Tap “Start workout”</b>when you arrive at the gym (on Today).</span></li>
-      <li class="c-warn"><span><b>Warm-up (optional)</b>Tap “🔥 Start warm-up”, then “Finish” when done. Add muscles or a note if you like. “🧘 Stretching” works the same at the end.</span></li>
+      <li class="c-warn"><span><b>Warm-up (optional)</b>“🏃 Start with cardio” logs the treadmill or bike. Then tap “🔥 Start warm-up”, and “Finish” when done. Add muscles or a note if you like. “🧘 Stretching” works the same at the end.</span></li>
       <li><span><b>Add an exercise</b>Search by name or tap a muscle. Missing one? “New exercise” takes 15 seconds.</span></li>
       <li><span><b>Setup</b>Write the 📌 machine setup (seat, pads…), choose weight, reps and number of sets (4 by default), tap “Start sets”.</span></li>
       <li class="c-go"><span><b>Do a set, tap the big green “Done”</b>The same weight and reps are used for the next set.</span></li>
@@ -26,18 +29,31 @@ const SECTIONS = {
       <li class="c-rest"><span><b>What's missing</b>Muscle map → “This cycle” → “Still missing” shows what the plan has left.</span></li>
       <li><span><b>Suggestions</b>Cycle → “Choose a goal” gives every muscle a target and suggests a few changes, with reasons. If you skip or swap something, Today offers to adjust the sessions left.</span></li>
       <li><span><b>Shorter or longer today</b>Say how much time you have. A short session uses supersets and moves what doesn't fit to later sessions; a long one adds what the cycle is short of.</span></li>
+      <li><span><b>Fewer or more sessions</b>Can't do all sessions this time? “Fewer or more sessions this cycle” puts the most useful work in the ones you can do and shows what is left out. You can change it again at any time.</span></li>
+      <li><span><b>Done early</b>Did an exercise of a later session today? The app offers to take it off there.</span></li>
       <li><span><b>Supersets</b>⋯ on an exercise → “Superset with…”. The app switches between the two and starts the rest after both.</span></li>
     </ol>
     <p class="small muted">Times come from your own past workouts. Trained without the plan? Open the workout, tap ⋯ and choose the session it counts as.</p>`,
   },
+  picked: {
+    title: 'How exercises are picked',
+    html: `<p><b>The app never changes your plan by itself.</b> Your sessions hold the exercises that you (or the file you imported) put there. Suggestions only come when you ask, and you tick the ones you want.</p>
+    <p><b>1. Targets.</b> Your goal gives each muscle a number of sets per cycle: main goal ${range('focus')}, normal ${range('normal')}, light ${range('light')}. A set counts 1 for the main muscles of an exercise and ½ or ¼ for the ones that help. Without a goal there are no targets, so nothing is suggested.</p>
+    <p><b>2. What makes a plan better.</b> The app tries small changes (a set more or less, add, remove, swap) and keeps those that help most against:</p>
+    <ul class="tips"><li>muscles below their target; your main goal weighs most</li><li>a muscle trained in only one session</li><li>too many sets for one muscle in one session (more than about 10)</li><li>hard work for the same muscle in sessions that follow each other</li><li>sessions over your time limit</li><li>two exercises in a session that do almost the same</li></ul>
+    <p><b>3. As little change as possible.</b> Every change has a price, so a good plan stays as it is. Exercises you have done before are preferred, and those for your main goal are the last to go. Each suggestion shows its reason.</p>
+    <p><b>Fewer sessions this cycle:</b> the sets that still help your goal most get a place first, until the time is full. The rest is listed as left out.</p>
+    <p class="small muted">It doesn't look at how you slept, at pain, or at which exercise is “best” for a muscle. Goal and priorities: Today → ✎ on the cycle → Goal.</p>`,
+  },
   log: {
     title: 'During an exercise',
     html: `<ol class="steps">
-      <li><span><b>Setup (once)</b>The blue box shows what you did last time. 📌 Machine setup is remembered for next time. Choose weight, reps and sets.</span></li>
-      <li><span><b>💡 Suggestion</b>Weight and reps are filled in from your past workouts, with the reason. One tap goes back to last time's values. Own weight step: ✎ Edit exercise. Turn it off in Settings → Workout.</span></li>
+      <li><span><b>Setup (once)</b>The table shows last time next to today, set by set, and the plan above it. 📌 Machine setup is remembered for next time. Choose weight, reps and sets.</span></li>
+      <li><span><b>💡 Suggestion</b>Weight and reps are filled in from your past workouts, with the reason. “Use last time” goes back to those values. Own weight step: ✎ Edit exercise. Turn it off in Settings → Workout.</span></li>
       <li><span><b>▶ How to do it</b>Shows the movement with short tips. Not every exercise has one yet. Wrong one? Choose another in ✎ Edit exercise.</span></li>
       <li class="c-go"><span><b>Sets</b>The screen shows the next set (e.g. “Set 2 of 4”), dots for your progress and a big green Done button.</span></li>
       <li class="c-rest"><span><b>Rest</b>Big countdown. −15 / +15 / Skip if you need. Tap how many more reps you could have done (optional).</span></li>
+      <li><span><b>💪 Where did you feel it?</b>After an exercise, tap the muscles you felt and what stopped you, e.g. grip. If it keeps differing from what the exercise is meant for, the app offers to adjust its muscles. Optional.</span></li>
       <li class="c-warn"><span><b>Need to change something?</b>Open “Change weight / reps” (e.g. heavier, or fewer reps). Tap a finished set to fix it.</span></li>
     </ol>
     <p class="small muted">Weight: dumbbells per hand (2 × 20 kg → 20); other exercises can be set to per hand in ✎ Edit exercise. Drag ⠿ to reorder the list. Machines can show kg or lb: use the kg | lb switch. Assisted machines: enter the assistance; less assistance = stronger. 📌 Machine setup is remembered; 📝 Note for today is only for this workout.</p>`,

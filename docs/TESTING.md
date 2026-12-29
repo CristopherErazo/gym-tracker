@@ -170,3 +170,8 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Today → To do: opens and closes; the number goes down when something is done or hidden. The backup reminder is in it, and still a banner on other tabs.
 - [ ] Today → Muscles: map beside the list, most missing first; This cycle, 7 days, This week change both. Tap a muscle on the map or in the list; "Show all muscles" has the weekly list and when each was last trained.
 - [ ] Dark mode; text size A++; airplane mode.
+
+## Muscles in the exercise list (v1.1.1)
+
+- [ ] Settings → Manage exercises: every exercise shows its body map and its muscles with 1, ½ or ¼; cardio shows none. Search and "Show archived" stay quick.
+- [ ] Tap one, change a muscle, save: the list shows the change.

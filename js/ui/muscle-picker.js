@@ -20,5 +20,5 @@ export function tapMuscle(ev, weights) {
   return true;
 }
 
-// Read-only version: colored tags, strongest first.
-export const muscleTags = (weights) => LEVELS.flatMap((l) => regionsAt(weights, l).map((id) => `<span class="tag m-${LEVEL[l][0]}">${esc(regionLabel(id))}${l < 1 ? ` ${LEVEL[l][1]}` : ''}</span>`)).join(' ');
+// Read-only version: colored tags, strongest first. `one`: also write the 1 of the main muscles.
+export const muscleTags = (weights, { one = false } = {}) => LEVELS.flatMap((l) => regionsAt(weights, l).map((id) => `<span class="tag m-${LEVEL[l][0]}">${esc(regionLabel(id))}${l < 1 ? ` ${LEVEL[l][1]}` : one ? ' 1' : ''}</span>`)).join(' ');

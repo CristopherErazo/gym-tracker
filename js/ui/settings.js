@@ -4,8 +4,12 @@ import { previewImport, STORES } from '../logic/merge.js';
 import { parseImport } from '../logic/backup.js';
 import { targetIdOf } from '../logic/merges.js';
 import { targetFor } from '../logic/stats.js';
+import { muscleWeightsOf } from '../logic/muscles.js';
+import { isCardio } from '../logic/cardio.js';
+import { exerciseMap } from './bodymap.js';
+import { muscleTags } from './muscle-picker.js';
 import { searchExercises } from '../logic/exercises.js';
-import { esc, $, $$, muscleLabel, typeLabel, num, openSheet, closeSheet, toast, safely, fmtDate, mainMusclesText } from './common.js';
+import { esc, $, $$, muscleLabel, typeLabel, num, openSheet, closeSheet, toast, safely, fmtDate } from './common.js';
 import { exportJson, exportCsv } from '../actions.js';
 import { pickFile, shareOrDownload } from '../files.js';
 import { openExerciseForm } from './exercise-form.js';
@@ -200,10 +204,13 @@ export function renderExerciseManager(root) {
       <button class="primary" data-act="new">＋ New</button></div>
     <input type="search" id="q" placeholder="Search" value="${esc(mgr.query)}" autocomplete="off">
     <label class="check"><input type="checkbox" id="arch" ${mgr.showArchived ? 'checked' : ''}> Show archived</label>
+    <p class="hint">Each set counts <b>1</b> for a main muscle, <b>½</b> or <b>¼</b> for the ones that help. Tap an exercise to change it.</p>
     <div class="card" id="list">
       ${res.map((e) => `<div class="list-item" data-id="${esc(e.id)}"><div class="grow">
         <div>${esc(e.name)}${e.mergedInto ? ` <span class="tag">merged into ${esc(state.exMap.get(targetIdOf(e.id, state.exMap)).name)}</span>` : e.archived ? ' <span class="tag">archived</span>' : ''}${e.source === 'user' ? ' <span class="tag">yours</span>' : ''}</div>
-        <div class="small muted">${esc(typeLabel(e.type))} · ${esc(mainMusclesText(e))}${e.notes ? ` · 📌 ${esc(e.notes)}` : ''}</div></div></div>`).join('') || '<p class="muted">No match.</p>'}
+        <div class="small muted">${esc(typeLabel(e.type))}${isCardio(e) ? ' · cardio' : ''}${e.notes ? ` · 📌 ${esc(e.notes)}` : ''}</div>
+        ${isCardio(e) ? '' : `<div class="ex-muscles">${muscleTags(muscleWeightsOf(e), { one: true })}</div>`}</div>
+        ${isCardio(e) ? '' : exerciseMap(muscleWeightsOf(e), { cls: 'mini' })}</div>`).join('') || '<p class="muted">No match.</p>'}
     </div>`;
   const q = $('#q', root);
   q.oninput = () => { mgr.query = q.value; renderExerciseManager(root); const n = $('#q', root); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };

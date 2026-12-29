@@ -44,7 +44,7 @@ export function openExerciseForm({ exercise = null, presetMuscle = '', suggestio
           <div><label>Kind</label><select name="mechanic">${options(MECHANICS, move.mechanic)}</select></div>
         </div>
       </details>`}
-      ${isLib && e.measure !== 'cardio' ? `<details><summary class="muted">Muscles: ${esc(mainMusclesText(e))}</summary><div id="muscles" style="margin-top:8px">${muscleChips(weights)}</div>
+      ${isLib && e.measure !== 'cardio' ? `<details open><summary class="muted">Muscles: ${esc(mainMusclesText(e))}</summary><div id="muscles" style="margin-top:8px">${muscleChips(weights)}</div>
         <button type="button" class="block" data-x="reset-muscles">Reset to the library's muscles</button></details>` : ''}
       <label class="check"><input type="checkbox" name="perSide" ${isPerHand(e) ? 'checked' : ''}> Weight is per hand / per side (dumbbells, plates on each side, two-stack cable fly…)</label>
       <div><label>Weight unit (what the machine or dumbbells are labeled in)</label><div class="chips">${['kg', 'lb'].map((u) => chip('unit', u, (e.unit === 'lb' ? 'lb' : 'kg') === u, u)).join('')}</div></div>

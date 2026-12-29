@@ -507,3 +507,7 @@ button.cyc { flex-direction: column; justify-content: flex-start; gap: .25rem; m
 .st-plan .bar > span { background: var(--accent); }
 #mapcard .bm-detail { min-height: 2.8rem; }
 .bm-list.with-last { grid-template-columns: auto 1fr auto auto; }
+
+/* Exercises in Settings: muscles with their share, map beside them */
+.ex-muscles { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .35rem; }
+#list .bodymap.mini { width: 6.2rem; }

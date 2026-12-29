@@ -277,3 +277,7 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Cardio** has its own card on top of every workout, before the warm-up.
 - **Reps left** becomes a small badge once chosen; tapping it opens the choices again.
 - **Data**: new optional fields `exercise.mergedInto`, plan item `mergedFrom`, `plan.cycles[].fit`, `workout.exercises[].felt`; `schemaVersion` stays 1, no migration. Export a backup before updating all the same.
+
+## v1.1.1: muscles in the exercise list (2026-12-29)
+
+- **Settings → Manage exercises** shows a small body map per exercise and every muscle with its share: 1, ½ or ¼ (user's request). Opening one of the app's own exercises shows its large map straight away instead of behind a tap.

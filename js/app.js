@@ -7,6 +7,7 @@ import { exportJson, backupDue } from './actions.js';
 import { renderToday } from './ui/today.js';
 import { renderWorkout } from './ui/workout.js';
 import { renderHistory } from './ui/history.js';
+import { renderProgress } from './ui/insights.js';
 import { renderBody } from './ui/body.js';
 import { renderSettings, renderExerciseManager } from './ui/settings.js';
 import { renderPlans } from './ui/plans.js';
@@ -34,7 +35,7 @@ export function route() {
     today: () => renderToday(view),
     workout: () => renderWorkout(view, arg, arg2),
     plans: () => renderPlans(view, arg, arg2),
-    history: () => renderHistory(view),
+    history: () => (arg === 'progress' ? renderProgress(view, arg2) : renderHistory(view)),
     body: () => renderBody(view),
     settings: () => (arg === 'exercises' ? renderExerciseManager(view) : arg === 'tags' ? renderTagReview(view) : arg === 'notes' ? renderNotes(view) : renderSettings(view)),
   };

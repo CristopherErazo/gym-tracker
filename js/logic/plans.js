@@ -79,11 +79,12 @@ export const copyOfPlan = (plan, newId) => ({
   id: newId(), name: `${plan.name} (copy)`, sessions: liveSessions(plan).map((s) => ({ ...structuredClone(s), id: newId() })), cycles: [],
 });
 
-// Everything trained in the current cycle: its own sessions plus unplanned workouts since it started.
-export function cycleWorkouts(plan, workouts) {
-  const c = currentCycle(plan);
+// Everything trained in a cycle (default: the current one): its own sessions plus unplanned workouts from its start to the next one's.
+export function cycleWorkouts(plan, workouts, c = currentCycle(plan)) {
   if (!c) return [];
-  return workouts.filter((w) => !w.deleted && (inCycle(w, plan, c) || (w.planId !== plan.id && toMs(w.start) >= toMs(c.start))));
+  const next = plan.cycles[plan.cycles.findIndex((x) => x.n === c.n) + 1];
+  const during = (w) => toMs(w.start) >= toMs(c.start) && (!next || toMs(w.start) < toMs(next.start));
+  return workouts.filter((w) => !w.deleted && (inCycle(w, plan, c) || (w.planId !== plan.id && during(w))));
 }
 
 // Planned items as sets, so that regionCoverage() can count them.

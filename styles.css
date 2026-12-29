@@ -395,3 +395,39 @@ a.btn.big { display: flex; }
 .tips li { margin: .3rem 0; }
 .fig-muscles { display: flex; gap: .8rem; align-items: center; }
 .fig-btn { min-height: var(--tap); padding: 0 .8rem; color: var(--accent); font-weight: 700; }
+
+/* v1.0: charts, readiness, pain */
+.chart { margin: 0; }
+.chart svg { display: block; width: 100%; max-width: 30rem; margin: 0 auto; touch-action: pan-y; }
+.chart text { font-size: .72rem; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart .num { fill: var(--text); font-weight: 700; font-size: .8rem; }
+.chart path { fill: none; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .line, .spark path { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.chart .dot { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.chart .dot.raw { fill: var(--muted); stroke: none; opacity: .75; }
+.chart .cross { stroke: var(--muted); stroke-width: 1; opacity: .5; }
+.chart .sel { fill: none; stroke: var(--text); stroke-width: 2; }
+.chart .bar-mark { fill: var(--accent); opacity: .55; }
+.chart .bar-mark.on { opacity: 1; }
+.chart .hit { fill: transparent; cursor: pointer; }
+.ch-read { min-height: 1.6rem; font-size: .92rem; color: var(--muted); }
+.ch-read b { color: var(--text); font-size: 1.05rem; }
+.ch-legend { display: flex; gap: 1rem; justify-content: center; font-size: .82rem; color: var(--muted); }
+.ch-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.ch-legend i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--muted); }
+.ch-legend i.avg { width: 1.1rem; height: 2px; border-radius: 1px; background: var(--accent); }
+.spark { width: 3.6rem; height: 1.45rem; flex: none; }
+.spark circle { fill: var(--accent); }
+.ins-val { text-align: right; min-width: 4.4rem; font-variant-numeric: tabular-nums; }
+.tiles { display: flex; gap: .6rem; }
+.tiles > div { flex: 1; min-width: 0; }
+.tiles b { display: block; font-size: 1.15rem; }
+.ready-row { display: grid; grid-template-columns: 5.2rem 1fr; gap: .3rem; align-items: center; }
+.ready-row .seg { gap: .3rem; }
+.ready-row .seg button { min-height: 2.8rem; font-size: .92rem; padding: 0; white-space: nowrap; }
+#ready .icon-btn { min-height: 2.4rem; }
+#pain .bodymap { max-width: 17rem; margin-top: .6rem; }
+.as-line { display: block; width: 100%; min-height: 2.2rem; text-align: left; border: 0; background: transparent; color: var(--muted); font-weight: 500; padding: 0 .3rem; }
+.pain-line { display: flex; width: 100%; min-height: 2.6rem; justify-content: flex-start; text-align: left; margin-bottom: .5rem; font-size: .92rem; }
+html[data-size="xl"] .page-head h1, html[data-size="xxl"] .page-head h1 { font-size: 1.35rem; }

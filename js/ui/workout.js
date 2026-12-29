@@ -24,6 +24,9 @@ import { muscleWeightsOf } from '../logic/muscles.js';
 import { regionCoverage } from '../logic/coverage.js';
 import { exerciseMap, coverageMap, mapLegend } from './bodymap.js';
 import { figureButton, openFigure } from './figure.js';
+import { readinessCard, onReadinessClick, openReadiness, painTags, openPain } from './wellbeing.js';
+import { openNoteSheet } from './feedback.js';
+import { lastPain, painText, levelText } from '../logic/wellbeing.js';
 import { muscleTags } from './muscle-picker.js';
 import { openHelp, TIPS } from './help.js';
 import { startRest, stopRest, addRest, unlockAudio, onRestTick, getRest } from '../timer.js';
@@ -169,6 +172,8 @@ function renderOverview(root, w) {
       <button class="icon-btn" data-act="details" aria-label="Workout notes and details">⋯</button>
     </div>
     ${planLine(w, list)}
+    ${readinessCard(w)}
+    ${painTags(w)}
     ${w.notes ? `<div class="card small" data-act="details">📝 ${esc(w.notes)}</div>` : ''}
     ${past && workoutMap(w) ? `<div class="card stack">${workoutMap(w)}</div>` : ''}
     ${blockCard(w, 'warmup')}
@@ -205,6 +210,9 @@ function renderOverview(root, w) {
     if (handle) startDrag(ev, handle, root, (from, to) => { w.exercises = tidy(moved(entries(w), from, to)); persist(w); });
   };
   root.onclick = (ev) => {
+    if (onReadinessClick(ev, w, { persist, redraw: () => renderOverview(root, w) })) return;
+    const pain = ev.target.closest('[data-pain]')?.dataset.pain;
+    if (pain) { openPain(w, persist, { id: pain }); return; }
     const exId = ev.target.closest('[data-ex]')?.dataset.ex;
     const act = ev.target.closest('[data-act]')?.dataset.act;
     const kind = ev.target.closest('[data-kind]')?.dataset.kind;
@@ -327,6 +335,7 @@ function openExerciseMenu(w, exId) {
       ${supersetButton(list, exId)}
       <button class="block" data-m="setup">📌 Machine setup (remembered)</button>
       <button class="block" data-m="note">📝 Note for today only</button>
+      <button class="block" data-m="pain">🩹 Something hurts</button>
       <button class="block" data-m="edit">✎ Edit exercise (name, muscles, kg/lb, setup)</button>
       <button class="block danger" data-m="remove">Remove from workout</button>
     </div>`);
@@ -339,6 +348,7 @@ function openExerciseMenu(w, exId) {
     if (m === 'pair') openPairPicker(list, exId, (id) => { w.exercises = pairUp(entries(w), exId, id, uuid()); persist(w); });
     if (m === 'unpair') { w.exercises = unpair(entries(w), exId); persist(w); }
     if (m === 'note') editEntryNote(w, exId);
+    if (m === 'pain') openPain(w, persist, { exerciseId: exId });
     if (m === 'setup') editSetupNote(w, exId);
     if (m === 'edit') openExerciseForm({ exercise: state.exMap.get(exId) });
     if (m === 'remove') removeExercise(w, exId);
@@ -398,9 +408,10 @@ function planText(w, exId) {
 
 function lastTimeBox(w, exId, ex) {
   const prev = previousSets(state.workouts, exId, { excludeWorkoutId: w.id, before: w.end ? toMs(w.start) : null });
+  const hurt = lastPain(state.workouts, exId, w.id).map((p) => `<br>🩹 Last time: ${esc(painText(p))}, ${levelText(p)}${p.note ? ` (${esc(p.note)})` : ''}`).join('');
   if (!prev.length) return `<div class="last">${planText(w, exId)}${isCardio(ex) ? 'First time. Write what the machine shows at the end.' : 'First time doing this one. Pick a weight you can lift with good form.'}</div>`;
   const effort = effortText(prev.filter((s) => !s.warmup).pop());
-  return `<div class="last">${planText(w, exId)}Last time (${esc(fmtDate(prev[0].at, { day: 'numeric', month: 'short' }))}): <b>${esc(formatSetsShort(prev, fmtOpts(ex)))}</b>${unitHint(ex)}${effort ? ` · last set ${esc(effort)}` : ''}</div>`;
+  return `<div class="last">${planText(w, exId)}Last time (${esc(fmtDate(prev[0].at, { day: 'numeric', month: 'short' }))}): <b>${esc(formatSetsShort(prev, fmtOpts(ex)))}</b>${unitHint(ex)}${effort ? ` · last set ${esc(effort)}` : ''}${w.end ? '' : hurt}</div>`;
 }
 
 // The suggestion on the setup screen: the reason, and one tap to go back to last time's values.
@@ -475,6 +486,7 @@ function renderFocus(root, w, exId) {
         <div class="stepper"><button data-step="target:-1" aria-label="Fewer sets">−</button><input data-field="target" inputmode="numeric" value="${d.target}" aria-label="Sets planned"><button data-step="target:1" aria-label="More sets">+</button></div></div>
       <button class="block" data-act="setup">📌 Machine setup (remembered for next time)</button>
       <button class="block" data-act="note">📝 Note for today only</button>
+      <button class="block" data-act="pain">🩹 Something hurts</button>
     </div></details>`;
 
   let body;
@@ -741,6 +753,7 @@ async function onFocusClick(ev, root, w, exId) {
     case 'help': openHelp('log'); break;
     case 'muscles': openMuscles(ex); break;
     case 'figure': openFigure(ex); break;
+    case 'pain': openPain(w, persist, { exerciseId: exId }); break;
     case 'start-sets': {
       readInputs(root, w, exId);
       const patch = {};
@@ -897,10 +910,12 @@ function openMuscles(ex) {
       <div>${muscleTags(weights)}</div>
       <p class="hint"><b>½</b> and <b>¼</b>: muscles that help. They count as half or a quarter of a set on the muscle map.</p>
       ${figureButton(ex, 'block')}
+      ${state.workouts.some((w) => !w.deleted && w.end && (w.sets || []).some((s) => s.exerciseId === ex.id && !s.warmup)) ? '<button class="block" data-x="progress">📈 Progress</button>' : ''}
       <button class="block" data-x="edit">✎ Edit exercise</button></div>`);
   sheet.onclick = async (e) => {
     const x = e.target.closest('[data-act="figure"]') ? 'figure' : e.target.closest('[data-x]')?.dataset.x;
     if (!x) return;
+    if (x === 'progress') { go(`#history/progress/${ex.id}`); return; }
     await closeSheet();
     if (x === 'figure') openFigure(ex);
     if (x === 'edit') openExerciseForm({ exercise: ex });
@@ -1034,20 +1049,26 @@ function openDetails(w) {
       </div>
       ${sessionSelect(w)}
       <p class="muted small">Changing the times doesn't move the sets' own timestamps.</p>
+      <div class="grid2"><button class="block" data-x="ready">😴 How I felt</button><button class="block" data-x="pain">🩹 Something hurt</button></div>
       <button class="primary big" id="save">Save</button>
       <button class="block danger" id="del">Delete workout</button>
     </div>`);
-  sheet.onclick = (e) => { if (e.target.closest('[data-x="close"]')) closeSheet(); };
-  $('#save', sheet).onclick = async () => {
+  sheet.onclick = async (e) => {
+    const x = e.target.closest('[data-x]')?.dataset.x;
+    if (x === 'close') closeSheet();
+    if ((x === 'ready' || x === 'pain') && await store()) { if (x === 'ready') openReadiness(w, persist); else openPain(w, persist); }
+  };
+  const store = async () => {
     w.notes = $('#notes', sheet).value.trim();
     const st = fromLocalInput($('#start', sheet).value);
     if (st) w.start = isoLocal(st);
     if (past) { const en = fromLocalInput($('#end', sheet).value); if (en) w.end = isoLocal(en); }
-    if (w.end && toMs(w.end) < toMs(w.start)) { toast('End is before start'); return; }
+    if (w.end && toMs(w.end) < toMs(w.start)) { toast('End is before start'); return false; }
     if ($('#session', sheet)) linkSession(w, $('#session', sheet).value);
     await closeSheet();
-    persist(w);
+    return persist(w);
   };
+  $('#save', sheet).onclick = store;
   $('#del', sheet).onclick = async () => {
     if (!confirm(`Delete this workout with ${(w.sets || []).length} sets? This can't be undone (unless you import a backup).`)) return;
     w.deleted = true;
@@ -1101,6 +1122,8 @@ async function finishWorkout(w) {
       <tr><td>Muscles</td><td>${esc(musclesText(s2.muscles)) || '—'}</td></tr>
       ${wentUpRow(w)}
     </table>
+    ${state.settings.devMode ? '<button class="block" id="devnote" style="margin-top:14px">💡 How did the app do today?</button>' : ''}
     <button class="primary big" id="ok" style="margin-top:14px">OK</button>`);
   $('#ok').onclick = () => closeSheet();
+  if ($('#devnote')) $('#devnote').onclick = () => openNoteSheet();
 }

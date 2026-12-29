@@ -8,7 +8,10 @@ import { feltSuggestion, feltText, nextFelt } from '../js/logic/felt.js';
 import { workoutProgress } from '../js/logic/coverage.js';
 import { combineExercises, searchExercises } from '../js/logic/exercises.js';
 import { cycleStatus, currentCycle, withSkipped } from '../js/logic/plans.js';
-import { previousSets } from '../js/logic/stats.js';
+import { previousSets, weeklyMuscleSets } from '../js/logic/stats.js';
+import { cycleRows, weekRows, isMissing, groupBy, lastPerRegion } from '../js/logic/muscleview.js';
+import { REGION_IDS } from '../js/logic/muscles.js';
+import { MUSCLES } from '../js/logic/constants.js';
 import { suggestNext } from '../js/logic/progress.js';
 import { trendOf } from '../js/logic/insights.js';
 import { timingStats } from '../js/logic/timing.js';
@@ -237,4 +240,29 @@ test('cardio as a filter in the exercise list', () => {
   const found = searchExercises(ex, { muscle: 'cardio' });
   assert.ok(found.length >= 4 && found.every((e) => e.measure === 'cardio'));
   assert.ok(searchExercises(ex, { query: 'cardio' }).length >= 4);
+});
+
+/* ---------- Muscles on Today ---------- */
+
+test('muscle list: most missing first, per cycle and per week', () => {
+  const none = Object.fromEntries(REGION_IDS.map((r) => [r, { sets: 0, by: [] }]));
+  const cov = { done: { ...none, lats: { sets: 7 }, quads: { sets: 9 } }, planned: { ...none, lats: { sets: 8 }, quads: { sets: 8 }, glutes: { sets: 5.5 }, abs: { sets: 0.5 } } };
+  const rows = cycleRows(cov, {});
+  assert.deepEqual(rows.filter(isMissing).map((r) => [r.id, r.missing]), [['glutes', 5.5], ['lats', 1]]);
+  assert.equal(rows.length, 19);
+  const now = new Date('2026-12-29T12:00:00Z');
+  const totals = Object.fromEntries(MUSCLES.map((m) => [m, m === 'chest' ? 8 : m === 'lats' ? 3 : 0]));
+  const last = Object.fromEntries(MUSCLES.map((m) => [m, m === 'lats' ? now - 3600000 : null]));
+  const week = weekRows(totals, last, () => 8, now);
+  assert.deepEqual([week.at(-1).id, week.at(-1).status, week.at(-2).id, week.at(-2).status], ['chest', 'met', 'lats', 'recent']);
+});
+
+test('muscle list: which exercises, and when last trained as a main muscle', () => {
+  const at = (d) => `2026-12-${d}T10:00:00Z`;
+  const sets = [{ exerciseId: id('triceps-pushdown'), at: at(20) }, { exerciseId: id('triceps-pushdown'), at: at(22), warmup: true }, { exerciseId: id('db-curl'), at: at(21) }];
+  const last = lastPerRegion([{ id: 'a', sets }, { id: 'b', deleted: true, sets: [{ exerciseId: id('db-curl'), at: at(25) }] }], ex, { now: new Date(at(28)) });
+  assert.deepEqual([last.triceps, last.biceps, last.quads], [Date.parse(at(20)), Date.parse(at(21)), null]);
+  assert.deepEqual(groupBy(sets, ex, 'triceps'), [{ exerciseId: id('triceps-pushdown'), sets: 1 }]);
+  const count = (from) => weeklyMuscleSets([{ id: 'a', sets }], ex, { now: new Date(at(28)), from: Date.parse(from) });
+  assert.deepEqual([count(at(21)).triceps, count(at(21)).biceps, count(at(19)).triceps], [0, 1, 1]);
 });

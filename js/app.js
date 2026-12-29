@@ -3,7 +3,7 @@ import { state, activeWorkout } from './store.js';
 import { initTimer, onRestTick } from './timer.js';
 import { setWakeLock } from './wakelock.js';
 import { $, $$, esc, closeSheet, sheetOpen, safely, setAfterSheetClose } from './ui/common.js';
-import { exportJson, backupDue } from './actions.js';
+import { exportJson, backupDue, backupText } from './actions.js';
 import { renderToday } from './ui/today.js';
 import { renderWorkout } from './ui/workout.js';
 import { renderHistory } from './ui/history.js';
@@ -71,14 +71,14 @@ function updateNav() {
   $('#nav a[data-tab="workout"]').classList.toggle('live', !!activeWorkout());
 }
 
+const screenOf = (tab) => (['workout', 'plans', 'history', 'body', 'settings'].includes(tab) ? tab : 'today'); // unknown addresses show Today
+
 function renderBanners() {
   const out = [];
   if (state.readOnly) out.push(`<div class="banner danger"><span class="grow">${esc(state.readOnlyReason)}</span></div>`);
   if (waitingWorker) out.push(`<div class="banner info"><span class="grow">New version available.</span><button class="primary" data-banner="update">Tap to reload</button></div>`);
-  if (!state.readOnly && backupDue()) {
-    const last = state.meta.lastExportAt;
-    const txt = last ? `Last backup ${Math.floor((Date.now() - new Date(last)) / 86400000)} days ago.` : 'No backup yet.';
-    out.push(`<div class="banner warn"><span class="grow">${txt} Your data lives only on this phone.</span><button data-banner="export">Export</button></div>`);
+  if (!state.readOnly && backupDue() && screenOf(parseRoute().tab) !== 'today') { // Today has it in its To do card
+    out.push(`<div class="banner warn"><span class="grow">${backupText()} Your data lives only on this phone.</span><button data-banner="export">Export</button></div>`);
   }
   // Chrome's "Desktop site" mode makes a phone pretend to be a 980px-wide screen: everything looks tiny
   // and text size can't help. Touch screen + very wide layout = almost certainly that mode.

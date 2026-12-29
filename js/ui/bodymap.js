@@ -15,12 +15,13 @@ function ensureDefs() {
     <g id="bm-body">${paths(false)}</g></defs></svg>`);
 }
 
-// steps: { region: 0–4, or 'left' | 'part' | 'full' (today's workout) }. `tappable` maps carry data-region on every muscle; `selected` outlines one.
+// steps: { region: 0–4, or 'left' | 'part' | 'full' (today's workout) }. `tappable` maps carry data-region on every muscle; `selected` outlines one, or a list.
 export function bodyMap(steps, { tappable = false, selected = null, label = 'Body map', cls = '' } = {}) {
   ensureDefs();
+  const sel = [selected || []].flat();
   const vars = REGION_IDS.filter((r) => steps[r]).map((r) => `--m-${r}:var(--bm-${steps[r]})`).join(';');
-  return `<svg class="bodymap ${cls}" viewBox="${VIEW_BOX}" role="img" aria-label="${esc(label)}" style="${vars}"${selected ? ` data-sel="${selected}"` : ''}>${tappable
-    ? paths(true).replaceAll(`data-region="${selected}"`, `data-region="${selected}" class="sel"`) : '<use href="#bm-body"/>'}</svg>`;
+  return `<svg class="bodymap ${cls}" viewBox="${VIEW_BOX}" role="img" aria-label="${esc(label)}" style="${vars}"${sel.length ? ` data-sel="${sel.join(' ')}"` : ''}>${tappable
+    ? sel.reduce((html, r) => html.replaceAll(`data-region="${r}"`, `data-region="${r}" class="sel"`), paths(true)) : '<use href="#bm-body"/>'}</svg>`;
 }
 
 // Muscles of one exercise: main dark, helpers lighter.

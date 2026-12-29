@@ -265,7 +265,11 @@ From the notes export of 2026-12-26 and the user's answers:
 
 ## v1.1.0: notes from the test week (2026-12-29)
 
-- **Built**: 10 of the 11 notes in `NOTES-HANDOFF.md`. Today simplified (4cfed8b7) waits for the user's choice between two mock-ups.
+- **Built**: all 11 notes in `NOTES-HANDOFF.md`, in one pull request (user's choice).
+- **Today, simplified**: from two mock-ups the user chose the list beside the map, with a bigger map and a smaller list. Order: cycle card with the next session and Start, one folded "To do" card, one muscle card.
+- **To do** holds the backup reminder (on the other tabs it stays a banner), exercises done early, a cycle that ends short, no goal, muscles to check, and building a cycle. Messages about updates stay banners.
+- **Muscle card**: one period switch for map and list. The cycle is compared with its plan (19 regions, helping muscles count), 7 days and the week with the weekly targets (13 groups, main muscles only, as decided on 2026-12-19). The short list has the 6 muscles that miss most, in whole sets; "Show all muscles" has every exact number. The "Done so far / Still missing" switch is gone: the list shows what is missing, and a tapped muscle shows what is coming up.
+- **Sessions of the cycle** are letters in a row; details, skip and undo open with a tap. Shorter or longer, without the plan, and fewer or more sessions are behind "Other ways to train today".
 - **Merging exercises**: old sets keep their `exerciseId`; the target is looked up when calculating (`trainingLog()`), and those copies are never saved. Plan items move to the target and keep the original in `mergedFrom`, so a merge can be undone. All records of a merge are saved together or not at all.
 - **Done early**: only exercises added outside the plan count, and only the sets really done. When several sessions plan the exercise, the latest one gives way first. Nothing changes until the user taps. A session left empty is skipped.
 - **Fewer or more sessions**: only this cycle. With a goal the most useful exercises are placed first; without one, the plan's order. The limit is the cycle's own maximum time, or 105 min. The screen shows what is left out and which muscles end up shorter.

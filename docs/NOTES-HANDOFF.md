@@ -1,9 +1,7 @@
 # Handoff: notes from the v1.0.0 test (export of 2026-12-29, 11 notes)
 
-Status: **built in v1.1.0, except item 9** (Today, simplified [4cfed8b7]): the user has been sent two mock-ups and chooses first.
-Both have the cycle card on top, one "To do" card, and one muscle card with a single period switch, most missing first.
-A: large map with the list under it, including days since. B: small map beside the list, shorter.
-Handled notes: b7d5be99, 8c9c8092, 03b0941d, 9bb73971, d548e9ca, 826135a7, 675ad628, 1b729e2b, 25637a1d, 8751afff.
+Status: **built in v1.1.0, all 11 notes.** Details in `DECISIONS.md`.
+Handled notes: b7d5be99, 8c9c8092, 03b0941d, 9bb73971, d548e9ca, 826135a7, 675ad628, 1b729e2b, 25637a1d, 8751afff, 4cfed8b7.
 The user attaches their notes export and latest backup; never commit either (public repo).
 
 Facts found in the user's backup (no personal data copied here):

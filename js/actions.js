@@ -93,6 +93,8 @@ export async function usePlan(plan) {
 export const startNewCycle = (plan) => save('plans', withNewCycle(plan, isoLocal()));
 export const skipSession = (plan, sessionId, on) => save('plans', withSkipped(plan, sessionId, on));
 
+// "No backup yet." (shown when backupDue)
+export const backupText = () => (state.meta.lastExportAt ? `Last backup ${Math.floor((Date.now() - new Date(state.meta.lastExportAt)) / 86400000)} days ago.` : 'No backup yet.');
 export const backupDue = () => {
   const hasData = state.workouts.some((w) => !w.deleted) || state.body.some((b) => !b.deleted);
   if (!hasData) return false;

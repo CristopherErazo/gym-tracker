@@ -60,15 +60,17 @@ const SECTIONS = {
   },
   today: {
     title: 'The Today screen',
-    html: `<p><b>Muscle map:</b> the darker a muscle, the more sets it got. Tap one to see which exercises trained it. Helping muscles count ½ or ¼ here.</p>
-    <p><b>This week:</b> each muscle group shows how many <b>working sets</b> it got this week (Monday–Sunday), out of your weekly target.</p>
+    html: `<p><b>Cycle:</b> the next session and its start button. Tap a letter to see that session, start it or skip it. “Other ways to train today”: shorter or longer, without the plan, fewer or more sessions.</p>
+    <p><b>📋 To do:</b> everything that waits for you, e.g. a backup or a suggestion for the cycle. Tap to open it.</p>
+    <p><b>Muscles:</b> the darker a muscle, the more sets it got. The list beside it starts with what is missing most: compared with the plan for “This cycle”, with your weekly targets for “7 days” and “This week”. Tap a muscle for its exercises. “Show all muscles” has every number and when you last trained it.</p>
+    <p><b>Colors</b> in the weekly list:</p>
     <div class="legend">
       <div><span class="pill met">✓ Done</span><span>Weekly target reached.</span></div>
       <div><span class="pill recent">Resting</span><span>Trained in the last 48 hours. Let it recover.</span></div>
       <div><span class="pill behind">5 to go</span><span>Trained this week but below target.</span></div>
       <div><span class="pill none">Not yet</span><span>No sets this week. Good candidate for today!</span></div>
     </div>
-    <p class="small muted">In this list only an exercise's main muscles count. Warm-up sets don't count. Change targets in Settings.</p>`,
+    <p class="small muted">In the weekly list only an exercise's main muscles count; on the map helping muscles count ½ or ¼. Warm-up sets don't count. Change targets in Settings.</p>`,
   },
   extras: {
     title: 'Rest timer, warm-up, reps left',

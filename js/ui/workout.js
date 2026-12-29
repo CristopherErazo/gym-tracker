@@ -285,7 +285,7 @@ function openProgressMap(w) {
         <div class="small muted">${p[sel].by.map((b) => `${esc(exName(b.exerciseId))} ${fmtNum(b.done)}/${fmtNum(b.planned)}`).join(' · ')}</div>` : '<b>Tap a muscle to see its exercises</b>'}</div>`;
   const sheet = openSheet(`<div class="sheet-head"><h3 class="grow">Muscles of this workout</h3><button class="ghost icon-btn" data-x="close" aria-label="Close">✕</button></div>
     <div class="stack"><div id="pmap">${body()}</div><div class="bm-list">${list.map(row).join('')}</div>
-      <p class="hint">Sets done of today's list, with everything you added. Helping muscles count ½ or ¼ set. What the whole cycle is missing: Today → Muscle map.</p></div>`);
+      <p class="hint">Sets done of today's list, with everything you added. Helping muscles count ½ or ¼ set. What the whole cycle is missing: Today → Muscles.</p></div>`);
   sheet.onclick = (e) => {
     if (e.target.closest('[data-x="close"]')) { closeSheet(); return; }
     if (!e.target.closest('.bodymap')) return;

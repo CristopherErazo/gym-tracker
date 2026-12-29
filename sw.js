@@ -43,7 +43,7 @@ const FILES = [
   'js/logic/merge.js',
   'js/logic/merges.js',
   'js/logic/migrate.js',
-  'js/logic/muscles.js',
+  'js/logic/muscles.js', 'js/logic/muscleview.js',
   'js/logic/optimizer.js',
   'js/logic/plans.js',
   'js/logic/progress.js',

@@ -3,7 +3,7 @@ import { state, activeWorkout } from './store.js';
 import { initTimer, onRestTick } from './timer.js';
 import { setWakeLock } from './wakelock.js';
 import { $, $$, esc, closeSheet, sheetOpen, safely, setAfterSheetClose } from './ui/common.js';
-import { exportJson, backupDue } from './actions.js';
+import { exportJson, backupDue, backupText } from './actions.js';
 import { renderToday } from './ui/today.js';
 import { renderWorkout } from './ui/workout.js';
 import { renderHistory } from './ui/history.js';
@@ -14,6 +14,7 @@ import { renderPlans } from './ui/plans.js';
 import { renderTagReview } from './ui/tag-review.js';
 import { openHelp, helpSeen } from './ui/help.js';
 import { renderNotes, updateFab, initFab } from './ui/feedback.js';
+import { updateBackBar, initBackBar } from './ui/backbar.js';
 import { updateWeighPill, initWeighPill } from './ui/weighin.js';
 
 let waitingWorker = null;
@@ -41,6 +42,7 @@ export function route() {
   };
   applyTextSize();
   updateFab();
+  updateBackBar(); // before the screen: it decides whether the rest bar is needed
   (screens[tab] || screens.today)();
   const active = activeWorkout();
   setWakeLock(tab === 'workout' && (!arg || arg === 'now') && !!active && state.settings.keepScreenOn);
@@ -69,14 +71,14 @@ function updateNav() {
   $('#nav a[data-tab="workout"]').classList.toggle('live', !!activeWorkout());
 }
 
+const screenOf = (tab) => (['workout', 'plans', 'history', 'body', 'settings'].includes(tab) ? tab : 'today'); // unknown addresses show Today
+
 function renderBanners() {
   const out = [];
   if (state.readOnly) out.push(`<div class="banner danger"><span class="grow">${esc(state.readOnlyReason)}</span></div>`);
   if (waitingWorker) out.push(`<div class="banner info"><span class="grow">New version available.</span><button class="primary" data-banner="update">Tap to reload</button></div>`);
-  if (!state.readOnly && backupDue()) {
-    const last = state.meta.lastExportAt;
-    const txt = last ? `Last backup ${Math.floor((Date.now() - new Date(last)) / 86400000)} days ago.` : 'No backup yet.';
-    out.push(`<div class="banner warn"><span class="grow">${txt} Your data lives only on this phone.</span><button data-banner="export">Export</button></div>`);
+  if (!state.readOnly && backupDue() && screenOf(parseRoute().tab) !== 'today') { // Today has it in its To do card
+    out.push(`<div class="banner warn"><span class="grow">${backupText()} Your data lives only on this phone.</span><button data-banner="export">Export</button></div>`);
   }
   // Chrome's "Desktop site" mode makes a phone pretend to be a 980px-wide screen: everything looks tiny
   // and text size can't help. Touch screen + very wide layout = almost certainly that mode.
@@ -122,6 +124,7 @@ async function main() {
   initTimer(() => state.settings || {});
   initFab();
   initWeighPill();
+  initBackBar();
   $('#banners').addEventListener('click', (e) => {
     const a = e.target.closest('[data-banner]')?.dataset.banner;
     if (a === 'export') safely(exportJson);
@@ -142,7 +145,7 @@ async function main() {
     return;
   }
   setAfterSheetClose(rerender);
-  store.onChange(() => { if (!sheetOpen()) rerender(); else { updateNav(); renderBanners(); } updateWeighPill(); });
+  store.onChange(() => { if (!sheetOpen()) rerender(); else { updateNav(); renderBanners(); updateBackBar(); } updateWeighPill(); });
   route();
   if (!helpSeen() && !state.workouts.length) openHelp('start');
   registerSW();

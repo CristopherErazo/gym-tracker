@@ -1,4 +1,4 @@
-import { state } from '../store.js';
+import { state, trainingLog } from '../store.js';
 import { workoutSummary } from '../logic/stats.js';
 import { toMs, formatDuration } from '../logic/time.js';
 import { planOf, sessionLabel } from './cycle.js';
@@ -6,7 +6,7 @@ import { historyTabs, onHistoryTab } from './insights.js';
 import { esc, fmtDate, fmtTime, musclesText } from './common.js';
 
 export function renderHistory(root) {
-  const ws = state.workouts.filter((w) => !w.deleted).sort((a, b) => toMs(b.start) - toMs(a.start));
+  const ws = trainingLog().filter((w) => !w.deleted).sort((a, b) => toMs(b.start) - toMs(a.start));
   root.innerHTML = `<div class="page-head"><h1>History</h1></div>${historyTabs('')}
     ${ws.length ? '<p class="small muted" style="margin:0 .3rem .6rem">Tap a workout to see or change it.</p>' : ''}
     ${ws.length ? ws.map((w) => {

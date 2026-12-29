@@ -1,5 +1,5 @@
 // "How much time do you have today?": a planned session, shorter or longer, this time only.
-import { state, livePlans } from '../store.js';
+import { state, livePlans, trainingLog } from '../store.js';
 import { cycleStatus, currentCycle, withNewCycle } from '../logic/plans.js';
 import { planStyle, TODAY_OPTIONS, SHORT, LONG } from '../logic/styles.js';
 import { estimateText } from '../logic/timing.js';
@@ -18,8 +18,8 @@ const NAMED = { [SHORT]: 'Short', [LONG]: 'Long' };
 export function openSessionStyle(planId, sessionId) {
   const stored = livePlans().find((p) => p.id === planId);
   // When the cycle is complete, this session is the first of the next one.
-  const plan = !currentCycle(stored) || cycleStatus(stored, state.workouts).complete ? withNewCycle(stored, isoLocal()) : stored;
-  const ctx = { exMap: state.exMap, stats: timing(), settings: state.settings, doneIds: doneExerciseIds(state.workouts) };
+  const plan = !currentCycle(stored) || cycleStatus(stored, trainingLog()).complete ? withNewCycle(stored, isoLocal()) : stored;
+  const ctx = { exMap: state.exMap, stats: timing(), settings: state.settings, doneIds: doneExerciseIds(trainingLog()) };
   const nameOf = (id) => esc(state.exMap.get(id)?.name || 'Unknown exercise');
   let minutes = 0; // 0 = as planned
   let res = null;
@@ -34,9 +34,9 @@ export function openSessionStyle(planId, sessionId) {
   const later = (c) => `<li>${nameOf(c.exerciseId)}: ${c.type === 'add' ? `${c.sets} sets` : `+${c.sets - c.from} set${c.sets - c.from === 1 ? '' : 's'}`} <span class="muted">in ${esc(sessionLabel(plan, c.sessionId))}</span></li>`;
   const block = (title, lines) => (lines.length ? `<h4 class="sug-session">${title}</h4><ul class="style-list">${lines.join('')}</ul>` : '');
   const draw = () => {
-    const planned = planStyle(plan, sessionId, 0, state.workouts, ctx);
+    const planned = planStyle(plan, sessionId, 0, trainingLog(), ctx);
     const shorter = minutes && minutes < planned.planned;
-    res = minutes ? planStyle(plan, sessionId, minutes, state.workouts, ctx, { supersets: $('#pairs', sheet).checked, newId: uuid }) : planned;
+    res = minutes ? planStyle(plan, sessionId, minutes, trainingLog(), ctx, { supersets: $('#pairs', sheet).checked, newId: uuid }) : planned;
     const chip = (m, label) => `<button class="chip${m === minutes ? ' on' : ''}" data-min="${m}" aria-pressed="${m === minutes}">${label}</button>`;
     $('#times', sheet).innerHTML = chip(0, `As planned · ${estimateText(planned.planned * 60000)}`)
       + TODAY_OPTIONS.map((m) => chip(m, `${NAMED[m] ? `${NAMED[m]} · ` : ''}${m} min`)).join('');

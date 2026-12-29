@@ -1,5 +1,5 @@
 // Goal of a cycle, targets per muscle and suggested changes.  #plans/<id>/goal  = goal, time and priorities
-import { state, save } from '../store.js';
+import { state, save, trainingLog } from '../store.js';
 import { cycleStatus, plannedCoverage, liveSessions, sessionOf, withAdjusted, itemText } from '../logic/plans.js';
 import { GOALS, PRIORITIES, TIME_OPTIONS, targetsOf, priorityOf, withPriority } from '../logic/goals.js';
 import { suggestForPlan, suggestForCycle, cycleForecast, applyChanges, changeKey, reasonText, setsText, isShort } from '../logic/optimizer.js';
@@ -8,18 +8,21 @@ import { doneExerciseIds } from '../logic/stats.js';
 import { editPlan } from '../actions.js';
 import { esc, openSheet, closeSheet, toast, safely, $ } from './common.js';
 import { sessionLabel, sessionTime, timing } from './cycle.js';
+import { openHelp } from './help.js';
 
-const context = () => ({ exMap: state.exMap, stats: timing(), settings: state.settings, doneIds: doneExerciseIds(state.workouts) });
+const context = () => ({ exMap: state.exMap, stats: timing(), settings: state.settings, doneIds: doneExerciseIds(trainingLog()) });
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export const goalHash = (id) => `#plans/${encodeURIComponent(id)}/goal`;
 
 /* ---------- On the cycle screen ---------- */
 
+const HOW = '<button class="block ghost" data-act="how-picked">ⓘ How suggestions work</button>';
+
 export function goalCard(plan) {
   const targets = targetsOf(plan);
   if (!targets) {
     return `<h2>Goal</h2><div class="card stack"><p>Choose a goal to see a target per muscle and get suggestions. Optional.</p>
-      <a class="btn block" href="${goalHash(plan.id)}">🎯 Choose a goal</a></div>`;
+      <a class="btn block" href="${goalHash(plan.id)}">🎯 Choose a goal</a>${HOW}</div>`;
   }
   const cov = plannedCoverage(liveSessions(plan), state.exMap);
   const rows = Object.entries(targets).map(([r, t]) => ({ r, t, sets: cov[r].sets, short: isShort(cov[r].sets, t) }));
@@ -32,7 +35,7 @@ export function goalCard(plan) {
       <a class="btn" href="${goalHash(plan.id)}">Change</a></div>
     ${short.length ? `<div>${short.map(row).join('')}</div>` : '<p>✓ Every muscle gets enough sets.</p>'}
     ${fine.length ? `<details><summary class="muted">On target: ${count(fine.length, 'muscle')}</summary><div>${fine.map(row).join('')}</div></details>` : ''}
-    ${liveSessions(plan).length ? '<button class="primary block" data-act="suggest">✨ Suggest changes</button>' : ''}</div>`;
+    ${liveSessions(plan).length ? '<button class="primary block" data-act="suggest">✨ Suggest changes</button>' : ''}${HOW}</div>`;
 }
 
 /* ---------- Goal screen ---------- */
@@ -83,11 +86,11 @@ function changeText(c) {
 function openSuggestions(planId, { once = false, off = new Set() } = {}) {
   const plan = state.plans.find((p) => p.id === planId);
   const ctx = context();
-  const res = once ? suggestForCycle(plan, state.workouts, ctx) : suggestForPlan(plan, ctx);
-  const forecast = once ? cycleForecast(plan, state.workouts, state.exMap) : null;
+  const res = once ? suggestForCycle(plan, trainingLog(), ctx) : suggestForPlan(plan, ctx);
+  const forecast = once ? cycleForecast(plan, trainingLog(), state.exMap) : null;
   const targets = forecast?.need || targetsOf(plan);
   // Sessions as they are now: with earlier one-off adjustments when this is about the current cycle.
-  const sessions = once ? cycleStatus(plan, state.workouts).rows.map((r) => r.session) : liveSessions(plan);
+  const sessions = once ? cycleStatus(plan, trainingLog()).rows.map((r) => r.session) : liveSessions(plan);
   const itemsNow = (id) => sessions.find((s) => s.id === id)?.items || [];
   const changes = res?.changes || [];
   const picked = () => changes.filter((c) => !off.has(changeKey(c)));
@@ -167,19 +170,35 @@ export const openCycleSuggestions = (planId) => openSuggestions(planId, { once: 
 const LATER = 'gt.cycleHintLater'; // UI state: the hint was dismissed at this point of the cycle
 let cache = { key: null, worthIt: false }; // the search takes a moment, and Today is redrawn often
 const hintKey = (plan) => {
-  const st = cycleStatus(plan, state.workouts);
+  const st = cycleStatus(plan, trainingLog());
   return `${plan.id}:${st.n}:${st.rows.map((r) => r.state[0]).join('')}`;
 };
 
 export function cycleHint(plan) {
   if (localStorage.getItem(LATER) === hintKey(plan)) return '';
-  const short = cycleForecast(plan, state.workouts, state.exMap)?.short;
+  const short = cycleForecast(plan, trainingLog(), state.exMap)?.short;
   if (!short?.length) return '';
   const key = [plan, state.settings, ...state.workouts, ...state.exercises].map((r) => r.id + r.updatedAt).join();
-  if (cache.key !== key) cache = { key, worthIt: !!suggestForCycle(plan, state.workouts, context())?.changes.length };
+  if (cache.key !== key) cache = { key, worthIt: !!suggestForCycle(plan, trainingLog(), context())?.changes.length };
   if (!cache.worthIt) return '';
   const more = short.length - 4;
   return `<div class="hint-box"><p><b>This cycle will end short (in sets):</b> ${short.slice(0, 4).map((s) => `${esc(regionLabel(s.region))} −${setsText(s.sets)}`).join(', ')}${more > 0 ? ` and ${count(more, 'more muscle')}` : ''}.</p>
     <div class="grid2"><button class="primary" data-act="cycle-adjust">Adjust the rest</button><button data-act="cycle-later">Not now</button></div></div>`;
 }
+// Without a goal there are no targets and no suggestions, which is easy to miss.
+const NO_GOAL = 'gt.goalNudge'; // UI state: closed for this cycle (its id)
+export function goalNudge(plan) {
+  if (targetsOf(plan) || !liveSessions(plan).some((s) => s.items?.length) || localStorage.getItem(NO_GOAL) === plan.id) return '';
+  return `<div class="nudge"><p class="small"><b>🎯 No goal set.</b> The exercises are the ones in your plan; the app isn't choosing or balancing them. With a goal it checks every muscle and suggests changes.</p>
+    <div class="row wrap"><a class="btn" href="${goalHash(plan.id)}">Choose a goal</a><button data-act="how-picked">How it works</button><button class="ghost" data-act="nudge-hide">Hide</button></div></div>`;
+}
+export function onGoalNudge(e, plan, redraw) {
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act === 'how-picked') { openHelp('picked'); return true; }
+  if (act !== 'nudge-hide') return false;
+  localStorage.setItem(NO_GOAL, plan.id);
+  redraw();
+  return true;
+}
+
 export const hideCycleHint = (plan) => localStorage.setItem(LATER, hintKey(plan));

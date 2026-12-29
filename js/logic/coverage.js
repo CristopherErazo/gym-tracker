@@ -30,3 +30,19 @@ export const stepForSets = (n) => (n <= 0 ? 0 : n < 4 ? 1 : n < 7 ? 2 : n < 10 ?
 
 // Color step for a muscle's level in one exercise.
 export const stepForLevel = (level) => ({ 1: 4, 0.5: 2, 0.25: 1 }[level] || 0);
+
+// One workout, muscle by muscle: what today's list trains and how much of it is done.
+// rows: [{ exerciseId, target (sets) }].  Returns { region: { planned, done, state: ''|'left'|'part'|'done', by: [{ exerciseId, done, planned }] } }
+export function workoutProgress(rows, sets, exMap) {
+  const work = sets.filter((s) => !s.warmup);
+  const doneOf = (id) => work.filter((s) => s.exerciseId === id).length;
+  const all = rows.map((r) => ({ ...r, target: Math.max(r.target, doneOf(r.exerciseId)) }));
+  const planned = regionCoverage(all.flatMap((r) => Array.from({ length: r.target }, () => ({ exerciseId: r.exerciseId }))), exMap);
+  const done = regionCoverage(work, exMap);
+  return Object.fromEntries(REGION_IDS.map((r) => {
+    const [p, d] = [planned[r].sets, done[r].sets];
+    // Less than one set in total (a little help) is not something to do or to miss.
+    const state = p < 1 ? '' : d <= 0 ? 'left' : d < p - 1e-6 ? 'part' : 'done';
+    return [r, { planned: p, done: d, state, by: planned[r].by.map((b) => ({ exerciseId: b.exerciseId, planned: b.sets, done: done[r].by.find((x) => x.exerciseId === b.exerciseId)?.sets || 0 })) }];
+  }));
+}

@@ -13,10 +13,9 @@ export function targetFor(settings, muscle) {
   return Number.isFinite(v) ? v : settings?.weeklyTargetDefault ?? 8;
 }
 
-// Working sets per muscle group in the week containing `now`.
+// Working sets per muscle group in the week containing `now`, or since `from` (ms).
 // Main muscles count 1; secondary muscles count `secondaryWeight` (0 by decision, see DECISIONS.md).
-export function weeklyMuscleSets(workouts, exMap, { now = new Date(), weekStartsOn = 1, secondaryWeight = 0 } = {}) {
-  const from = weekStart(now, weekStartsOn).getTime();
+export function weeklyMuscleSets(workouts, exMap, { now = new Date(), weekStartsOn = 1, secondaryWeight = 0, from = weekStart(now, weekStartsOn).getTime() } = {}) {
   const to = now.getTime();
   const totals = Object.fromEntries(MUSCLES.map((m) => [m, 0]));
   for (const w of liveWorkouts(workouts)) {

@@ -1,8 +1,9 @@
 // Plans: a cycle is an ordered list of sessions, not tied to weekdays.
-//   plan     { id, name, sessions: [{ id, name, items, deleted? }], cycles: [{ n, start, skipped: [sessionId], items? }],
+//   plan     { id, name, sessions: [{ id, name, items, deleted? }], cycles: [{ n, start, skipped: [sessionId], items?, fit? }],
 //              goal?, priorities?, maxMinutes? (see goals.js) }
 //            cycles[].items = { sessionId: [item] }: accepted adjustments that count for that cycle only
-//   item     { exerciseId, sets, repMin?, repMax?, supersetGroup? (see supersets.js) }
+//            cycles[].fit: the rest of the cycle was put into fewer sessions (see refit.js)
+//   item     { exerciseId, sets, repMin?, repMax?, supersetGroup? (see supersets.js), mergedFrom? (see merges.js) }
 //   workout  { …, planId?, sessionId?, cycle? } + exercises[] entries with plannedSets?, repMin?, repMax?, supersetGroup? (a copy of the plan that day)
 // What's done, next or missing is always calculated from the workouts, never stored.
 import { REGION_IDS, muscleWeightsOf } from './muscles.js';

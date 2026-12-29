@@ -77,7 +77,7 @@ Before testing a release that changes the data format: **export a backup first**
 
 ## Body map (v0.7)
 
-- [ ] Today shows the muscle map; "Last 7 days" / "This week" changes it. Tapping a muscle shows its sets and exercises; tapping it again clears it. Readable in light and dark mode.
+- [ ] Today shows the muscles; "Last 7 days" / "This week" changes it. Tapping a muscle shows its sets and exercises; tapping it again clears it. Readable in light and dark mode.
 - [ ] "All muscles as a list" shows the same numbers.
 - [ ] Exercise setup shows a small map; tapping it opens the large one.
 - [ ] Edit exercise: tapping the body changes the muscle, and the chip below changes with it.
@@ -101,7 +101,7 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Cycle → Choose a goal → time limit, change one muscle, "Back to the goal's own values". Done: muscles that are short are orange, the rest is under "On target".
 - [ ] Suggest changes: every change has a reason. Untick one: the times and "After this" change. Apply: only the ticked ones are in the sessions.
 - [ ] "Never suggest this": the exercise is gone from the list at once. Undo in Settings → Exercises → the exercise.
-- [ ] Skip a session on Today: "This cycle will end short". Adjust the rest → those sessions show "adjusted", the cycle itself (✎) is unchanged.
+- [ ] Skip a session on Today: To do shows "This cycle will end short". Adjust the rest → those sessions show "adjusted", the cycle itself (✎) is unchanged.
 - [ ] Open an adjusted session: "Back to the plan" undoes it. Starting it uses the adjusted exercises. Editing its exercises in the cycle ends the adjustment.
 - [ ] "Not now" hides the message until the next session is done or skipped. The next cycle starts as planned.
 - [ ] ⋯ → Make a copy keeps the goal and priorities.
@@ -113,7 +113,7 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] "Save time with supersets" offers pairs with the minutes saved.
 - [ ] In a workout with a superset: after a set the app opens the other exercise; the rest starts after both. "Reps left" asks about the exercise just done. The last sets end without a rest.
 - [ ] ⋯ in a workout without a plan can start and end a superset too.
-- [ ] Today → Shorter or longer → 60 min: supersets, what is left out and where it goes. Switch supersets off. Start: the workout has the shorter list in the planned order, later sessions show "adjusted", the cycle (✎) is unchanged.
+- [ ] Today → Other ways → Shorter or longer → 60 min: supersets, what is left out and where it goes. Switch supersets off. Start: the workout has the shorter list in the planned order, later sessions show "adjusted", the cycle (✎) is unchanged.
 - [ ] A session shorter than 75 min → Long: adds something, or says nothing is missing.
 - [ ] All sessions done → Shorter on the first one: starts a new cycle with the short session.
 
@@ -151,3 +151,22 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Past workout → ⋯: "How I felt" and "Something hurt" work there too.
 - [ ] Body: weight with its average; posture check; edit an entry with a posture check.
 - [ ] Developer mode: finish a workout → "💡 How did the app do today?" saves a note.
+
+## Notes from the test week (v1.1)
+
+- [ ] Export a backup, then update: History, the cycle and its progress are the same as before.
+- [ ] During a workout open another tab: the bar shows the exercise and the rest time; one tap returns to that exact exercise.
+- [ ] After a set choose the reps left: it becomes a badge. Tap the badge to change it.
+- [ ] Workout list: 🏃 Cardio is on top, then the warm-up. Pick a machine and log it. The add-exercise list has a Cardio chip.
+- [ ] Drag exercises to another place in a workout with cardio: the order stays right.
+- [ ] Setup screen: last time and today stand side by side per set; "Use last time" and back again.
+- [ ] Workout list: the muscle map shows done and missing; an extra exercise changes it. Tap it for the list per muscle.
+- [ ] Complete an exercise → "Where did you feel it?": tap muscles for strong, some, off. Next time it shows on the setup screen.
+- [ ] Do an exercise of a later session as an extra: the finish summary and Today offer to take it off there. History stays the same.
+- [ ] Today → Other ways → Fewer or more sessions: the preview shows what is left out; going back to the original number brings it back.
+- [ ] Edit exercise → Merge into…: history and progress are joined, the cycle uses the other exercise. Undo restores both.
+- [ ] A cycle without a goal shows this in To do. "How suggestions work" opens from the goal and from ?.
+- [ ] Today: the cycle with Start on top; tap a letter for that session; "Other ways to train today" has shorter or longer, without the plan, fewer or more sessions.
+- [ ] Today → To do: opens and closes; the number goes down when something is done or hidden. The backup reminder is in it, and still a banner on other tabs.
+- [ ] Today → Muscles: map beside the list, most missing first; This cycle, 7 days, This week change both. Tap a muscle on the map or in the list; "Show all muscles" has the weekly list and when each was last trained.
+- [ ] Dark mode; text size A++; airplane mode.

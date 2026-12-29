@@ -5,6 +5,7 @@ import { checkVersion, migrate } from './logic/migrate.js';
 import { combineExercises } from './logic/exercises.js';
 import { isoLocal, toMs } from './logic/time.js';
 import { uuid } from './logic/ids.js';
+import { resolveWorkouts } from './logic/merges.js';
 import { APP_VERSION } from './version.js';
 
 const NEVER = '1970-01-01T00:00:00.000+00:00';
@@ -94,6 +95,23 @@ export async function save(store, record) {
   return record;
 }
 
+// Several records of several stores at once: { exercises: [...], plans: [...] }. All or nothing.
+export async function saveMany(byStore) {
+  assertWritable();
+  const stamped = Object.fromEntries(Object.entries(byStore).map(([store, list]) => [store, list.map((r) => ({
+    ...r, updatedAt: isoLocal(new Date(Math.max(Date.now(), (r.updatedAt ? toMs(r.updatedAt) : 0) + 1))),
+  }))]));
+  await db.putMany(stamped);
+  for (const [store, list] of Object.entries(stamped)) {
+    for (const r of list) {
+      const i = state[LIST[store]].findIndex((x) => x.id === r.id);
+      if (i >= 0) state[LIST[store]][i] = r; else state[LIST[store]].push(r);
+    }
+  }
+  if (stamped.exercises) rebuildExMap();
+  emit();
+}
+
 export async function saveSettings(patch) {
   return save('settings', { ...state.settings, ...patch, id: SETTINGS_ID });
 }
@@ -134,6 +152,8 @@ export async function applyImport(toWrite) {
 export const backups = () => db.getAll('backups');
 
 export const liveWorkouts = () => state.workouts.filter((w) => !w.deleted);
+// The workouts as every calculation should see them: merged exercises count as one. Only for reading; edit and save the records in state.workouts.
+export const trainingLog = () => resolveWorkouts(state.workouts, state.exMap);
 export const activeWorkout = () =>
   liveWorkouts().filter((w) => !w.end).sort((a, b) => toMs(b.start) - toMs(a.start))[0] || null;
 export const livePlans = () => state.plans.filter((p) => !p.deleted);

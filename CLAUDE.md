@@ -19,6 +19,8 @@ The user's in-app notes (developer mode) arrive as a Markdown export: handle the
 - Supersets: `js/logic/supersets.js` (pairs share a `supersetGroup`). Shorter or longer today: `js/logic/styles.js`, `js/ui/session-style.js`.
 - Progression: weight and reps for today `js/logic/progress.js` (own step per exercise: `stepKg`), shown by `suggestionBox` in `js/ui/workout.js`.
 - Execution figures: poses, tips and which exercise gets which figure `js/logic/figures.js`, drawing and sheet `js/ui/figure.js`. `docs/figures.html` shows all of them at 5 moments.
+- Charts and progress: numbers `js/logic/insights.js`, drawing `js/ui/charts.js`, screen `js/ui/insights.js` (History → Progress; weight and waist in `js/ui/body.js`).
+- Readiness, pain notes, posture check: record formats at the top of `js/logic/wellbeing.js`, cards and sheets `js/ui/wellbeing.js`.
 - This repository is public: never commit the user's backup, review file or anything taken from them.
 - All paths are relative (the app lives under `/gym-tracker/`).
 

@@ -39,12 +39,12 @@ export function setsCsv(workouts, exMap) {
   return toCsv(SETS_HEADER, rows);
 }
 
-export const BODY_HEADER = ['id', 'date', 'kg', 'waist_cm', 'note'];
+export const BODY_HEADER = ['id', 'date', 'kg', 'waist_cm', 'note', 'head_wall_cm', 'arms_wall'];
 
 export function bodyCsv(body) {
   const rows = body
     .filter((b) => !b.deleted)
     .sort((a, b) => toMs(a.date) - toMs(b.date))
-    .map((b) => [b.id, b.date, b.kg ?? '', b.measurements?.waistCm ?? '', b.note ?? '']);
+    .map((b) => [b.id, b.date, b.kg ?? '', b.measurements?.waistCm ?? '', b.note ?? '', b.measurements?.headWallCm ?? '', b.measurements?.armsWall ?? '']);
   return toCsv(BODY_HEADER, rows);
 }

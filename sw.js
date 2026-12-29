@@ -1,6 +1,6 @@
 // Offline cache. CACHE_VERSION must match APP_VERSION in js/version.js and change on every release,
 // otherwise phones keep running the old version.
-const CACHE_VERSION = '0.12.0';
+const CACHE_VERSION = '1.0.0';
 const CACHE = `gym-tracker-${CACHE_VERSION}`;
 
 // Every file the app needs offline. tests/sw.test.js checks this list against the repository.
@@ -36,6 +36,7 @@ const FILES = [
   'js/logic/figures.js',
   'js/logic/goals.js',
   'js/logic/ids.js',
+  'js/logic/insights.js',
   'js/logic/knowledge.js',
   'js/logic/merge.js',
   'js/logic/migrate.js',
@@ -49,8 +50,10 @@ const FILES = [
   'js/logic/time.js',
   'js/logic/timing.js',
   'js/logic/units.js',
+  'js/logic/wellbeing.js',
   'js/ui/body.js',
   'js/ui/bodymap.js',
+  'js/ui/charts.js',
   'js/ui/common.js',
   'js/ui/cycle.js',
   'js/ui/drag.js',
@@ -61,6 +64,7 @@ const FILES = [
   'js/ui/weighin.js',
   'js/ui/help.js',
   'js/ui/history.js',
+  'js/ui/insights.js',
   'js/ui/settings.js',
   'js/ui/muscle-picker.js',
   'js/ui/plans.js',
@@ -69,6 +73,7 @@ const FILES = [
   'js/ui/superset.js',
   'js/ui/tag-review.js',
   'js/ui/today.js',
+  'js/ui/wellbeing.js',
   'js/ui/workout.js',
   'vendor/react-native-body-highlighter/body.js',
 ];

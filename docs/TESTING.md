@@ -139,3 +139,15 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Between sets, and in a past workout: tap the muscles under the name → "▶ How to do it".
 - [ ] Edit exercise → Figure: None hides the button, another figure replaces it, Automatic brings back the usual one.
 - [ ] Dark mode; text size A++; phone set to reduced motion ("Remove animations"): start and end side by side, nothing moves.
+
+## Charts, readiness, pain, posture (v1.0)
+
+- [ ] After updating: History, the cycle and its progress are the same as before.
+- [ ] History → Progress: sets per week; choose a muscle; Cycles. Touch a bar: its value stands above the chart.
+- [ ] Tap an exercise: its chart and workouts; tapping a workout opens it. Also from the muscles sheet → "📈 Progress".
+- [ ] Assisted machine: "less = stronger". An exercise in lb shows lb. Cardio shows minutes.
+- [ ] Start a workout: "How do you feel?" Answer, change an answer, close with ✕. After the first set it is one line. Settings → Workout switches it off.
+- [ ] ⋯ on an exercise → "🩹 Something hurts": joint, muscle on the body, side, strength. It shows in the workout; tap to change or delete. The next workout with that exercise shows it in the blue box.
+- [ ] Past workout → ⋯: "How I felt" and "Something hurt" work there too.
+- [ ] Body: weight with its average; posture check; edit an entry with a posture check.
+- [ ] Developer mode: finish a workout → "💡 How did the app do today?" saves a note.

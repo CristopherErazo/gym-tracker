@@ -63,6 +63,13 @@ const SECTIONS = {
       <div><span class="pill none">To failure</span><span>On the last set you can do as many reps as possible and enter how many you got. It shows your real strength; every few weeks is enough. Skip it on heavy squats or presses without a spotter.</span></div>
     </div>`,
   },
+  progress: {
+    title: 'Progress, how you feel, pain',
+    html: `<p><b>History → Progress:</b> sets per week or cycle, and a chart for every exercise. Touch a chart to see its values.</p>
+    <p><b>How do you feel?</b> Sleep, energy and soreness before the first set. Optional; turn it off in Settings → Workout.</p>
+    <p><b>🩹 Something hurts:</b> ⋯ on an exercise. The next time you do it, the app reminds you.</p>
+    <p><b>Body:</b> weight with its 7-day average, waist, and a posture check against a wall, about once a month.</p>`,
+  },
   backup: {
     title: 'Keep your data safe',
     html: `<p>Everything is stored <b>only on this phone</b>. Clearing Chrome's data or losing the phone deletes it.</p>

@@ -32,7 +32,7 @@ test('sets CSV has one row per set, oldest first, without deleted workouts', () 
 
 test('body CSV', () => {
   const csv = bodyCsv([{ id: 'b', date: '2026-12-01T08:00:00.000+01:00', kg: 75.4, measurements: { waistCm: 82 } }]);
-  assert.equal(csv.trim().split('\r\n')[1], 'b,2026-12-01T08:00:00.000+01:00,75.4,82,');
+  assert.equal(csv.trim().split('\r\n')[1], 'b,2026-12-01T08:00:00.000+01:00,75.4,82,,,');
 });
 
 test('library overlay changes only notes and archived; user exercises can be searched', () => {

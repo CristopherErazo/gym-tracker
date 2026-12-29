@@ -1,6 +1,6 @@
 # Step 6 handoff (execution figures), 2026-12-29
 
-State: v0.12.0 has the first 6 figures (bench press, lat pulldown, squat, Romanian deadlift, curl, lateral raise). **Next: the second batch**, about 24 more,
+State: v0.12.0 has the first 6 figures (bench press, lat pulldown, squat, Romanian deadlift, curl, lateral raise). **Postponed by the user (2026-12-29).** Next, when they ask for it: the second batch, about 24 more,
 after the user has judged the look on the phone. Delete this file when step 6 is done.
 
 ## Before drawing more

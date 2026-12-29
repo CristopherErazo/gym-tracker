@@ -248,3 +248,17 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Reduced motion** (phone setting): start and end side by side, no animation.
 - **Also reachable** from the muscles sheet, so it works between sets and in past workouts.
 - **Data**: only the new optional exercise field `figure` (a figure id or `none`, also on library exercises); `schemaVersion` stays 1, no migration. Figure ids never change.
+
+## v1.0.0: charts, readiness, pain, posture check (2026-12-29)
+
+- **Answers**: the other execution figures are postponed. "Do whatever is needed" for a v1 the user can test for a week, with a short developer note per day. Everything left in step 7 is therefore built, small and optional.
+- **Automatic backup** is not part of v1.0: it needs a script in the user's own Google account and can't be tested without it. It comes after the test week.
+- **Progress** is a second view of History, not a sixth tab. Per exercise: estimated max (Epley, on the total load when the bar or machine weight is known), least assistance, added weight, reps, longest hold or minutes, whichever fits. Unfinished workouts are left out.
+- **Sets per week or cycle**: all muscles count working sets, one muscle counts 1 / ½ / ¼. A cycle also counts workouts without the plan, like the muscle map.
+- **Weight**: single values as dots, the average of the last 7 days as the line, because single days say little.
+- **Charts** are own SVG in one colour, no library. Touching one shows the value above it; the same numbers are on the screen as a list.
+- **Readiness** (sleep, energy, soreness, 1–3) is asked until the first set and can be closed or switched off. It is only recorded; it doesn't change any suggestion.
+- **Pain** can be a joint or a muscle, with side and strength, linked to an exercise. The next time that exercise is opened, the app shows it. No advice beyond "stop when it is sharp, see a doctor if it stays".
+- **Posture check**: head to the wall in cm, and whether the arms touch it, about once a month. A quiet label on Body, no reminder elsewhere.
+- **Finish summary** has a "💡 How did the app do today?" button in developer mode.
+- **Data**: new optional fields `workout.readiness`, `workout.pains`, `body.measurements.headWallCm`, `body.measurements.armsWall`, setting `askReadiness`; two new columns at the end of the body CSV. `schemaVersion` stays 1, no migration.

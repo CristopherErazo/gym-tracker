@@ -25,7 +25,8 @@ import { openExercisePicker } from './exercise-picker.js';
 import { startDrag, moved } from './drag.js';
 import { startButtons, onStartClick, sessionLabel, planOf, timing } from './cycle.js';
 import { REGION_IDS, regionLabel, muscleWeightsOf, groupsFromWeights } from '../logic/muscles.js';
-import { exerciseMap, coverageMap, mapLegend, progressMap, progressLegend, regionAt } from './bodymap.js';
+import { exerciseMap, coverageMap, mapLegend, progressMap, progressLegend, vsPlanMap, vsPlanLegend, regionAt } from './bodymap.js';
+import { compareWithPlan } from '../logic/vsplan.js';
 import { rememberPlace } from './backbar.js';
 import { feltButton, openFelt, feltOffer, onFeltOffer } from './felt.js';
 import { earlyHint, onEarlyClick } from './early.js';
@@ -36,14 +37,14 @@ import { lastPain, painText, levelText } from '../logic/wellbeing.js';
 import { muscleTags } from './muscle-picker.js';
 import { openHelp, TIPS } from './help.js';
 import { startRest, stopRest, addRest, unlockAudio, onRestTick, getRest } from '../timer.js';
-import { currentCycle, cycleStatus, repsText, swapItem } from '../logic/plans.js';
+import { currentCycle, cycleStatus, repsText, swapItem, sessionOf, plannedItems } from '../logic/plans.js';
 import { remainingMs, estimateText } from '../logic/timing.js';
 import { partnerOf, canPair, tidy, pairUp, unpair, moveItem, afterSet } from '../logic/supersets.js';
 import { supersetTag, supersetButton, openPairPicker } from './superset.js';
 
 // UI-only state (not data). Drafts hold the values for the next set, weight in kg (converted for display).
 // Once set up, the draft stays as chosen for every following set until the user changes it.
-const ui = { drafts: {}, setupDone: new Set(), clock: null, rirOpen: null }; // rirOpen: id of the set whose "reps left" is being changed
+const ui = { drafts: {}, setupDone: new Set(), clock: null, rirOpen: null, vsPlan: false }; // rirOpen: id of the set whose "reps left" is being changed
 
 const isTimed = (ex) => ex?.measure === 'time';
 const fmtOpts = (ex) => ({ timed: isTimed(ex), unit: unitOf(ex), assisted: isAssisted(ex), cardio: isCardio(ex) });
@@ -226,6 +227,7 @@ function renderOverview(root, w) {
   };
   root.onclick = (ev) => {
     if (onReadinessClick(ev, w, { persist, redraw: () => renderOverview(root, w) })) return;
+    if (onMapView(ev, w)) return;
     const pain = ev.target.closest('[data-pain]')?.dataset.pain;
     if (pain) { openPain(w, persist, { id: pain }); return; }
     const exId = ev.target.closest('[data-ex]')?.dataset.ex;
@@ -577,6 +579,7 @@ function renderFocus(root, w, exId) {
   const target = d.toFailure ? `${fmtNum(shownWeight(d.kg, ex))} ${unitSmall} × max` : isTimed(ex) ? `${fmtNum(shownWeight(d.kg, ex))} ${unitSmall} · ${d.sec} <small>sec</small>` : `${fmtNum(shownWeight(d.kg, ex))} ${unitSmall} × ${d.reps}`;
   const nextLabel = d.warmup ? 'Warm-up set' : `Set ${working + 1} of ${Math.max(d.target, working + 1)}`;
   const dots = isCardio(ex) ? '' : `<div class="dots big">${dotsHtml(working, d.target)}</div>`;
+  const setCount = isCardio(ex) ? '' : `<div class="set-count"><button class="toggle-chip" data-step="target:-1" ${d.target <= Math.max(1, working) ? 'disabled' : ''}>− set</button><button class="toggle-chip" data-step="target:1">＋ set</button></div>`;
   const setupLine = ex?.notes ? `<button class="sub setup-line" data-act="setup">📌 ${esc(ex.notes)}</button>` : '';
   const todayLine = entry?.note ? `<button class="sub setup-line" data-act="note">📝 ${esc(entry.note)}</button>` : '';
   document.body.classList.toggle('rest-big', phase === 'rest');
@@ -607,8 +610,6 @@ function renderFocus(root, w, exId) {
         <button class="info-btn ghost" data-tip="warmup" aria-label="About warm-up">ⓘ</button>
       </div>
       ${d.warmup ? '' : `<div class="options">${failureChip}<button class="info-btn ghost" data-tip="failure" aria-label="About sets to failure">ⓘ</button></div>`}
-      <div><div class="field-lbl"><span>Sets planned today</span></div>
-        <div class="stepper"><button data-step="target:-1" aria-label="Fewer sets">−</button><input data-field="target" inputmode="numeric" value="${d.target}" aria-label="Sets planned"><button data-step="target:1" aria-label="More sets">+</button></div></div>
       <button class="block" data-act="setup">📌 Machine setup (remembered for next time)</button>
       <button class="block" data-act="note">📝 Note for today only</button>
       ${isCardio(ex) ? '' : '<button class="block" data-act="felt">💪 Where did you feel it?</button>'}
@@ -644,7 +645,7 @@ function renderFocus(root, w, exId) {
       </div>
       ${effortCard(w, exId)}
       <div class="card" style="text-align:center"><div class="muted small" style="font-weight:700;text-transform:uppercase">Next · ${esc(nextLabel)}</div>
-        <div style="font-size:1.6rem;font-weight:800;margin-top:.2rem">${target}</div>${dots}${doneSets}</div>
+        <div style="font-size:1.6rem;font-weight:800;margin-top:.2rem">${target}</div>${dots}${setCount}${doneSets}</div>
       ${changeFold()}
       ${moreFold}`;
   } else if (isCardio(ex) && phase === 'sets') {
@@ -683,6 +684,7 @@ function renderFocus(root, w, exId) {
         <div class="label">${fired ? '⏰ Rest over · ' : ''}${esc(nextLabel)}</div>
         <div class="value">${target}</div>
         ${dots}
+        ${setCount}
         ${repsText(entry) && !d.warmup ? `<div class="sub">Plan: ${repsText(entry)} reps</div>` : ''}
         ${working === 0 ? `<button class="toggle-chip warm${d.warmup ? ' on' : ''}" data-act="warmup" aria-pressed="${d.warmup}" style="margin-top:.6rem">${d.warmup ? '✓ 🔥 Warm-up set · tap for a real set' : '🔥 Make this a warm-up set'}</button>` : ''}
         ${!d.warmup && (d.toFailure || working + 1 >= d.target) ? `<div style="margin-top:.6rem">${failureChip}</div>` : ''}
@@ -844,8 +846,8 @@ async function onFocusClick(ev, root, w, exId) {
       input.value = fmtNum(v);
       updateTotal(root, ex, d);
     } else if (field === 'target') {
-      d.target = clampTarget(d.target + Number(dir));
-      input.value = d.target;
+      d.target = Math.max(workingCount(w, exId), clampTarget(d.target + Number(dir))); // never below the sets already done
+      if (input) input.value = d.target;
     } else {
       const v = Math.max(0, num(d[field]) + Number(dir) * (field === 'sec' ? 5 : 1));
       d[field] = v;
@@ -853,7 +855,10 @@ async function onFocusClick(ev, root, w, exId) {
     }
     updateCompare(root, w, ex, d);
     // Update the big "next set" value (not needed during setup, where the steppers are the display).
-    if (!needsSetup(w, exId)) rerenderFocus(root, w, exId);
+    if (!needsSetup(w, exId)) {
+      if (field === 'target' && !w.end && workingCount(w, exId) >= d.target) stopRest(); // nothing left to rest for
+      rerenderFocus(root, w, exId);
+    }
     return;
   }
   const use = t.closest('[data-use]')?.dataset.use;
@@ -964,8 +969,12 @@ async function logSet(w, exId) {
     Object.assign(set, d.cardio);
   } else if (isTimed(ex)) set.sec = d.sec; else set.reps = d.reps;
   if (d.toFailure) set.toFailure = true;
+  // What was suggested when the working sets began: kept to see later whether it was followed.
+  const suggested = !set.warmup && !workingCount(w, exId) ? suggestionFor(w, ex) : null;
   w.sets = [...(w.sets || []), set];
   if (!w.exercises.some((e) => e.exerciseId === exId)) w.exercises.push({ exerciseId: exId, note: '' });
+  const entry = w.exercises.find((e) => e.exerciseId === exId);
+  if (suggested && !entry.suggested) entry.suggested = { kg: suggested.kg, reps: suggested.reps, kind: suggested.kind };
   const number = setsOf(w, exId).filter((s) => !s.warmup).length;
   // Next set keeps the chosen values; after a warm-up, go back to the working values.
   const prevDraft = { ...d };
@@ -1061,7 +1070,34 @@ function openMuscles(ex) {
 }
 
 // Muscle map of one workout (finish summary and past workouts).
-const workoutMap = (w) => (workoutSummary(w, state.exMap).workingSets ? `${coverageMap(regionCoverage(resolveWorkouts([w], state.exMap)[0].sets, state.exMap))}${mapLegend()}` : '');
+function workoutMap(w) {
+  if (!workoutSummary(w, state.exMap).workingSets) return '';
+  const vs = compareWithPlan(w, state.exMap);
+  const tabs = vs ? `<div class="seg">${[['', 'Sets'], ['1', 'Vs plan']].map(([v, l]) => `<button data-mapview="${v}" class="${!!v === ui.vsPlan ? 'on' : ''}">${l}</button>`).join('')}</div>` : '';
+  const body = vs && ui.vsPlan ? vsPlanBody(vs)
+    : `${coverageMap(regionCoverage(resolveWorkouts([w], state.exMap)[0].sets, state.exMap))}${mapLegend()}`;
+  return `<div class="stack" id="wmap">${tabs}${body}</div>`;
+}
+
+function vsPlanBody(vs) {
+  const line = (r) => `${esc(exName(r.exerciseId))}: ${r.planned ? `${r.done} of ${r.planned} sets` : `${r.done} set${r.done === 1 ? '' : 's'}, not planned`}`;
+  const list = (side, title) => {
+    const rows = vs.exercises.filter((r) => r.side === side);
+    return rows.length ? `<div class="small"><b>${title}</b><br>${rows.map(line).join('<br>')}</div>` : '';
+  };
+  return `${vsPlanMap(vs.regions)}${vsPlanLegend()}
+    ${vs.exercises.length ? `${list('less', 'Less than planned')}${list('more', 'More than planned')}` : '<p class="small muted">Every exercise as planned.</p>'}
+    ${vs.exact ? '' : '<p class="hint">Older workout: exercises removed or swapped during it are not known.</p>'}`;
+}
+
+// The Sets / Vs plan switch above a workout's map. Returns true if it was tapped.
+function onMapView(ev, w) {
+  const v = ev.target.closest('[data-mapview]')?.dataset.mapview;
+  if (v === undefined) return false;
+  ui.vsPlan = !!v;
+  document.getElementById('wmap').outerHTML = workoutMap(w);
+  return true;
+}
 
 // 📌 Machine setup: saved on the exercise, shown every time you do it.
 function editSetupNote(w, exId) {
@@ -1161,10 +1197,14 @@ function sessionSelect(w) {
 }
 
 function linkSession(w, sessionId) {
-  if (!sessionId) { delete w.planId; delete w.sessionId; delete w.cycle; return; }
-  if (w.planId && planOf(w)) { w.sessionId = sessionId; return; } // stays in the cycle it was in
-  const plan = activePlan();
-  Object.assign(w, { planId: plan.id, sessionId, cycle: currentCycle(plan).n });
+  if (!sessionId) { delete w.planId; delete w.sessionId; delete w.cycle; delete w.planned; return; }
+  if (w.sessionId === sessionId && planOf(w)) return;
+  if (w.planId && planOf(w)) w.sessionId = sessionId; // stays in the cycle it was in
+  else {
+    const plan = activePlan();
+    Object.assign(w, { planId: plan.id, sessionId, cycle: currentCycle(plan).n });
+  }
+  w.planned = plannedItems(sessionOf(planOf(w), sessionId));
 }
 
 // Finish summary: how far the cycle is.
@@ -1246,6 +1286,7 @@ async function finishWorkout(w) {
   if (!(await persist(w))) { w.end = null; return; }
   const s2 = workoutSummary(w, state.exMap);
   await go('#today');
+  ui.vsPlan = false;
   openSheet(`
     <div class="sheet-head"><h3 class="grow">Workout done 💪</h3></div>
     ${workoutMap(w)}
@@ -1264,6 +1305,6 @@ async function finishWorkout(w) {
     ${state.settings.devMode ? '<button class="block" id="devnote" style="margin-top:14px">💡 How did the app do today?</button>' : ''}
     <button class="primary big" id="ok" style="margin-top:14px">OK</button>`);
   $('#ok').onclick = () => closeSheet();
-  $('#sheet').onclick = (e) => onEarlyClick(e);
+  $('#sheet').onclick = (e) => { if (!onMapView(e, w)) onEarlyClick(e); };
   if ($('#devnote')) $('#devnote').onclick = () => openNoteSheet();
 }

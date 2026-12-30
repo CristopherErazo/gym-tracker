@@ -54,7 +54,7 @@ const SECTIONS = {
       <li class="c-go"><span><b>Sets</b>The screen shows the next set (e.g. “Set 2 of 4”), dots for your progress and a big green Done button.</span></li>
       <li class="c-rest"><span><b>Rest</b>Big countdown. −15 / +15 / Skip if you need. Tap how many more reps you could have done (optional).</span></li>
       <li><span><b>💪 Where did you feel it?</b>After an exercise, tap the muscles you felt and what stopped you, e.g. grip. If it keeps differing from what the exercise is meant for, the app offers to adjust its muscles. Optional.</span></li>
-      <li class="c-warn"><span><b>Need to change something?</b>Open “Change weight / reps” (e.g. heavier, or fewer reps). Tap a finished set to fix it.</span></li>
+      <li class="c-warn"><span><b>Need to change something?</b>Open “Change weight / reps” (e.g. heavier, or fewer reps). Tap a finished set to fix it. “− set” and “＋ set” change today's number of sets.</span></li>
     </ol>
     <p class="small muted">Weight: dumbbells per hand (2 × 20 kg → 20); other exercises can be set to per hand in ✎ Edit exercise. Drag ⠿ to reorder the list. Machines can show kg or lb: use the kg | lb switch. Assisted machines: enter the assistance; less assistance = stronger. 📌 Machine setup is remembered; 📝 Note for today is only for this workout.</p>`,
   },
@@ -62,7 +62,7 @@ const SECTIONS = {
     title: 'The Today screen',
     html: `<p><b>Cycle:</b> the next session and its start button. Tap a letter to see that session, start it or skip it. “Other ways to train today”: shorter or longer, without the plan, fewer or more sessions.</p>
     <p><b>📋 To do:</b> everything that waits for you, e.g. a backup or a suggestion for the cycle. Tap to open it.</p>
-    <p><b>Muscles:</b> the darker a muscle, the more sets it got. The list beside it starts with what is missing most: compared with the plan for “This cycle”, with your weekly targets for “7 days” and “This week”. Tap a muscle for its exercises. “Show all muscles” has every number and when you last trained it.</p>
+    <p><b>Muscles:</b> the colour shows how much of its target a muscle has: the plan for “This cycle”, the weekly target for “7 days” and “This week”. The list beside it starts with what is missing most: compared with the plan for “This cycle”, with your weekly targets for “7 days” and “This week”. Tap a muscle for its exercises. “Show all muscles” has every number and when you last trained it.</p>
     <p><b>Colors</b> in the weekly list:</p>
     <div class="legend">
       <div><span class="pill met">✓ Done</span><span>Weekly target reached.</span></div>
@@ -70,7 +70,7 @@ const SECTIONS = {
       <div><span class="pill behind">5 to go</span><span>Trained this week but below target.</span></div>
       <div><span class="pill none">Not yet</span><span>No sets this week. Good candidate for today!</span></div>
     </div>
-    <p class="small muted">In the weekly list only an exercise's main muscles count; on the map helping muscles count ½ or ¼. Warm-up sets don't count. Change targets in Settings.</p>`,
+    <p class="small muted">In the weeks only an exercise's main muscles count, as in the weekly targets; in a cycle helping muscles count ½ or ¼. Warm-up sets don't count. Change targets in Settings.</p>`,
   },
   extras: {
     title: 'Rest timer, warm-up, reps left',
@@ -84,6 +84,7 @@ const SECTIONS = {
   progress: {
     title: 'Progress, how you feel, pain',
     html: `<p><b>History → Progress:</b> sets per week or cycle, and a chart for every exercise. Touch a chart to see its values.</p>
+    <p><b>Vs plan:</b> open a past workout of a session and switch the map to see where you did less or more than planned.</p>
     <p><b>How do you feel?</b> Sleep, energy and soreness before the first set. Optional; turn it off in Settings → Workout.</p>
     <p><b>🩹 Something hurts:</b> ⋯ on an exercise. The next time you do it, the app reminds you.</p>
     <p><b>Body:</b> weight with its 7-day average, waist, and a posture check against a wall, about once a month.</p>`,

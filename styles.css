@@ -274,6 +274,7 @@ body.dev main { padding-bottom: 4.5rem; }
 .dots i.extra { border-style: dashed; }
 .dots.big { min-height: 0; justify-content: center; margin: .6rem 0 .2rem; gap: .5rem; }
 .dots.big i { width: 1.2rem; height: 1.2rem; }
+.set-count { display: flex; justify-content: center; gap: .6rem; margin: .3rem 0; }
 .hero .setup-line { display: block; margin: .5rem auto 0; min-height: 2.6rem; background: transparent; border: 1px dashed var(--line); color: var(--text); font-weight: 600; padding: .2rem .8rem; border-radius: .7rem; }
 .hero.complete { background: var(--ok-bg); border-color: var(--ok-btn); }
 .hero.complete .value { color: var(--ok); }
@@ -433,8 +434,8 @@ a.btn.big { display: flex; }
 html[data-size="xl"] .page-head h1, html[data-size="xxl"] .page-head h1 { font-size: 1.35rem; }
 
 /* v1.1: back to the workout, cardio block, last time next to today, today's muscles, where it was felt */
-:root { --bm-left: #f2b84b; --bm-part: #84b9f3; --bm-full: #1b64be; }
-@media (prefers-color-scheme: dark) { :root { --bm-left: #c98a1b; --bm-part: #1757ac; --bm-full: #6aabf1; } }
+:root { --bm-left: #f2b84b; --bm-part: #84b9f3; --bm-full: #1b64be; --bm-more: #8a5cc2; }
+@media (prefers-color-scheme: dark) { :root { --bm-left: #c98a1b; --bm-part: #1757ac; --bm-full: #6aabf1; --bm-more: #b48ce8; } }
 #backbar {
   position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); z-index: 21; width: 100%; min-height: 3.6rem; height: 3.6rem;
   border: 0; border-radius: 0; background: var(--ok-btn); color: #fff; justify-content: flex-start; gap: .7rem; padding: 0 1rem; text-align: left; line-height: 1.2;

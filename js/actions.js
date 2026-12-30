@@ -4,7 +4,7 @@ import { buildExport } from './logic/backup.js';
 import { setsCsv, bodyCsv } from './logic/csv.js';
 import { isoLocal } from './logic/time.js';
 import { uuid } from './logic/ids.js';
-import { cycleStatus, currentCycle, withNewCycle, withSkipped, withAdjusted, entriesFor } from './logic/plans.js';
+import { cycleStatus, currentCycle, withNewCycle, withSkipped, withAdjusted, entriesFor, sessionOf, plannedItems } from './logic/plans.js';
 import { mergeInPlan, unmergeInPlan } from './logic/merges.js';
 import { shareOrDownload, stamp } from './files.js';
 import { toast, safely } from './ui/common.js';
@@ -53,7 +53,7 @@ export async function startSession(planId, sessionId, bySession = {}) {
     if (!currentCycle(plan) || cycleStatus(plan, state.workouts).complete) next = withNewCycle(next, w.start);
     if (Object.keys(bySession).length) next = withAdjusted(next, bySession);
     if (next !== plan) plan = await save('plans', next);
-    Object.assign(w, { planId, sessionId, cycle: currentCycle(plan).n, exercises: entriesFor(sessionNow(), state.exMap) });
+    Object.assign(w, { planId, sessionId, cycle: currentCycle(plan).n, exercises: entriesFor(sessionNow(), state.exMap), planned: plannedItems(sessionOf(plan, sessionId)) });
     await save('workouts', w);
     location.hash = '#workout';
   });

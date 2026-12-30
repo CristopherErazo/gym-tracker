@@ -287,3 +287,14 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Filters**: muscle (the 19 regions, or cardio), equipment, and all / done before / never done / created by me; they combine with the search. Choosing a muscle also finds exercises where it only helps, main ones first.
 - **Order**: name, main muscle (with headings), last done, most done (number of workouts).
 - The choices stay while the app is open and are not stored.
+
+## v1.2.0: notes of 2026-12-30
+
+- **Answers**: the user accepted all four proposals. Body map colours show the share of the target; "planned" is the original session; the suggested values are saved.
+- **Sets**: "− set" and "＋ set" sit under the set dots on the Sets and Rest screens (replacing the stepper in More options). Never below the sets already done.
+- **Today's map**: 0, under 50 %, 50 %+, 75 %+, target reached; purple for trained without a target. "This cycle" compares each region with its plan. "7 days" and "This week" compare each muscle group with its weekly target (main muscles only, as decided on 2026-12-19), so all regions of a group share a colour and tapping one shows the group. Other maps still show numbers of sets.
+- **Vs plan**: past workouts and the finish summary. Planned is the session as saved in the cycle when the workout started, so "Shorter or longer" and "done early" show as less. Older workouts only know the exercises left in them.
+- **Followed suggestion**: rule 1 now has one exception. Saved per exercise when the first working set is logged: weight, reps and kind. Suggestions don't use it yet; that needs a few weeks of data.
+- **Exercise order**: unchanged (cardio first, then the session's order, else the order of adding).
+- **openGym** (github.com/DuarteSantos8/openGym): ideas only. The code is AGPL-3.0 and the exercise media belong to Gym visual. Ideas for later: one-tap backup exercise, plate calculator, import from Strong or Hevy, a recovery view.
+- **Data**: new optional fields `workout.planned`, `workout.exercises[].suggested`; `schemaVersion` stays 1, no migration. Export a backup before updating all the same.

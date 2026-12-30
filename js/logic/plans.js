@@ -4,7 +4,7 @@
 //            cycles[].items = { sessionId: [item] }: accepted adjustments that count for that cycle only
 //            cycles[].fit: the rest of the cycle was put into fewer sessions (see refit.js)
 //   item     { exerciseId, sets, repMin?, repMax?, supersetGroup? (see supersets.js), mergedFrom? (see merges.js) }
-//   workout  { …, planId?, sessionId?, cycle? } + exercises[] entries with plannedSets?, repMin?, repMax?, supersetGroup? (a copy of the plan that day)
+//   workout  { …, planId?, sessionId?, cycle?, planned?: [{ exerciseId, sets }] (see vsplan.js) } + exercises[] entries with plannedSets?, repMin?, repMax?, supersetGroup? (a copy of the plan that day)
 // What's done, next or missing is always calculated from the workouts, never stored.
 import { REGION_IDS, muscleWeightsOf } from './muscles.js';
 import { regionCoverage } from './coverage.js';
@@ -154,6 +154,9 @@ export function swapItem(item, ex, settings) {
   if (hasReps(ex) && item.repMin) Object.assign(next, { repMin: item.repMin, repMax: item.repMax });
   return next;
 }
+
+// What a workout remembers as planned: the session as saved in the cycle, without one-off adjustments.
+export const plannedItems = (session) => (session?.items || []).map((i) => ({ exerciseId: i.exerciseId, sets: i.sets }));
 
 // Workout entries for a session. Exercises that don't exist (any more) are left out.
 export const entriesFor = (session, exMap) => tidy((session.items || []).filter((i) => exMap.has(i.exerciseId)).map((i) => {

@@ -24,13 +24,14 @@ The user's in-app notes (developer mode) arrive as a Markdown export: handle the
 - Today: `js/ui/today.js` (To do card, muscle card), rows of the muscle list `js/logic/muscleview.js`.
 - Exercise list in Settings: filters and order `js/logic/browse.js`, screen `renderExerciseManager` in `js/ui/settings.js`.
 - Merged exercises: `js/logic/merges.js`. For calculations over the history use `trainingLog()` (`js/store.js`), which reads merged exercises as their target; never save its copies.
+- A workout against its plan: `js/logic/vsplan.js` (`workout.planned`), shown on past workouts and the finish summary.
 - Changes to the current cycle: exercises done early `js/logic/early.js`, fewer or more sessions `js/logic/refit.js`. Where an exercise was felt: `js/logic/felt.js`. Screens have the same names in `js/ui/`; the bar back to a running workout is `js/ui/backbar.js`.
 - This repository is public: never commit the user's backup, review file or anything taken from them.
 - All paths are relative (the app lives under `/gym-tracker/`).
 
 ## Data rules (non-negotiable)
 
-1. The log stores only facts. Suggestions, stats, recovery and weekly totals are always calculated, never stored.
+1. The log stores only facts. Suggestions, stats, recovery and weekly totals are always calculated, never stored. One exception (2026-12-30): the suggestion shown when an exercise's working sets began is a fact and is kept (`workout.exercises[].suggested`).
 2. Every record has an `id` (UUID; library exercises use fixed `lib-*` IDs) and an `updatedAt` timestamp.
 3. The database stores `schemaVersion`. Older data: save an automatic backup in IndexedDB, then migrate in order. Newer data: refuse to write and ask the user to update the app.
 4. Never change what an existing field means; add a new field instead.

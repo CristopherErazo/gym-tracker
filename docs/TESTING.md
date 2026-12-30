@@ -182,3 +182,10 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] A muscle: the exercises where it counts 1 come first, then ½, then ¼.
 - [ ] Order by main muscle shows headings; last done and most done show the number of workouts and when.
 - [ ] Open and save an exercise: the filters are still there.
+
+## Notes of 2026-12-30 (v1.2.0)
+- [ ] Sets and Rest screens: "＋ set" adds a dot; "− set" stops at the sets done; removing the last open set shows "Exercise complete".
+- [ ] Today: switch This cycle / 7 days / This week; the colours mean the same on each, with the legend under the map. In the weeks, tapping a muscle shows its group.
+- [ ] Start a session, do fewer sets of one exercise, more of another, add one: finish → "Vs plan" shows them, also later from History.
+- [ ] A workout without a session has no "Vs plan" switch.
+- [ ] Export a backup after a workout with suggestions: the exercise entries have `suggested`.

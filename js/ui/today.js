@@ -1,12 +1,12 @@
 // Today: the cycle with its next session, a To do card, and one muscle card (map + what is missing).
 import { state, activeWorkout, activePlan, trainingLog } from '../store.js';
 import { MUSCLES } from '../logic/constants.js';
-import { REGION_IDS, regionLabel } from '../logic/muscles.js';
-import { setsBetween, regionCoverage, stepForSets } from '../logic/coverage.js';
+import { REGIONS, REGION_IDS, regionLabel } from '../logic/muscles.js';
+import { setsBetween, regionCoverage, stepForShare } from '../logic/coverage.js';
 import { cycleCoverage } from '../logic/plans.js';
 import { cycleRows, weekRows, isMissing, regionsOf, groupBy, lastPerRegion } from '../logic/muscleview.js';
 import { fmtNum } from '../logic/units.js';
-import { coverageMap, mapLegend, regionAt } from './bodymap.js';
+import { shareMap, shareLegend, regionAt } from './bodymap.js';
 import { weeklyMuscleSets, lastTrained, targetFor, workoutSummary } from '../logic/stats.js';
 import { weekStart, formatDuration } from '../logic/time.js';
 import { esc, muscleLabel, agoText, fmtDate, toast, safely } from './common.js';
@@ -48,6 +48,15 @@ function muscleData() {
 }
 
 const nameOf = (d, id) => (d.planned ? regionLabel(id) : muscleLabel(id));
+const groupOfRegion = (id) => REGIONS.find((r) => r.id === id).group;
+
+// Sets and target per region: the plan for a cycle, else the weekly target of the region's group.
+function shares(d) {
+  if (d.planned) return Object.fromEntries(REGION_IDS.map((r) => [r, { sets: d.done[r].sets, target: d.planned[r].sets }]));
+  const byGroup = new Map(d.rows.map((r) => [r.id, r]));
+  return Object.fromEntries(REGION_IDS.map((r) => [r, byGroup.get(groupOfRegion(r))]));
+}
+
 const pct = (r) => (r.target > 0 ? Math.min(100, (r.sets / r.target) * 100) : 100);
 
 function sideList(d) {
@@ -95,21 +104,24 @@ function fullList(d) {
     ${d.rows.map((r) => `<div class="muscle st-${r.status === 'behind' && !r.sets ? 'none' : r.status}">
       <div class="top"><span class="name">${esc(muscleLabel(r.id))}</span>${pill(r)}</div>
       <div class="sub"><span class="bar"><span style="width:${pct(r)}%"></span></span><span>${fmtNum(r.sets)} of ${r.target} sets · ${ago(r.last)}</span></div></div>`).join('')}
-    <p class="small muted" style="margin-top:1rem">With helping muscles, as on the map:</p>`;
-  return `${mapLegend()}${groups}
-    <div class="bm-list with-last">${ids.map((r) => `<span>${esc(regionLabel(r))}</span><span class="bar"><span style="width:${(d.done[r].sets / max) * 100}%;background:var(--bm-${stepForSets(d.done[r].sets)})"></span></span><b>${fmtNum(d.done[r].sets)}${d.planned ? ` / ${fmtNum(d.planned[r].sets)}` : ''}</b><span class="small muted">${ago(d.regionLast[r])}</span>`).join('')}</div>
+    <p class="small muted" style="margin-top:1rem">With helping muscles:</p>`;
+  const color = (r) => (d.planned ? stepForShare(d.done[r].sets, d.planned[r].sets) : 2);
+  return `${groups}
+    <div class="bm-list with-last">${ids.map((r) => `<span>${esc(regionLabel(r))}</span><span class="bar"><span style="width:${(d.done[r].sets / max) * 100}%;background:var(--bm-${color(r)})"></span></span><b>${fmtNum(d.done[r].sets)}${d.planned ? ` / ${fmtNum(d.planned[r].sets)}` : ''}</b><span class="small muted">${ago(d.regionLast[r])}</span>`).join('')}</div>
     <p class="hint">A set counts 1 for a main muscle, ½ or ¼ for the others.${d.planned ? ' Second number: planned in this cycle. Workouts outside the plan count too.' : ''}</p>`;
 }
 
 function muscleCard() {
   const d = muscleData();
-  if (d.planned && ui.sel?.startsWith('g:')) ui.sel = null; // groups belong to the week
+  if (ui.sel?.startsWith(d.planned ? 'g:' : 'r:')) ui.sel = null; // a cycle counts regions, a week muscle groups
+  const values = shares(d);
   const [kind, id] = (ui.sel || '').split(':');
   const [title, text] = detail(d);
   return `<div class="card stack" id="mapcard">
       <div class="seg">${d.periods.map(([v, l]) => `<button data-period="${v}" class="${v === d.period ? 'on' : ''}">${l}</button>`).join('')}</div>
-      <div class="muscle-view"><div class="mv-map">${coverageMap(d.done, { tappable: true, selected: kind === 'g' ? regionsOf(id) : id || null })}</div>
+      <div class="muscle-view"><div class="mv-map">${shareMap(values, { tappable: true, selected: kind === 'g' ? regionsOf(id) : id || null })}</div>
         <div class="mv-list">${sideList(d)}</div></div>
+      ${shareLegend(REGION_IDS.some((r) => values[r].sets > 0 && !(values[r].target > 0)))}
       <div class="bm-detail" aria-live="polite">${title ? `<b>${esc(title)}</b>` : ''}<div class="small muted">${esc(text).replaceAll('\n', '<br>')}</div></div>
       <details ${ui.listOpen ? 'open' : ''} data-list><summary class="muted">Show all muscles</summary>${ui.listOpen ? fullList(d) : ''}</details>
     </div>`;
@@ -162,7 +174,11 @@ export function renderToday(root) {
       if (e.target.closest('[data-list] summary')) { e.preventDefault(); ui.listOpen = !ui.listOpen; }
       else if (period) localStorage.setItem(PERIOD, period);
       else if (picked) ui.sel = picked === ui.sel ? null : picked;
-      else if (e.target.closest('.bodymap')) { const r = regionAt(e); ui.sel = r && ui.sel !== `r:${r}` ? `r:${r}` : null; }
+      else if (e.target.closest('.bodymap')) {
+        const r = regionAt(e);
+        const next = r && (muscleData().planned ? `r:${r}` : `g:${groupOfRegion(r)}`);
+        ui.sel = next && ui.sel !== next ? next : null;
+      }
       else return;
       card.outerHTML = muscleCard();
       return;

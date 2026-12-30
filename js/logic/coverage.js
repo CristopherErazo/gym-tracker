@@ -28,6 +28,16 @@ export function regionCoverage(sets, exMap) {
 export const STEP_LABELS = ['0', '< 4', '4–6', '7–9', '10+'];
 export const stepForSets = (n) => (n <= 0 ? 0 : n < 4 ? 1 : n < 7 ? 2 : n < 10 ? 3 : 4);
 
+// Color step 0–4 for the share of a target (planned sets or weekly target), so every period reads the same way.
+// 'more': trained although there is no target.
+export const SHARE_LABELS = ['0', '< 50%', '50%+', '75%+', 'target'];
+export function stepForShare(sets, target) {
+  if (sets <= 0) return 0;
+  if (!(target > 0)) return 'more';
+  const share = sets / target + 1e-9;
+  return share < 0.5 ? 1 : share < 0.75 ? 2 : share < 1 ? 3 : 4;
+}
+
 // Color step for a muscle's level in one exercise.
 export const stepForLevel = (level) => ({ 1: 4, 0.5: 2, 0.25: 1 }[level] || 0);
 

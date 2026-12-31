@@ -50,7 +50,7 @@ const SECTIONS = {
     html: `<ol class="steps">
       <li><span><b>Setup (once)</b>The table shows last time next to today, set by set, and the plan above it. 📌 Machine setup is remembered for next time. Choose weight, reps and sets.</span></li>
       <li><span><b>💡 Suggestion</b>Weight and reps are filled in from your past workouts, with the reason. “Use last time” goes back to those values. Own weight step: ✎ Edit exercise. Turn it off in Settings → Workout.</span></li>
-      <li><span><b>▶ How to do it</b>Shows the movement with short tips. Not every exercise has one yet. Wrong one? Choose another in ✎ Edit exercise.</span></li>
+      <li><span><b>▶ How to do it</b>Shows the movement with short tips and the path of your hands or feet. Not every exercise has one. Wrong one? Choose another in ✎ Edit exercise.</span></li>
       <li class="c-go"><span><b>Sets</b>The screen shows the next set (e.g. “Set 2 of 4”), dots for your progress and a big green Done button.</span></li>
       <li class="c-rest"><span><b>Rest</b>Big countdown. −15 / +15 / Skip if you need. Tap how many more reps you could have done (optional).</span></li>
       <li><span><b>💪 Where did you feel it?</b>After an exercise, tap the muscles you felt and what stopped you, e.g. grip. If it keeps differing from what the exercise is meant for, the app offers to adjust its muscles. Optional.</span></li>

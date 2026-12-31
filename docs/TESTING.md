@@ -189,3 +189,7 @@ Before testing a release that changes the data format: **export a backup first**
 - [ ] Start a session, do fewer sets of one exercise, more of another, add one: finish → "Vs plan" shows them, also later from History.
 - [ ] A workout without a session has no "Vs plan" switch.
 - [ ] Export a backup after a workout with suggestions: the exercise entries have `suggested`.
+
+## Execution figures (v1.3.0)
+- [ ] Open ▶ on the exercises you do most: the movement is right and nothing jumps, in light and dark mode.
+- [ ] ✎ Edit exercise → Figure lists all of them; choosing one works.

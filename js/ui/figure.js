@@ -83,32 +83,65 @@ const SHAPES = {
 
 // The other arm and leg: a little further away in the side view, mirrored in the front view.
 const FAR = [5, 3];
+SHAPES.back = {
+  ...SHAPES.front,
+  torso: { d: SHAPES.front.torso.d, muscles: {
+    upper_traps: 'M36 0L44 3L47 12L54 4V-4L47 -12L44 -3Z',
+    mid_back: 'M27 0L36 0.5L43 3L40 12L32 9ZM27 0L36 -0.5L43 -3L40 -12L32 -9Z',
+    lats: 'M12 2L27 1L33 10L36 20L22 16ZM12 -2L27 -1L33 -10L36 -20L22 -16Z',
+    lower_back: 'M5 0.5L18 0.5L14 7L5 6ZM5 -0.5L18 -0.5L14 -7L5 -6Z',
+    glutes: 'M4 0.5C8 5 6 12 -12 14L-12 0.5ZM4 -0.5C8 -5 6 -12 -12 -14L-12 -0.5Z',
+  } },
+  head: { d: SHAPES.front.head.d, muscles: {}, extra: '<path class="hair" d="M10 -7C14 -11 33.5 -12 33.5 0C33.5 12 14 11 10 7C15 4 15 -4 10 -7Z"/>' },
+  thigh: { d: SHAPES.front.thigh.d, muscles: { hamstrings: 'M4 -2C14 -3 26 -2 35 -0.5C32 6 24 10 12 11L4 12Z', glutes: 'M-8 -11L6 -11C8 -2 6 6 2 11L-8 11Z', adductors: 'M0 -3C8 -4 16 -3.4 23 -2L23 -11L0 -11Z' } },
+  upperArm: { d: SHAPES.front.upperArm.d, muscles: { side_delts: 'M-8 -0.6C0 0.4 8 1 13 0.6C11 6 6 10 -8 10Z', rear_delts: 'M-8 -0.6C0 0.4 6 0.8 11 0.4C8 -2 4 -7 -8 -8Z', triceps: 'M10 -1C16 -2.4 22 -1.8 26 -0.6C22 4 16 4.4 10 2Z' } },
+};
+
 const ARM = ['upperArm', 'forearm'];
 const LEG = ['foot', 'shin', 'thigh'];
 const BODY = ['torso', 'head'];
 
-const place = ({ at, angle }) => `translate(${r1(at[0])} ${r1(at[1])}) rotate(${r1(angle)})`;
-const placeFar = ({ at, angle }, front) => (front
-  ? `scale(-1 1) ${place({ at, angle })}`
-  : place({ at: [at[0] + FAR[0], at[1] + FAR[1]], angle }));
+const place = ({ at, angle, scale = 1 }) => `translate(${r1(at[0])} ${r1(at[1])}) rotate(${r1(angle)})${scale === 1 ? '' : ` scale(${r1(scale)} 1)`}`;
+const placeFar = ({ at, angle, scale }, front) => (front
+  ? `scale(-1 1) ${place({ at, angle, scale })}`
+  : place({ at: [at[0] + FAR[0], at[1] + FAR[1]], angle, scale }));
 
 const HELD = {
   barbell: { near: [-1.5, -1], far: [FAR[0] * 1.7, FAR[1] * 1.7], html: '<circle class="plate" r="15"/><circle class="ring" r="11.5"/><circle class="iron" r="5"/><circle class="steel" r="2.4"/>' },
+  grip: { near: [0, 0], far: FAR, html: '<circle class="plate" r="3.8"/><circle class="steel" r="1.4"/>' },
+  // Seen from the side, turned with the forearm.
+  hammer: { near: [0, 0], far: FAR, html: '<path class="bar" d="M-9 0H9"/><rect class="plate" x="-12" y="-6" width="5.5" height="12" rx="1.5"/><rect class="plate" x="6.5" y="-6" width="5.5" height="12" rx="1.5"/>' },
   dumbbell: { near: [0, 0], far: FAR, html: '<path class="plate" d="M7.5 0L3.75 6.5H-3.75L-7.5 0L-3.75 -6.5H3.75Z"/><circle class="ring" r="4.2"/><circle class="steel" r="2"/>' },
 };
 
 const upholstery = (x, y, w) => `<rect class="pad" x="${x}" y="${y - 7}" width="${w}" height="7" rx="3.5"/><path class="shine" d="M${x + 4} ${y - 1.8}H${x + w - 4}"/>`;
 const foot = (x) => `<path class="frame" d="M${x - 6} 1.5H${x + 6}"/>`;
 
-function propHtml(p) {
+const rollerHtml = (x, y) => `<circle class="pad" cx="${x}" cy="${y}" r="6"/><circle class="steel" cx="${x}" cy="${y}" r="1.8"/>`;
+const padHtml = ([[x1, y1], [x2, y2]]) => `<path class="cushion" d="M${x1} ${y1}L${x2} ${y2}"/>`;
+
+// Where a prop that moves with the body is: a joint, `out` to the side of its limb, plus `at`.
+function followAt(p, { points, limbs }) {
+  if (p.type === 'pad') return points[p.follow];
+  const side = ((limbs[p.limb].angle + 90) * Math.PI) / 180;
+  return [points[p.follow][0] + p.out * Math.cos(side) + p.at[0], points[p.follow][1] + p.out * Math.sin(side) + p.at[1]];
+}
+
+function propHtml(p, i) {
+  if (p.follow) return `<g data-follow="${i}">${p.type === 'pad' ? padHtml(p.line) : rollerHtml(0, 0)}</g>`;
   if (p.type === 'bench') {
     const [a, b] = [p.x + 11, p.x + p.w - 14];
     return `<path class="frame" d="M${a} ${p.y - 6}V2M${b} ${p.y - 6}V2M${a} 12H${b}"/>${foot(a)}${foot(b)}${upholstery(p.x, p.y, p.w)}`;
   }
   if (p.type === 'seat') return `<path class="frame" d="M${p.x + p.w / 2} ${p.y - 6}V2"/>${foot(p.x + p.w / 2)}${upholstery(p.x, p.y, p.w)}`;
-  if (p.type === 'kneepad') return `<circle class="pad" cx="${p.x}" cy="${p.y}" r="6"/><circle class="steel" cx="${p.x}" cy="${p.y}" r="1.8"/>`;
+  if (p.type === 'kneepad') return rollerHtml(p.x, p.y);
+  if (p.type === 'roller') return rollerHtml(...p.at);
+  if (p.type === 'pad') return padHtml(p.line);
+  if (p.type === 'frame') return `<path class="frame" d="${p.d}"/>`;
+  if (p.type === 'block') return `<rect class="pad" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="2"/>`;
+  if (p.type === 'lever') return `<path class="frame" data-lever="${p.x} ${p.y}"/>${rollerHtml(p.x, p.y)}`;
   if (p.type === 'cable') {
-    const plates = (from, n) => Array.from({ length: n }, (_, i) => `<rect class="plate" x="${p.post - 9}" y="${from + i * 6}" width="18" height="5" rx="1.2"/>`).join('');
+    const plates = (from, n) => Array.from({ length: n }, (_, k) => `<rect class="plate" x="${p.post - 9}" y="${from + k * 6}" width="18" height="5" rx="1.2"/>`).join('');
     // The top plates move with the handle, the rest stays.
     return `<path class="frame" d="M${p.post} 2V${p.y + 5}H${p.x}M${p.post} 56H27"/>${foot(p.post)}${plates(3, 3)}<g data-stack>${plates(21, 3)}</g>`;
   }
@@ -117,14 +150,15 @@ function propHtml(p) {
 
 // The way the hands go, with an arrow head where the lifting ends.
 function trace(figure) {
-  const points = Array.from({ length: 21 }, (_, i) => pointsOf(poseAt(figure, i / 20), figure.view).points.hand);
+  const of = figure.traceOf || 'hand';
+  const points = Array.from({ length: 21 }, (_, i) => { const at = pointsOf(poseAt(figure, i / 20), figure.view); return of === 'grip' ? at.grip : at.points[of]; });
   if (figure.lowersFirst) points.reverse();
   const [tip, before] = [points[20], points[18]];
   if (Math.hypot(tip[0] - points[0][0], tip[1] - points[0][1]) < 8) return '';
   const angle = (Math.atan2(tip[1] - before[1], tip[0] - before[0]) * 180) / Math.PI;
   const line = (list, flip) => `<path class="trace" d="M${list.map((q) => `${r1(flip * q[0])} ${r1(q[1])}`).join('L')}"/>`;
   const one = (flip) => `${line(points, flip)}<path class="arrow" transform="translate(${r1(flip * tip[0])} ${r1(tip[1])}) rotate(${r1(flip < 0 ? 180 - angle : angle)})" d="M3 0L-4 4L-4 -4Z"/>`;
-  return figure.view === 'front' ? one(1) + one(-1) : one(1);
+  return figure.view === 'side' ? one(1) : one(1) + one(-1);
 }
 
 // Light from above on every part; the clip shapes keep the muscles inside the outline.
@@ -135,7 +169,7 @@ const defs = (view) => `<defs><linearGradient id="fig-shade" x1="0" y1="0" x2="0
 export function drawing(id, ex) {
   const figure = FIGURES[id];
   const shapes = SHAPES[figure.view];
-  const front = figure.view === 'front';
+  const front = figure.view !== 'side';
   const held = heldBy(figure, ex);
   // Limbs that belong together: first all outlines, then all fills, so the joints show no seams.
   const chain = (names, far) => {
@@ -151,35 +185,55 @@ export function drawing(id, ex) {
   };
   const disc = (which, more = '') => (HELD[held] ? `<g data-held="${which}" class="held ${held}${more}">${HELD[held].html}</g>` : '');
   const cable = figure.props.find((p) => p.type === 'cable');
+  const pulleys = figure.props.filter((p) => p.type === 'pulley');
+  const sides = front ? [1, -1] : [1];
+  // Props in one layer; on front and back views the other side is the mirror image.
+  const props = (inFront) => sides.map((k) => `<g${k < 0 ? ' transform="scale(-1 1)"' : ''}>${figure.props.map((p, i) => (!!p.front === inFront
+    && (k > 0 || p.follow || p.type === 'frame' || p.type === 'pulley') ? propHtml(p, i) : '')).join('')}</g>`).join('');
+  const lines = pulleys.flatMap((p) => sides.map((k) => `<path class="cable" data-pulley="${p.x} ${p.y} ${k}"/><circle class="pulley" cx="${k * p.x}" cy="${p.y}" r="5"/><circle class="steel" cx="${k * p.x}" cy="${p.y}" r="1.6"/>`)).join('');
   const [x, y, w, h] = figure.box;
   return `<svg class="figure" data-figure="${id}" viewBox="${x} ${-(y + h)} ${w} ${h + 6}" aria-hidden="true">${defs(figure.view)}<g transform="scale(1 -1)">
     <ellipse class="shadow" cx="${x + w / 2}" cy="0" rx="${w * 0.34}" ry="3"/>
     <path class="floor" d="M${x + 4} 0H${x + w - 4}"/>
     ${front ? '' : disc('far', ' far')}
     ${front ? '' : chain(ARM, true)}${chain(LEG, true)}
-    ${figure.props.map(propHtml).join('')}
+    ${props(false)}${lines}
     ${cable ? `<path class="cable" data-cable="${cable.x} ${cable.y}"/><circle class="pulley" cx="${cable.x}" cy="${cable.y}" r="5"/><circle class="steel" cx="${cable.x}" cy="${cable.y}" r="1.6"/>` : ''}
     ${front ? chain(LEG) + chain(BODY) : chain(BODY) + chain(LEG)}
     ${held === 'bar' ? '<path class="handle" data-handle/>' : ''}
     ${front ? chain(ARM, true) : ''}${chain(ARM)}
-    ${disc('near')}${front ? disc('far') : ''}${trace(figure)}</g></svg>`;
+    ${props(true)}${disc('near')}${front ? disc('far') : ''}${trace(figure)}</g></svg>`;
 }
 
 // Moves the figure to t (0 = start pose, 1 = end pose).
 export function moveTo(svg, t) {
   const figure = FIGURES[svg.dataset.figure];
-  const front = figure.view === 'front';
-  const { limbs, points: { hand } } = pointsOf(poseAt(figure, t), figure.view);
+  const front = figure.view !== 'side';
+  const at = pointsOf(poseAt(figure, t), figure.view);
+  const { limbs, grip: hand } = at;
   for (const el of svg.querySelectorAll('[data-limb]')) {
     const far = el.dataset.limb.startsWith('far-');
-    const l = limbs[far ? el.dataset.limb.slice(4) : el.dataset.limb];
-    el.setAttribute('transform', far ? placeFar(l, front) : place(l));
+    const name = far ? el.dataset.limb.slice(4) : el.dataset.limb;
+    const own = far && limbs[`far${name[0].toUpperCase()}${name.slice(1)}`]; // the other side has its own pose
+    el.setAttribute('transform', own ? place(own) : far ? placeFar(limbs[name], front) : place(limbs[name]));
   }
   for (const el of svg.querySelectorAll('[data-held]')) {
     const far = el.dataset.held === 'far';
-    const h = HELD[el.classList.contains('barbell') ? 'barbell' : 'dumbbell'];
-    const [dx, dy] = front ? [0, 0] : h[el.dataset.held];
-    el.setAttribute('transform', `translate(${r1((front && far ? -hand[0] : hand[0]) + dx)} ${r1(hand[1] + dy)})`);
+    const kind = Object.keys(HELD).find((k) => el.classList.contains(k));
+    const [dx, dy] = front ? [0, 0] : HELD[kind][el.dataset.held];
+    const turn = kind === 'hammer' ? ` rotate(${r1(limbs.forearm.angle + 90)})` : '';
+    // A one-sided exercise has nothing in the other hand.
+    el.style.display = far && limbs.farForearm ? 'none' : '';
+    el.setAttribute('transform', `translate(${r1((front && far ? -hand[0] : hand[0]) + dx)} ${r1(hand[1] + dy)})${turn}`);
+  }
+  for (const el of svg.querySelectorAll('[data-follow]')) {
+    const [x, y] = followAt(figure.props[el.dataset.follow], at);
+    el.setAttribute('transform', `translate(${r1(x)} ${r1(y)})`);
+  }
+  for (const el of svg.querySelectorAll('[data-lever]')) el.setAttribute('d', `M${el.dataset.lever}L${r1(hand[0])} ${r1(hand[1])}`);
+  for (const el of svg.querySelectorAll('[data-pulley]')) {
+    const [x, y, k] = el.dataset.pulley.split(' ').map(Number);
+    el.setAttribute('d', `M${k * x} ${y}L${r1(k * hand[0])} ${r1(hand[1])}`);
   }
   const cable = svg.querySelector('[data-cable]');
   if (cable) {

@@ -298,3 +298,11 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Exercise order**: unchanged (cardio first, then the session's order, else the order of adding).
 - **openGym** (github.com/DuarteSantos8/openGym): ideas only. The code is AGPL-3.0 and the exercise media belong to Gym visual. Ideas for later: one-tap backup exercise, plate calculator, import from Strong or Hevy, a recovery view.
 - **Data**: new optional fields `workout.planned`, `workout.exercises[].suggested`; `schemaVersion` stays 1, no migration. Export a backup before updating all the same.
+
+## v1.3.0: execution figures redrawn and completed (2026-12-31)
+
+- **Answers**: the user wanted a much more polished look with inspiration from openGym, approved the new style on the first six, and asked for all the rest.
+- **Own drawings only**: openGym's animations belong to Gym visual, whose notice forbids using them as a basis for new ones. They were not opened.
+- **Style**: body contours, separated muscles (worked ones in the body map colours), light shading, solid equipment, a dotted path with an arrow where the lifting ends, and "Lift / Lower slowly / Hold" under the picture.
+- **35 figures**. Arms or thighs coming towards the viewer are drawn shorter; flies and seated hip work use the front view, the rear delt machine a back view.
+- **Data**: nothing new. Figures still come from the exercise's name and equipment, or the choice in Edit exercise.

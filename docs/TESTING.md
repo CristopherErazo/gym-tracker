@@ -197,3 +197,8 @@ Before testing a release that changes the data format: **export a backup first**
 ## Pictures in session lists (v1.3.1)
 - [ ] Workout list, Today → tap a session letter, and editing a session show a picture per exercise; tapping one plays it.
 - [ ] Dragging to reorder still works; long names still fit on the phone.
+
+## New Workout tab (v1.4.0)
+- [ ] Cards: tapping the card or Start opens the exercise, the picture plays the movement, ⋯ opens the options, ⠿ reorders.
+- [ ] Muscles, Cardio, Warm-up and Feel work; after adding cardio or a warm-up its card replaces the button.
+- [ ] A past workout from History still shows its map, warm-up and cardio.

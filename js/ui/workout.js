@@ -30,7 +30,7 @@ import { compareWithPlan } from '../logic/vsplan.js';
 import { rememberPlace } from './backbar.js';
 import { feltButton, openFelt, feltOffer, onFeltOffer } from './felt.js';
 import { earlyHint, onEarlyClick } from './early.js';
-import { figureButton, openFigure } from './figure.js';
+import { figureButton, openFigure, thumb, paintThumbs } from './figure.js';
 import { readinessCard, onReadinessClick, openReadiness, painTags, openPain } from './wellbeing.js';
 import { openNoteSheet } from './feedback.js';
 import { lastPain, painText, levelText } from '../logic/wellbeing.js';
@@ -204,6 +204,7 @@ function renderOverview(root, w) {
       return `<div class="card ex${complete ? ' done' : ''}" data-ex="${esc(e.exerciseId)}">
         <div class="ex-row">
           ${list.length > 1 ? `<button class="drag ghost" data-drag aria-label="Drag to reorder">⠿</button>` : ''}
+          ${thumb(ex)}
           <div class="grow" data-act="open">
             <h3>${esc(exName(e.exerciseId))}</h3>${supersetTag(list, e.exerciseId)}
             <div class="ex-sum">${working ? esc(formatSetsShort(sets, fmtOpts(ex))) + unitHint(ex) : 'Not started'}</div>
@@ -221,6 +222,7 @@ function renderOverview(root, w) {
       ? `<button class="primary big" data-act="done" style="margin-top:.7rem">Done editing</button>`
       : `<button class="go big" data-act="finish" style="margin-top:.7rem" ${all.length || (w.blocks || []).length ? '' : 'hidden'}>🏁 Finish workout</button>`}`;
 
+  paintThumbs(root);
   root.onpointerdown = (ev) => {
     const handle = ev.target.closest('[data-drag]');
     if (handle) startDrag(ev, handle, root, (from, to) => { w.exercises = tidy([...all.filter(isCardioEntry), ...moved(list, from, to)]); persist(w); });
@@ -228,6 +230,8 @@ function renderOverview(root, w) {
   root.onclick = (ev) => {
     if (onReadinessClick(ev, w, { persist, redraw: () => renderOverview(root, w) })) return;
     if (onMapView(ev, w)) return;
+    const pic = ev.target.closest('[data-thumb]')?.dataset.thumb;
+    if (pic) { openFigure(state.exMap.get(pic)); return; }
     const pain = ev.target.closest('[data-pain]')?.dataset.pain;
     if (pain) { openPain(w, persist, { id: pain }); return; }
     const exId = ev.target.closest('[data-ex]')?.dataset.ex;

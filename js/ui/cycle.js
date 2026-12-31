@@ -5,6 +5,7 @@ import { timingStats, estimateMs, estimateText } from '../logic/timing.js';
 import { esc, fmtDate, openSheet, closeSheet, toast, safely } from './common.js';
 import { coverageMap, mapLegend } from './bodymap.js';
 import { startWorkout, startSession, usePlan, skipSession, editPlan } from '../actions.js';
+import { thumb, paintThumbs, openFigure } from './figure.js';
 import { openSessionStyle } from './session-style.js';
 import { partnerOf } from '../logic/supersets.js';
 import { openRefit, canRefit } from './refit.js';
@@ -174,7 +175,7 @@ function openSession(plan, sessionId) {
     <div class="stack">
       ${time ? `<p><b>${time}</b> <span class="small muted">${stats.measured ? 'based on your past workouts' : 'rough guess until you have logged more workouts'}</span></p>` : ''}
       ${adjusted ? '<div class="row"><span class="small muted grow">Adjusted for this cycle only.</span><button data-x="as-planned">Back to the plan</button></div>' : ''}
-      ${items.length ? `<div>${items.map((i) => `<div class="plan-row"><span class="grow">${partnerOf(items, i.exerciseId) ? '🔗 ' : ''}${esc(state.exMap.get(i.exerciseId).name)}</span><b>${esc(itemText(i, state.exMap.get(i.exerciseId)))}</b></div>`).join('')}</div>` : '<p class="muted">No exercises yet. Tap Edit to add some.</p>'}
+      ${items.length ? `<div>${items.map((i) => `<div class="plan-row">${thumb(state.exMap.get(i.exerciseId))}<span class="grow">${partnerOf(items, i.exerciseId) ? '🔗 ' : ''}${esc(state.exMap.get(i.exerciseId).name)}</span><b>${esc(itemText(i, state.exMap.get(i.exerciseId)))}</b></div>`).join('')}</div>` : '<p class="muted">No exercises yet. Tap Edit to add some.</p>'}
       ${start ? `<button class="${is === 'todo' || st.complete ? 'primary' : ''} big" data-x="start" ${busy ? 'disabled' : ''}>${start}</button>` : ''}
       ${start && !busy && (is === 'todo' || st.complete) ? '<button class="block" data-x="style">⏱ Shorter or longer today</button>' : ''}
       ${start && busy ? '<p class="hint">Finish the current workout first.</p>' : ''}
@@ -183,7 +184,10 @@ function openSession(plan, sessionId) {
         <button data-x="edit">✎ Edit</button></div>
       ${items.length ? `${coverageMap(plannedCoverage([session], state.exMap))}${mapLegend()}` : ''}
     </div>`);
+  paintThumbs(sheet);
   sheet.onclick = async (e) => {
+    const pic = e.target.closest('[data-thumb]')?.dataset.thumb;
+    if (pic) { await closeSheet(); openFigure(state.exMap.get(pic)); return; }
     const x = e.target.closest('[data-x]')?.dataset.x;
     if (!x) return;
     await closeSheet();

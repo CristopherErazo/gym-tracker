@@ -11,6 +11,7 @@ import { uuid } from '../logic/ids.js';
 import { usePlan, startNewCycle, editPlan } from '../actions.js';
 import { esc, num, fmtDate, openSheet, closeSheet, toast, safely, go } from './common.js';
 import { coverageMap, mapLegend } from './bodymap.js';
+import { thumb, paintThumbs, openFigure } from './figure.js';
 import { openExercisePicker } from './exercise-picker.js';
 import { startDrag, moved } from './drag.js';
 import { sessionLabel, sessionTime, timing } from './cycle.js';
@@ -210,6 +211,7 @@ function renderSession(root, plan, session) {
       const reps = ex && !isCardio(ex) && ex.measure !== 'time';
       return `<div class="card ex"><div class="ex-row">
           ${items.length > 1 ? '<button class="drag ghost" data-drag aria-label="Drag to reorder">⠿</button>' : ''}
+          ${thumb(ex)}
           <div class="grow"><h3>${esc(ex?.name || 'Unknown exercise')}</h3>${supersetTag(items, it.exerciseId)}</div>
           <button class="icon-btn ghost" data-act="menu" data-i="${i}" aria-label="Options">⋯</button></div>
         ${isCardio(ex) ? '' : `<div class="plan-item">
@@ -222,6 +224,7 @@ function renderSession(root, plan, session) {
     ${items.length ? `<h2>Sets per muscle</h2><div class="card stack">${coverageMap(plannedCoverage([session], state.exMap))}${mapLegend()}</div>` : ''}
     <a class="btn primary big" href="${planHash(plan.id)}" style="margin-top:.7rem">Done</a>`;
 
+  paintThumbs(root);
   root.onpointerdown = (ev) => {
     const handle = ev.target.closest('[data-drag]');
     if (handle) startDrag(ev, handle, root, (from, to) => edit((s) => { s.items = moved(s.items, from, to); }));
@@ -237,6 +240,8 @@ function renderSession(root, plan, session) {
     }
   };
   root.onclick = (e) => {
+    const pic = e.target.closest('[data-thumb]')?.dataset.thumb;
+    if (pic) { openFigure(state.exMap.get(pic)); return; }
     const b = e.target.closest('[data-act]');
     const i = Number(b?.dataset.i);
     switch (b?.dataset.act) {

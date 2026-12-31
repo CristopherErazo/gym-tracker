@@ -175,7 +175,7 @@ function openSession(plan, sessionId) {
     <div class="stack">
       ${time ? `<p><b>${time}</b> <span class="small muted">${stats.measured ? 'based on your past workouts' : 'rough guess until you have logged more workouts'}</span></p>` : ''}
       ${adjusted ? '<div class="row"><span class="small muted grow">Adjusted for this cycle only.</span><button data-x="as-planned">Back to the plan</button></div>' : ''}
-      ${items.length ? `<div>${items.map((i) => `<div class="plan-row">${thumb(state.exMap.get(i.exerciseId))}<span class="grow">${partnerOf(items, i.exerciseId) ? '🔗 ' : ''}${esc(state.exMap.get(i.exerciseId).name)}</span><b>${esc(itemText(i, state.exMap.get(i.exerciseId)))}</b></div>`).join('')}</div>` : '<p class="muted">No exercises yet. Tap Edit to add some.</p>'}
+      ${items.length ? `<div>${items.map((i) => `<div class="plan-row pic"><span class="grow">${partnerOf(items, i.exerciseId) ? '🔗 ' : ''}${esc(state.exMap.get(i.exerciseId).name)}<b class="ex-plan">${esc(itemText(i, state.exMap.get(i.exerciseId)))}</b></span>${thumb(state.exMap.get(i.exerciseId))}</div>`).join('')}</div>` : '<p class="muted">No exercises yet. Tap Edit to add some.</p>'}
       ${start ? `<button class="${is === 'todo' || st.complete ? 'primary' : ''} big" data-x="start" ${busy ? 'disabled' : ''}>${start}</button>` : ''}
       ${start && !busy && (is === 'todo' || st.complete) ? '<button class="block" data-x="style">⏱ Shorter or longer today</button>' : ''}
       ${start && busy ? '<p class="hint">Finish the current workout first.</p>' : ''}

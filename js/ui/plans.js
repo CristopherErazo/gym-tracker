@@ -1,7 +1,7 @@
 // Building cycles.  #plans  all cycles  ·  #plans/<id>  one cycle  ·  #plans/<id>/<sessionId>  one session  ·  #plans/<id>/goal  see suggest.js
 import { state, save, saveSettings, activePlan, livePlans, trainingLog } from '../store.js';
 import {
-  liveSessions, sessionOf, currentCycle, cycleStatus, plannedCoverage, itemFor, itemsFromWorkout, swapItem, withReps,
+  liveSessions, sessionOf, currentCycle, cycleStatus, plannedCoverage, itemFor, itemsFromWorkout, swapItem, withReps, itemText,
   withAdjusted, copyOfPlan,
 } from '../logic/plans.js';
 import { REGION_IDS, regionLabel } from '../logic/muscles.js';
@@ -211,8 +211,8 @@ function renderSession(root, plan, session) {
       const reps = ex && !isCardio(ex) && ex.measure !== 'time';
       return `<div class="card ex"><div class="ex-row">
           ${items.length > 1 ? '<button class="drag ghost" data-drag aria-label="Drag to reorder">⠿</button>' : ''}
+          <div class="grow"><h3>${esc(ex?.name || 'Unknown exercise')}</h3><b class="ex-plan">${esc(itemText(it, ex))}</b>${supersetTag(items, it.exerciseId)}</div>
           ${thumb(ex)}
-          <div class="grow"><h3>${esc(ex?.name || 'Unknown exercise')}</h3>${supersetTag(items, it.exerciseId)}</div>
           <button class="icon-btn ghost" data-act="menu" data-i="${i}" aria-label="Options">⋯</button></div>
         ${isCardio(ex) ? '' : `<div class="plan-item">
           <div><span class="small muted">Sets</span><div class="row"><button data-act="sets" data-i="${i}" data-d="-1" aria-label="Fewer sets">−</button><b>${it.sets}</b><button data-act="sets" data-i="${i}" data-d="1" aria-label="More sets">+</button></div></div>

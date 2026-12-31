@@ -204,13 +204,13 @@ function renderOverview(root, w) {
       return `<div class="card ex${complete ? ' done' : ''}" data-ex="${esc(e.exerciseId)}">
         <div class="ex-row">
           ${list.length > 1 ? `<button class="drag ghost" data-drag aria-label="Drag to reorder">⠿</button>` : ''}
-          ${thumb(ex)}
           <div class="grow" data-act="open">
-            <h3>${esc(exName(e.exerciseId))}</h3>${supersetTag(list, e.exerciseId)}
+            <h3>${esc(exName(e.exerciseId))}</h3><b class="ex-plan">${esc(planText(w, e.exerciseId) || `${target} set${target === 1 ? '' : 's'}`)}</b>${supersetTag(list, e.exerciseId)}
             <div class="ex-sum">${working ? esc(formatSetsShort(sets, fmtOpts(ex))) + unitHint(ex) : 'Not started'}</div>
             <div class="dots" aria-label="${working} of ${target} sets">${dotsHtml(working, target)}</div>${mergedLine(e.exerciseId)}${e.felt ? `<div class="ex-sum">💪 ${esc(feltText(e.felt))}</div>` : ''}
           </div>
           ${complete ? `<span class="tag ok">✓ Done</span>` : working ? `<span class="tag">${working}/${target}</span>` : ''}
+          ${thumb(ex)}
           <button class="icon-btn ghost" data-act="menu" aria-label="Options">⋯</button>
         </div>
         ${complete ? '' : `<button class="${working ? '' : 'primary '}block" data-act="open" style="margin-top:.6rem">${working ? 'Continue ›' : 'Start ›'}</button>`}

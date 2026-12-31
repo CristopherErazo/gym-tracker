@@ -310,4 +310,5 @@ From the notes export of 2026-12-26 and the user's answers:
 ## v1.3.1: pictures in the session lists (2026-12-31)
 
 - **Request**: the picture of each exercise next to it in the lists of what to do in a session.
+- **Layout** (user's choice): name, sets × reps under it, picture on the right.
 - **Where**: the workout's exercise list, the session preview on Today, and editing a session. A still of the figure halfway through a rep; tapping it plays it. Without a figure: the muscle map; cardio: 🏃.

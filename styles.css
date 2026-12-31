@@ -518,6 +518,10 @@ button.cyc { flex-direction: column; justify-content: flex-start; gap: .25rem; m
 .st-plan .bar > span { background: var(--accent); }
 #mapcard .bm-detail { min-height: 2.8rem; }
 .bm-list.with-last { grid-template-columns: auto 1fr auto auto; }
+.today-map { display: flex; width: 100%; height: auto; padding: .7rem .8rem; text-align: left; gap: .8rem; font-weight: 400; border-radius: var(--radius); }
+.today-map .bodymap.mini { width: 6.2rem; }
+.today-map .grow > * { display: block; }
+.today-map .grow > * + * { margin-top: .2rem; }
 
 /* Exercises in Settings: muscles with their share, map beside them */
 .ex-muscles { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .35rem; }
@@ -539,8 +543,6 @@ button.cyc { flex-direction: column; justify-content: flex-start; gap: .25rem; m
 .ex-plan { display: block; margin-top: .15rem; font-variant-numeric: tabular-nums; }
 
 /* Workout list: one large card per exercise */
-.tool-row { display: flex; gap: .4rem; margin-bottom: .7rem; }
-.tool-row button { flex: 1; min-width: 0; min-height: 2.8rem; padding: 0; font-size: .88rem; white-space: nowrap; }
 .card.big-ex { position: relative; display: flex; align-items: center; gap: .4rem; padding: .5rem; cursor: pointer; }
 .card.big-ex.now { border-color: var(--accent); background: var(--accent-bg); }
 .card.big-ex.done > .grow, .card.big-ex.done > .thumb { opacity: .55; }

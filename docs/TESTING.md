@@ -200,5 +200,4 @@ Before testing a release that changes the data format: **export a backup first**
 
 ## New Workout tab (v1.4.0)
 - [ ] Cards: tapping the card or Start opens the exercise, the picture plays the movement, ⋯ opens the options, ⠿ reorders.
-- [ ] Muscles, Cardio, Warm-up and Feel work; after adding cardio or a warm-up its card replaces the button.
 - [ ] A past workout from History still shows its map, warm-up and cardio.

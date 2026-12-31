@@ -176,25 +176,25 @@ function renderOverview(root, w) {
   const all = entries(w);
   const list = all.filter((e) => !isCardioEntry(e));
   const sum = workoutSummary(w, state.exMap);
-  const cardio = all.some(isCardioEntry);
   const current = currentExercise(w, list);
   root.innerHTML = `
     <div class="page-head">
       <div class="grow">
-        <h1 style="margin:0">${past ? esc(fmtDate(w.start)) : w.planId ? esc(sessionLabel(planOf(w), w.sessionId)) : 'Workout'}</h1>
-        <div class="muted small">${past ? `${fmtTime(w.start)}–${fmtTime(w.end)} · ${sum.exercises} exercise${sum.exercises === 1 ? '' : 's'} · ` : ''}${sum.workingSets} set${sum.workingSets === 1 ? '' : 's'}${timeLeft(w, all)}</div>
+        <h1 style="margin:0">${past ? esc(fmtDate(w.start)) : 'Workout'}</h1>
+        <div class="muted small">${past ? `${fmtTime(w.start)}–${fmtTime(w.end)} · ` : ''}${sum.exercises} exercise${sum.exercises === 1 ? '' : 's'} · ${sum.workingSets} set${sum.workingSets === 1 ? '' : 's'}</div>
       </div>
       ${clockHtml(w)}
       <button class="help-btn" data-act="help" aria-label="How it works">?</button>
       <button class="icon-btn" data-act="details" aria-label="Workout notes and details">⋯</button>
     </div>
-    ${past ? planLine(w) + readinessCard(w) : ''}
+    ${planLine(w, all)}
+    ${readinessCard(w)}
     ${painTags(w)}
     ${w.notes ? `<div class="card small" data-act="details">📝 ${esc(w.notes)}</div>` : ''}
     ${past && workoutMap(w) ? `<div class="card stack">${workoutMap(w)}</div>` : ''}
-    ${toolRow(w, cardio)}
-    ${cardio ? cardioCard(w) : ''}
-    ${blockOf(w, 'warmup') ? blockCard(w, 'warmup') : ''}
+    ${progressCard(w)}
+    ${cardioCard(w)}
+    ${blockCard(w, 'warmup')}
     ${list.length ? '' : `<div class="card empty stack"><div class="ico">👇</div><p><b>Add your first exercise</b></p><p class="muted small">Search by name or pick a muscle. Missing one? Create it in a few seconds.</p></div>`}
     ${list.map((e) => exerciseCard(w, list, e, e.exerciseId === current)).join('')}
     <button class="big add-ex" data-act="add">＋ Add exercise</button>
@@ -231,7 +231,6 @@ function renderOverview(root, w) {
       case 'help': openHelp(w.sets?.length ? 'log' : 'start'); break;
       case 'cardio-add': openCardio(w); break;
       case 'progress-map': openProgressMap(w); break;
-      case 'ready': openReadiness(w, persist); break;
       default:
     }
   };
@@ -269,17 +268,6 @@ function exerciseCard(w, list, e, isCurrent) {
   </div>`;
 }
 
-// The optional extras in one row. What has been added gets its own card below instead.
-function toolRow(w, hasCardio) {
-  const tools = [
-    !w.end && state.exMap.size && (w.exercises || []).length && '<button data-act="progress-map">💪 Muscles</button>',
-    !hasCardio && '<button data-act="cardio-add">🏃 Cardio</button>',
-    !blockOf(w, 'warmup') && `<button data-kind="warmup" data-act="${w.end ? 'block-edit' : 'block-start'}">🔥 Warm-up</button>`,
-    !w.end && state.settings.askReadiness !== false && `<button data-act="ready">${w.readiness ? '✓' : '😴'} Feel</button>`,
-  ].filter(Boolean);
-  return tools.length ? `<div class="tool-row">${tools.join('')}</div>` : '';
-}
-
 // Shown in past workouts for an exercise that was merged later.
 const mergedLine = (exId) => (countsAs(exId) === exId ? '' : `<div class="ex-sum">counts as ${esc(exName(countsAs(exId)))}</div>`);
 
@@ -292,7 +280,19 @@ const progressNow = (w) => workoutProgress(entries(w).map((e) => ({ exerciseId: 
 const regionsIn = (p, ...states) => REGION_IDS.filter((r) => states.includes(p[r].state)).sort((a, b) => (p[b].planned - p[b].done) - (p[a].planned - p[a].done));
 const setsLeft = (x) => fmtNum(x.planned - x.done);
 
-// What today's list trains, done and still to do. Exercises added to the plan count too.
+// Small body map while training: what today's list trains, done and still to do. Exercises added to the plan count too.
+function progressCard(w) {
+  if (w.end) return '';
+  const p = progressNow(w);
+  const left = regionsIn(p, 'left', 'part');
+  const done = regionsIn(p, 'done');
+  if (!left.length && !done.length) return '';
+  const names = (list, text) => `${list.slice(0, 5).map(text).join(', ')}${list.length > 5 ? ` and ${list.length - 5} more` : ''}`;
+  return `<button class="card today-map" data-act="progress-map" aria-label="Muscles of this workout">${progressMap(p, { cls: 'mini' })}
+    <span class="grow">${left.length ? `<b>Still to do</b><span class="small">${esc(names(left, (r) => `${regionLabel(r)} ${setsLeft(p[r])}`))}</span>` : '<b>✓ Every muscle of today is done</b>'}
+      ${done.length ? `<span class="small muted">Done: ${esc(names(done, regionLabel))}</span>` : ''}</span><span class="muted" aria-hidden="true">›</span></button>`;
+}
+
 function openProgressMap(w) {
   const p = progressNow(w);
   let sel = null;
@@ -425,15 +425,12 @@ function editBlock(w, kind) {
   };
 }
 
-// "A · Legs · cycle 3" for a past workout that belongs to a cycle.
-const planLine = (w) => (w.planId ? `<div class="plan-line small">🔁 <b>${esc(sessionLabel(planOf(w), w.sessionId))}</b> · cycle ${w.cycle}</div>` : '');
-
-// " · cycle 3 · ~35 min left" while training a session.
-function timeLeft(w, list) {
-  if (!w.planId || w.end) return '';
+// "A · Legs · cycle 3 · ~35 min left" for a workout that belongs to a cycle.
+function planLine(w, list) {
+  if (!w.planId) return '';
   const rows = list.map((e) => ({ exerciseId: e.exerciseId, target: draftFor(w, e.exerciseId).target, done: workingCount(w, e.exerciseId), ...(e.supersetGroup ? { supersetGroup: e.supersetGroup } : {}) }));
-  const left = estimateText(remainingMs(rows, timing(), state.exMap, Date.now() - toMs(w.start)));
-  return ` · cycle ${w.cycle}${left ? ` · ${left} left` : ''}`;
+  const left = w.end ? '' : estimateText(remainingMs(rows, timing(), state.exMap, Date.now() - toMs(w.start)));
+  return `<div class="plan-line small">🔁 <b>${esc(sessionLabel(planOf(w), w.sessionId))}</b> · cycle ${w.cycle}${left ? ` · ${left} left` : ''}</div>`;
 }
 
 function openExerciseMenu(w, exId) {

@@ -319,3 +319,7 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Card**: name, sets × reps, dots and an outlined "▶ Start / Continue" on the left, a large picture on the right, ⋯ in the corner. Tapping the card starts it; tapping the picture plays the movement. The current exercise has a blue outline, finished ones are faded.
 - **Above the list**: one row of small buttons (Muscles, Cardio, Warm-up, Feel) replaces the muscle card, the two dashed buttons and the readiness card. What has been added shows as its own card. The title is the session's name.
 - **Pictures** are bigger in the session preview and editor too.
+
+## v1.4.1: only the exercise cards are new (2026-12-31)
+
+- **Request**: everything above the exercises as before (title, readiness card, muscle card, cardio, warm-up). The row of small buttons from v1.4.0 is removed; the large exercise cards stay.

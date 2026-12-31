@@ -1,6 +1,6 @@
 // Draws the execution figures (js/logic/figures.js) as SVG and opens them in a sheet.
 // Every limb is one fixed shape that is only moved and turned, so its length can't change.
-import { FIGURES, LIMB, figureFor, heldBy, poseAt, pointsOf, repAt } from '../logic/figures.js';
+import { FIGURES, LIMB, figureFor, heldBy, poseAt, pointsOf, repAt, phaseAt } from '../logic/figures.js';
 import { REGION_IDS, muscleWeightsOf } from '../logic/muscles.js';
 import { stepForLevel } from '../logic/coverage.js';
 import { exerciseMap } from './bodymap.js';
@@ -9,38 +9,75 @@ import { esc, openSheet, closeSheet, $ } from './common.js';
 
 const r1 = (n) => Math.round(n * 100) / 100;
 
-// Outline of a limb from (0,0) to (length,0), with radius a at the start and b at the end.
-function limb(length, a, b) {
-  const s = (a - b) / length;
-  const c = Math.sqrt(1 - s * s);
-  return `M${r1(a * s)} ${r1(a * c)}A${a} ${a} 0 1 1 ${r1(a * s)} ${r1(-a * c)}L${r1(length + b * s)} ${r1(-b * c)}A${b} ${b} 0 0 1 ${r1(length + b * s)} ${r1(b * c)}Z`;
-}
-// A muscle: a slim oval along the limb from x1 to x2, `y` to the side (side view: + is the back), h = half thickness.
-const oval = (x1, x2, y, h) => `M${x1} ${y}C${r1(mix(x1, x2, 0.2))} ${y + h * 1.33} ${r1(mix(x1, x2, 0.8))} ${y + h * 1.33} ${x2} ${y}C${r1(mix(x1, x2, 0.8))} ${y - h * 1.33} ${r1(mix(x1, x2, 0.2))} ${y - h * 1.33} ${x1} ${y}Z`;
-const mix = (a, b, t) => a + (b - a) * t;
-
+// Every part is drawn along the x axis, from its joint (0,0) to the next one. In the side view +y is the back of the
+// torso and the front of arms and legs (the figure faces +x). Muscles are drawn generously and clipped to the outline.
 const T = LIMB.torso;
-// Shapes along the x axis of each limb, and the muscles visible on it (coloured like the body map).
 const SHAPES = {
   side: {
-    torso: { d: `M-6 -4C-7 4 -5 10 3 10C10 9.5 14 7 20 7.5C28 8.5 34 11 42 8.5C50 5 50 -4 45 -6.5C40 -10 34 -10.5 28 -9.5C20 -8 10 -8 2 -8C-3 -8 -6 -7 -6 -4Z`,
-      muscles: { chest: oval(26, 43, -6, 3.6), abs: oval(5, 25, -5.4, 2.2), obliques: oval(6, 22, 0, 2.2), lats: oval(14, 38, 4.6, 3.4), mid_back: oval(27, 41, 7, 2), lower_back: oval(6, 20, 5, 2), upper_traps: oval(39, 49, 5.5, 2) } },
-    head: { d: `M4 5L4 -4.5L12 -5C9 -9 12 -11.5 17 -11L19 -13L21 -11C29 -10.5 32 -5 31.500 1C31 8 26 11 20 10.500C14 10 11 7 10 5Z`, muscles: {} },
-    thigh: { d: limb(LIMB.thigh, 9, 6), muscles: { quads: oval(5, 34, 4, 3), hamstrings: oval(7, 34, -4, 2.8), glutes: oval(-7, 8, -4.500, 3.6) } },
-    shin: { d: limb(LIMB.shin, 5.8, 3.6), muscles: { calves: oval(2, 20, -2.6, 2.6) } },
-    foot: { d: 'M-5.500 -5L15 -5C17.500 -5 17 -1.500 14 -1L4 3.500C1 4.500 -3 4 -4.500 1C-5.500 -1 -6 -3 -5.500 -5Z', muscles: {} },
-    upperArm: { d: limb(LIMB.upperArm, 6.2, 4.4), muscles: { front_delts: oval(-5, 8, 2.8, 2.4), side_delts: oval(-5, 9, 0, 2.2), rear_delts: oval(-5, 8, -2.8, 2.4), biceps: oval(8, 25, 2.2, 2.3), triceps: oval(6, 25, -2.4, 2.3) } },
-    forearm: { d: limb(LIMB.forearm, 4.4, 3.4), muscles: { forearms: oval(2, 18, 0, 2.4) } },
+    torso: { d: 'M-7 -2C-8 5 -4 10.5 3 10.5C9 10.5 11 6.8 18 6.8C26 7.2 32 11.6 40 10C47 8.6 51 5 52 1L52 -4C49 -6 46 -6.2 43 -7.6C39 -12.4 31 -13 26 -10C20 -7.6 12 -7.2 5 -8.4C-1 -9.4 -6 -7 -7 -2Z',
+      muscles: {
+        chest: 'M27 -16C34 -16 43 -13 45 -7C40 -4 33 -3 28 -5C25 -8 25 -12 27 -16Z',
+        abs: 'M3 -14L24.5 -14C24 -10 24 -6 25 -3.5C18 -3 10 -3 3 -4Z',
+        obliques: 'M5 -2.5C11 -2 19 -2 27 -3.5C25 0 20 2 14 2C10 2 7 0 5 -2.5Z',
+        lats: 'M14 3C22 0 33 -1 39 1C38 6 34 13 26 13C20 12 16 8 14 3Z',
+        mid_back: 'M30 7C36 3 42 3 47 4L47 13C41 14 34 12 30 7Z',
+        lower_back: 'M2 4C8 3 14 4 20 8L18 13L2 13Z',
+        upper_traps: 'M41 1C45 -1 50 -1 54 0L54 12L46 10C44 8 42 5 41 1Z',
+      } },
+    head: { d: 'M0 5L0 -3.5L9 -4.2C10 -6 9.5 -8 11.5 -9.6C13 -11 15 -10 16.5 -11C18 -11.5 19 -14 21 -13C22 -11 23 -10.8 25 -10.2C31 -9 33.5 -4 33 1.5C32.5 8 27 11.5 21 11C15 10.5 12 7.5 9 5Z', muscles: {},
+      extra: '<path class="hair" d="M25 -10.2C31 -9 34.5 -4 34 1.5C33.5 8.5 27 12.5 20 11.5C16 10.5 14 9 13.5 6C18 6.5 19 4 19.5 1.5C24 1 26 -4 25 -10.2Z"/><ellipse class="line" cx="19" cy="1" rx="2.6" ry="1.8"/>' },
+    thigh: { d: 'M-4 -8.5C4 -10.5 12 -8.8 22 -7C28 -6 33 -5 37 -5C41 -4 41 4 37 5C33 5.5 30 7.5 24 9C15 11 4 10.5 -3 8C-8 5 -9 -6 -4 -8.5Z',
+      muscles: {
+        quads: 'M3 1C12 -1 24 0 33 2.5C34 6 30 10 24 12L3 12Z',
+        hamstrings: 'M6 -2C16 -1 26 -1.5 35 -3L35 -12L6 -12Z',
+        glutes: 'M-10 -12L6 -12C9 -7 8 -2 3 0C-2 1 -7 -1 -10 -3Z',
+        adductors: 'M5 -0.8C14 -0.6 22 -0.4 30 0.4C22 1.4 12 0.6 5 -0.8Z',
+      } },
+    shin: { d: 'M0 -5.2C5 -8 12 -8.6 18 -6.4C25 -4.4 31 -3 37 -3C40 -2 40 2.5 37 3C28 3.4 18 4.4 8 5C3 5.8 -2 5 -3.5 2C-4.5 -1 -3 -4 0 -5.2Z',
+      muscles: { calves: 'M2 -1C8 -0.5 15 -1.5 23 -4L23 -11L2 -11Z' } },
+    foot: { d: 'M-5 -5L16 -5C19 -5 19 -1.6 16 -0.6L5 3C2 5 -3 4.6 -4.6 2C-6 0 -6.2 -3 -5 -5Z', muscles: {}, shoe: true,
+      extra: '<path class="sole" d="M-5.4 -5H17.4"/>' },
+    upperArm: { d: 'M-4 -5.6C0 -8 8 -6.6 13 -5.4C19 -5.6 23 -4.2 27 -3.8C30 -2.5 30 2.5 27 3.8C22 4.6 19 6 13 5.6C9 5.2 6 7.6 0 7.2C-6 6 -7 -3 -4 -5.6Z',
+      muscles: {
+        front_delts: 'M-8 9L9 9C11 5 8 2.6 4 2.4C0 2.2 -4 2.6 -8 3Z',
+        side_delts: 'M-8 3C-4 2.6 1 2.2 5 2.4C9 1.6 12 0 13 -0.8C9 -1.8 2 -2.4 -8 -2.6Z',
+        rear_delts: 'M-8 -2.6C-3 -2.4 3 -2 8 -1.8C10 -4 9 -7 7 -9L-8 -9Z',
+        biceps: 'M9 2.5C14 1 21 0.5 26 1L26 8L9 8Z',
+        triceps: 'M8 -1.5C14 -1 20 -0.6 26 -1.2L26 -8L8 -8Z',
+      } },
+    forearm: { d: 'M-1 -3.8C4 -5.6 9 -5 15 -3.6L26 -2.4C28 -1.8 28 1.8 26 2.4L14 3.8C9 5 4 5 -1 3.8C-4 2 -4 -2 -1 -3.8Z',
+      muscles: { forearms: 'M1 -6C8 -5 14 -2 20 0C14 2 8 5 1 6Z' }, extra: '<circle class="hand" cx="26.6" cy="0" r="3.7"/>' },
   },
   front: {
-    torso: { d: `M-7 -14C-8 -8 -8 8 -7 14C2 16 10 11.500 18 12C26 13 32 15 36 19C42 21 47 17 48 9L50 4L50 -4L48 -9C47 -17 42 -21 36 -19C32 -15 26 -13 18 -12C10 -11.500 2 -16 -7 -14Z`,
-      muscles: { chest: oval(28, 39, 7, 4) + oval(28, 39, -7, 4), abs: oval(4, 26, 0, 4), obliques: oval(6, 22, 9, 1.8) + oval(6, 22, -9, 1.8), upper_traps: oval(43, 49, 7, 1.8) + oval(43, 49, -7, 1.8) } },
-    head: { d: 'M3 4.500L3 -4.500L11 -4.500C13 -8 17 -9 21 -9C28 -9 32 -5 32 0C32 5 28 9 21 9C17 9 13 8 11 4.500Z', muscles: {} },
-    thigh: { d: limb(LIMB.thigh, 8.5, 6), muscles: { quads: oval(4, 33, 0, 4) } },
-    shin: { d: limb(LIMB.shin, 5.8, 3.6), muscles: { calves: oval(3, 19, 3, 1.8) } },
-    foot: { d: 'M-3.600 2C-3.600 5 3.600 5 3.600 2L8 -2.500C9.500 -5 8 -5 6 -5L-3 -5C-5.500 -5 -5 -3 -4.500 -1Z', muscles: {} },
-    upperArm: { d: limb(LIMB.upperArm, 6.4, 4.4), muscles: { side_delts: oval(-5, 11, 2.4, 2.8), front_delts: oval(-4, 9, -2.6, 2), biceps: oval(10, 25, -0.5, 2.4) } },
-    forearm: { d: limb(LIMB.forearm, 4.4, 3.4), muscles: { forearms: oval(2, 18, 0, 2.2) } },
+    torso: { d: 'M-9 0C-8 4 -3 10 3 11.5C8 12 10 10 17 10.5C26 12 32 16 38 18.5C43 20 47.5 17 48 11C49 7 52 5 53 3L53 -3C52 -5 49 -7 48 -11C47.5 -17 43 -20 38 -18.5C32 -16 26 -12 17 -10.5C10 -10 8 -12 3 -11.5C-3 -10 -8 -4 -9 0Z',
+      muscles: {
+        chest: 'M28 0.6C36 0.6 41 1 44 3C45 9 44 14 40 17C34 17 29 12 28 7ZM28 -0.6C36 -0.6 41 -1 44 -3C45 -9 44 -14 40 -17C34 -17 29 -12 28 -7Z',
+        abs: 'M3 0.5H26.5V6C18 7 10 6 3 4ZM3 -0.5H26.5V-6C18 -7 10 -6 3 -4Z',
+        obliques: 'M5 6C11 7 18 7.5 27 8L31 17L5 15ZM5 -6C11 -7 18 -7.5 27 -8L31 -17L5 -15Z',
+        lats: 'M28 11.5C32 12.5 36 15 40 18L28 20ZM28 -11.5C32 -12.5 36 -15 40 -18L28 -20Z',
+        upper_traps: 'M45 3C48 4 50 4 54 2L54 8L47 15C45 11 44 7 45 3ZM45 -3C48 -4 50 -4 54 -2L54 -8L47 -15C45 -11 44 -7 45 -3Z',
+      } },
+    head: { d: 'M0 4L0 -4L9 -4.4C11 -8 15 -10 21 -10C29 -10 33.5 -5.5 33.5 0C33.5 5.5 29 10 21 10C15 10 11 8 9 4.4Z', muscles: {},
+      extra: '<path class="hair" d="M24 -10C30 -9 34.5 -5.5 34.5 0C34.5 5.5 30 9 24 10C27 5 28 2 27.5 0C28 -2 27 -5 24 -10Z"/>' },
+    thigh: { d: 'M-3 -7.5C6 -9 14 -8 24 -6.5C30 -6 34 -5 37 -4.8C41 -3.5 41 3.5 37 4.8C30 6 22 8.6 13 9.6C5 10.5 -3 9 -5 4C-6 -1 -5.5 -6 -3 -7.5Z',
+      muscles: {
+        quads: 'M3 -1C12 -2.6 24 -2 33 -0.5C32 6 24 11 12 12L3 12Z',
+        adductors: 'M0 -2.4C8 -3.6 16 -3.4 23 -2L23 -11L0 -11Z',
+        abductors: 'M-6 6C0 6.6 8 8.2 14 12L-6 12Z',
+      } },
+    shin: { d: 'M0 -5C6 -7 13 -7.4 19 -5.4C26 -3.6 31 -3 37 -3C40 -2 40 2 37 3C31 3 26 3.6 19 5.4C13 7.4 6 7 0 5C-3 3 -3 -3 0 -5Z',
+      muscles: { calves: 'M3 1.5C10 2.5 16 2.5 23 1L23 9L3 9ZM3 -1.5C10 -2.5 16 -2.5 23 -1L23 -9L3 -9Z' } },
+    foot: { d: 'M-4 3C-4 6 4 6 4 3L8.5 -2C10.500 -5 8 -5.500 6 -5.5L-3 -5.5C-6 -5.500 -5.5 -3 -5 -1Z', muscles: {}, shoe: true,
+      extra: '<path class="sole" d="M-4.5 -5.5H8"/>' },
+    upperArm: { d: 'M-4 -5C1 -7 8 -5.6 14 -5C19 -5 23 -4 27 -3.6C30 -2.5 30 2.5 27 3.600C22 4.4 19 5.6 13 5.6C9 6 5 8.6 -1 7.6C-6 5.5 -7 -2.5 -4 -5Z',
+      muscles: {
+        side_delts: 'M-8 -0.6C0 0.4 8 1 13 0.6C11 6 6 10 -8 10Z',
+        front_delts: 'M-8 -0.6C0 0.4 6 0.8 11 0.4C8 -2 4 -7 -8 -8Z',
+        biceps: 'M11 -1C16 -2.4 22 -1.8 26 -0.6C22 3 16 3.4 11 2Z',
+        triceps: 'M10 3.2C16 4.2 22 3 27 1.6L27 8L10 8Z',
+      } },
+    forearm: { d: 'M-1 -3.8C4 -5.6 9 -5 15 -3.600L26 -2.400C28 -1.800 28 1.800 26 2.400L14 3.800C9 5 4 5 -1 3.800C-4 2 -4 -2 -1 -3.800Z',
+      muscles: { forearms: 'M1 -6C8 -5 14 -2 20 0C14 2 8 5 1 6Z' }, extra: '<circle class="hand" cx="26.6" cy="0" r="3.7"/>' },
   },
 };
 
@@ -56,17 +93,43 @@ const placeFar = ({ at, angle }, front) => (front
   : place({ at: [at[0] + FAR[0], at[1] + FAR[1]], angle }));
 
 const HELD = {
-  barbell: { near: [-1.5, -1], far: [FAR[0] * 1.7, FAR[1] * 1.7], r: 15, hub: 2.6 },
-  dumbbell: { near: [0, 0], far: FAR, r: 7, hub: 2.2 },
+  barbell: { near: [-1.5, -1], far: [FAR[0] * 1.7, FAR[1] * 1.7], html: '<circle class="plate" r="15"/><circle class="ring" r="11.5"/><circle class="iron" r="5"/><circle class="steel" r="2.4"/>' },
+  dumbbell: { near: [0, 0], far: FAR, html: '<path class="plate" d="M7.5 0L3.75 6.5H-3.75L-7.5 0L-3.75 -6.5H3.75Z"/><circle class="ring" r="4.2"/><circle class="steel" r="2"/>' },
 };
 
+const upholstery = (x, y, w) => `<rect class="pad" x="${x}" y="${y - 7}" width="${w}" height="7" rx="3.5"/><path class="shine" d="M${x + 4} ${y - 1.8}H${x + w - 4}"/>`;
+const foot = (x) => `<path class="frame" d="M${x - 6} 1.5H${x + 6}"/>`;
+
 function propHtml(p) {
-  if (p.type === 'bench') return `<g class="prop"><path d="M${p.x + 10} ${p.y - 6}V2M${p.x + p.w - 14} ${p.y - 6}V2"/><rect class="pad" x="${p.x}" y="${p.y - 7}" width="${p.w}" height="7" rx="3"/></g>`;
-  if (p.type === 'seat') return `<g class="prop"><path d="M${p.x + p.w / 2} ${p.y - 6}V2"/><rect class="pad" x="${p.x}" y="${p.y - 7}" width="${p.w}" height="7" rx="3"/></g>`;
-  if (p.type === 'kneepad') return `<circle class="pad" cx="${p.x}" cy="${p.y}" r="5.500"/>`;
-  if (p.type === 'cable') return `<g class="prop"><path d="M${p.post} 2V${p.y + 5}H${p.x}"/><path d="M${p.post} 56H27"/></g>`;
+  if (p.type === 'bench') {
+    const [a, b] = [p.x + 11, p.x + p.w - 14];
+    return `<path class="frame" d="M${a} ${p.y - 6}V2M${b} ${p.y - 6}V2M${a} 12H${b}"/>${foot(a)}${foot(b)}${upholstery(p.x, p.y, p.w)}`;
+  }
+  if (p.type === 'seat') return `<path class="frame" d="M${p.x + p.w / 2} ${p.y - 6}V2"/>${foot(p.x + p.w / 2)}${upholstery(p.x, p.y, p.w)}`;
+  if (p.type === 'kneepad') return `<circle class="pad" cx="${p.x}" cy="${p.y}" r="6"/><circle class="steel" cx="${p.x}" cy="${p.y}" r="1.8"/>`;
+  if (p.type === 'cable') {
+    const plates = (from, n) => Array.from({ length: n }, (_, i) => `<rect class="plate" x="${p.post - 9}" y="${from + i * 6}" width="18" height="5" rx="1.2"/>`).join('');
+    // The top plates move with the handle, the rest stays.
+    return `<path class="frame" d="M${p.post} 2V${p.y + 5}H${p.x}M${p.post} 56H27"/>${foot(p.post)}${plates(3, 3)}<g data-stack>${plates(21, 3)}</g>`;
+  }
   return '';
 }
+
+// The way the hands go, with an arrow head where the lifting ends.
+function trace(figure) {
+  const points = Array.from({ length: 21 }, (_, i) => pointsOf(poseAt(figure, i / 20), figure.view).points.hand);
+  if (figure.lowersFirst) points.reverse();
+  const [tip, before] = [points[20], points[18]];
+  if (Math.hypot(tip[0] - points[0][0], tip[1] - points[0][1]) < 8) return '';
+  const angle = (Math.atan2(tip[1] - before[1], tip[0] - before[0]) * 180) / Math.PI;
+  const line = (list, flip) => `<path class="trace" d="M${list.map((q) => `${r1(flip * q[0])} ${r1(q[1])}`).join('L')}"/>`;
+  const one = (flip) => `${line(points, flip)}<path class="arrow" transform="translate(${r1(flip * tip[0])} ${r1(tip[1])}) rotate(${r1(flip < 0 ? 180 - angle : angle)})" d="M3 0L-4 4L-4 -4Z"/>`;
+  return figure.view === 'front' ? one(1) + one(-1) : one(1);
+}
+
+// Light from above on every part; the clip shapes keep the muscles inside the outline.
+const defs = (view) => `<defs><linearGradient id="fig-shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+  ${Object.entries(SHAPES[view]).map(([name, shape]) => `<clipPath id="fig-${view}-${name}"><path d="${shape.d}"/></clipPath>`).join('')}</defs>`;
 
 // The drawing without positions: moveTo() sets them.
 export function drawing(id, ex) {
@@ -77,23 +140,29 @@ export function drawing(id, ex) {
   // Limbs that belong together: first all outlines, then all fills, so the joints show no seams.
   const chain = (names, far) => {
     const g = (name, inner) => `<g data-limb="${far ? 'far-' : ''}${name}">${inner}</g>`;
-    const muscles = (name) => (far && !front ? '' : Object.entries(shapes[name].muscles).map(([region, d]) => `<path style="fill:var(--m-${region},none)" d="${d}"/>`).join(''));
-    return `<g class="chain${far && !front ? ' far' : ''}">${names.map((n) => g(n, `<path class="edge" d="${shapes[n].d}"/>`)).join('')}${
-      names.map((n) => g(n, `<path class="limb" d="${shapes[n].d}"/>`)).join('')}${names.map((n) => g(n, muscles(n))).join('')}</g>`;
+    const faded = far && !front;
+    const detail = (name) => {
+      const { d, muscles, extra = '' } = shapes[name];
+      const parts = faded ? '' : Object.entries(muscles).map(([region, m]) => `<path class="muscle" style="fill:var(--m-${region},var(--fig-muscle))" d="${m}"/>`).join('');
+      return `${parts ? `<g clip-path="url(#fig-${figure.view}-${name})">${parts}</g>` : ''}<path fill="url(#fig-shade)" d="${d}"/>${extra}`;
+    };
+    return `<g class="chain${faded ? ' far' : ''}">${names.map((n) => g(n, `<path class="edge" d="${shapes[n].d}"/>`)).join('')}${
+      names.map((n) => g(n, `<path class="${shapes[n].shoe ? 'shoe' : 'limb'}" d="${shapes[n].d}"/>`)).join('')}${names.map((n) => g(n, detail(n))).join('')}</g>`;
   };
-  const disc = (which, more = '') => (HELD[held] ? `<g data-held="${which}" class="held ${held}${more}"><circle r="${HELD[held].r}"/><circle class="hub" r="${HELD[held].hub}"/></g>` : '');
+  const disc = (which, more = '') => (HELD[held] ? `<g data-held="${which}" class="held ${held}${more}">${HELD[held].html}</g>` : '');
   const cable = figure.props.find((p) => p.type === 'cable');
   const [x, y, w, h] = figure.box;
-  return `<svg class="figure" data-figure="${id}" viewBox="${x} ${-(y + h)} ${w} ${h + 6}" aria-hidden="true"><g transform="scale(1 -1)">
+  return `<svg class="figure" data-figure="${id}" viewBox="${x} ${-(y + h)} ${w} ${h + 6}" aria-hidden="true">${defs(figure.view)}<g transform="scale(1 -1)">
+    <ellipse class="shadow" cx="${x + w / 2}" cy="0" rx="${w * 0.34}" ry="3"/>
     <path class="floor" d="M${x + 4} 0H${x + w - 4}"/>
     ${front ? '' : disc('far', ' far')}
     ${front ? '' : chain(ARM, true)}${chain(LEG, true)}
     ${figure.props.map(propHtml).join('')}
-    ${cable ? `<path class="cable" data-cable="${cable.x} ${cable.y}"/><circle class="pulley" cx="${cable.x}" cy="${cable.y}" r="5"/>` : ''}
+    ${cable ? `<path class="cable" data-cable="${cable.x} ${cable.y}"/><circle class="pulley" cx="${cable.x}" cy="${cable.y}" r="5"/><circle class="steel" cx="${cable.x}" cy="${cable.y}" r="1.6"/>` : ''}
     ${front ? chain(LEG) + chain(BODY) : chain(BODY) + chain(LEG)}
     ${held === 'bar' ? '<path class="handle" data-handle/>' : ''}
     ${front ? chain(ARM, true) : ''}${chain(ARM)}
-    ${disc('near')}${front ? disc('far') : ''}</g></svg>`;
+    ${disc('near')}${front ? disc('far') : ''}${trace(figure)}</g></svg>`;
 }
 
 // Moves the figure to t (0 = start pose, 1 = end pose).
@@ -117,14 +186,20 @@ export function moveTo(svg, t) {
     const mid = [hand[0] + FAR[0] / 2, hand[1] + FAR[1] / 2];
     cable.setAttribute('d', `M${cable.dataset.cable}L${r1(mid[0])} ${r1(mid[1])}`);
     svg.querySelector('[data-handle]').setAttribute('d', `M${r1(mid[0] - FAR[0] * 1.8)} ${r1(mid[1] - FAR[1] * 1.8)}L${r1(mid[0] + FAR[0] * 1.8)} ${r1(mid[1] + FAR[1] * 1.8)}`);
+    const [px, py] = cable.dataset.cable.split(' ').map(Number);
+    const rest = pointsOf(poseAt(figure, 0), figure.view).points.hand;
+    const pulled = Math.hypot(mid[0] - px, mid[1] - py) - Math.hypot(rest[0] + FAR[0] / 2 - px, rest[1] + FAR[1] / 2 - py);
+    svg.querySelector('[data-stack]')?.setAttribute('transform', `translate(0 ${r1(Math.max(0, pulled * 0.6))})`);
   }
 }
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const PHASES = { lift: 'Lift', lower: 'Lower slowly', hold: 'Hold' };
+
 // Runs until the drawing leaves the page (sheet closed or replaced). The browser gives no frames in the background,
 // so nothing runs there; the cap on dt makes it go on where it was.
-function play(svg, isPlaying) {
+function play(svg, isPlaying, caption) {
   const figure = FIGURES[svg.dataset.figure];
   let ms = 0;
   let last = null;
@@ -134,6 +209,8 @@ function play(svg, isPlaying) {
     ms += Math.min(100, now - (last ?? now));
     last = now;
     moveTo(svg, repAt(figure, ms));
+    const text = PHASES[phaseAt(figure, ms)];
+    if (caption && caption.textContent !== text) caption.textContent = text;
     next = requestAnimationFrame(frame);
   };
   return () => { cancelAnimationFrame(next); last = null; next = requestAnimationFrame(frame); };
@@ -160,14 +237,14 @@ export function openFigure(ex) {
     <div class="stack">
       <div class="figures${still ? ' two' : ''}" role="img" aria-label="Figure: ${esc(label)}" style="${muscleColors(ex)}">
         ${still ? `<div>${drawing(id, ex)}<span>Start</span></div><div>${drawing(id, ex)}<span>End</span></div>` : drawing(id, ex)}</div>
-      ${still ? '' : '<button class="block" data-x="play">⏸ Pause</button>'}
+      ${still ? '' : '<div class="row"><b class="grow fig-phase" aria-hidden="true"></b><button data-x="play">⏸ Pause</button></div>'}
       <ul class="tips">${tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
       <div class="fig-muscles">${exerciseMap(weights, { cls: 'mini' })}<div>${muscleTags(weights)}</div></div>
     </div>`);
   const drawings = sheet.querySelectorAll('.figure');
   drawings.forEach((svg, i) => moveTo(svg, i));
   let playing = !still;
-  const resume = still ? null : play(drawings[0], () => playing);
+  const resume = still ? null : play(drawings[0], () => playing, $('.fig-phase', sheet));
   resume?.();
   const toggle = () => {
     playing = !playing;

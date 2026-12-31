@@ -170,6 +170,14 @@ export function repAt(figure, ms) {
   return 1 - ease((at - 2 * TEMPO.hold - there) / back);
 }
 
+// What is happening after `ms`: 'lift', 'lower' or 'hold'.
+export function phaseAt(figure, ms) {
+  const there = figure.lowersFirst ? TEMPO.lower : TEMPO.lift;
+  const at = ((ms % REP_MS) + REP_MS) % REP_MS;
+  if (at < TEMPO.hold || (at >= TEMPO.hold + there && at < 2 * TEMPO.hold + there)) return 'hold';
+  return (at < TEMPO.hold + there) === !!figure.lowersFirst ? 'lower' : 'lift';
+}
+
 // ---------- Which figure belongs to an exercise ----------
 
 const LIBRARY = {

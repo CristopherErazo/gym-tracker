@@ -306,3 +306,9 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Style**: body contours, separated muscles (worked ones in the body map colours), light shading, solid equipment, a dotted path with an arrow where the lifting ends, and "Lift / Lower slowly / Hold" under the picture.
 - **35 figures**. Arms or thighs coming towards the viewer are drawn shorter; flies and seated hip work use the front view, the rear delt machine a back view.
 - **Data**: nothing new. Figures still come from the exercise's name and equipment, or the choice in Edit exercise.
+
+## v1.3.1: pictures in the session lists (2026-12-31)
+
+- **Request**: the picture of each exercise next to it in the lists of what to do in a session.
+- **Layout** (user's choice): name, sets × reps under it, picture on the right.
+- **Where**: the workout's exercise list, the session preview on Today, and editing a session. A still of the figure halfway through a rep; tapping it plays it. Without a figure: the muscle map; cardio: 🏃.

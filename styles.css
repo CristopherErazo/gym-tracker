@@ -534,3 +534,11 @@ button.cyc { flex-direction: column; justify-content: flex-start; gap: .25rem; m
 .mgr-count { min-height: 2.8rem; }
 .mgr-group { margin: 0; padding: 1rem 0 .3rem; color: var(--accent); }
 .mgr-group:first-child { padding-top: 0; }
+
+/* Exercise pictures in session lists */
+.thumb { flex: none; width: 4.4rem; height: 4.4rem; min-height: 0; padding: .15rem; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: .7rem; background: transparent; font-size: 1.6rem; }
+.thumb .figure, .thumb .bodymap { width: 100%; height: 100%; }
+.thumb .trace, .thumb .arrow { display: none; }
+.plan-row.pic { align-items: center; gap: .6rem; }
+.ex-plan { display: block; margin-top: .15rem; font-variant-numeric: tabular-nums; }
+.card.ex .thumb { width: 3.7rem; height: 3.7rem; }

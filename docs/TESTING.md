@@ -193,3 +193,7 @@ Before testing a release that changes the data format: **export a backup first**
 ## Execution figures (v1.3.0)
 - [ ] Open ▶ on the exercises you do most: the movement is right and nothing jumps, in light and dark mode.
 - [ ] ✎ Edit exercise → Figure lists all of them; choosing one works.
+
+## Pictures in session lists (v1.3.1)
+- [ ] Workout list, Today → tap a session letter, and editing a session show a picture per exercise; tapping one plays it.
+- [ ] Dragging to reorder still works; long names still fit on the phone.

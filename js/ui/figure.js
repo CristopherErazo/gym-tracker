@@ -1,5 +1,6 @@
 // Draws the execution figures (js/logic/figures.js) as SVG and opens them in a sheet.
 // Every limb is one fixed shape that is only moved and turned, so its length can't change.
+import { isCardio } from '../logic/cardio.js';
 import { FIGURES, LIMB, figureFor, heldBy, poseAt, pointsOf, repAt, phaseAt } from '../logic/figures.js';
 import { REGION_IDS, muscleWeightsOf } from '../logic/muscles.js';
 import { stepForLevel } from '../logic/coverage.js';
@@ -269,6 +270,18 @@ function play(svg, isPlaying, caption) {
   };
   return () => { cancelAnimationFrame(next); last = null; next = requestAnimationFrame(frame); };
 }
+
+// A small still picture for lists: the figure halfway through a rep, else the muscle map. Tapping a figure plays it.
+// Call paintThumbs() once the HTML is on the page.
+export function thumb(ex) {
+  if (!ex) return '';
+  if (isCardio(ex)) return '<span class="thumb" aria-hidden="true">🏃</span>';
+  const id = figureFor(ex);
+  if (!id) return `<span class="thumb">${exerciseMap(muscleWeightsOf(ex))}</span>`;
+  return `<button class="thumb" data-thumb="${esc(ex.id)}" style="${muscleColors(ex)}" aria-label="How to do ${esc(ex.name)}">${drawing(id, ex)}</button>`;
+}
+
+export const paintThumbs = (root) => root.querySelectorAll('.thumb .figure').forEach((svg) => moveTo(svg, 0.5));
 
 // ▶ for an exercise that has a figure, else nothing.
 export const figureButton = (ex, cls = '') => (figureFor(ex) ? `<button class="fig-btn ${cls}" data-act="figure">▶ How to do it</button>` : '');

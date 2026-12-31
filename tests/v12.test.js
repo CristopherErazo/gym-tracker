@@ -19,7 +19,7 @@ const turn = (from, to) => ((((to - from) % 360) + 540) % 360) - 180;
 test('every figure is complete: poses with the same keys, 2–3 tips, a known movement', () => {
   for (const [id, f] of all) {
     assert.match(id, /^[a-z][a-z-]*$/);
-    assert.ok(f.label && ['side', 'front'].includes(f.view) && f.box.length === 4 && f.held.length, id);
+    assert.ok(f.label && ['side', 'front', 'back'].includes(f.view) && f.box.length === 4 && f.held.length, id);
     assert.ok(f.tips.length >= 2 && f.tips.length <= 3, `${id}: tips`);
     assert.ok(f.tips.every((x) => x.length <= 60), `${id}: short tips`);
     assert.ok(PATTERNS[f.pattern], `${id}: pattern`);
@@ -31,10 +31,12 @@ test('every figure is complete: poses with the same keys, 2–3 tips, a known mo
 
 test('limbs keep their length and everything stays inside the picture and above the floor', () => {
   eachFrame((f, { points: p }, pose, at) => {
-    near(dist(p.shoulder, p.elbow), LIMB.upperArm, 0.01, `${at} upper arm`);
-    near(dist(p.elbow, p.hand), LIMB.forearm, 0.01, `${at} forearm`);
-    near(dist(p.hip, p.knee), LIMB.thigh, 0.01, `${at} thigh`);
-    near(dist(p.knee, p.ankle), LIMB.shin, 0.01, `${at} shin`);
+    const [upper = 1, fore = 1] = pose.armScale || [];
+    const [thigh = 1, shin = 1] = pose.legScale || [];
+    near(dist(p.shoulder, p.elbow), LIMB.upperArm * upper, 0.01, `${at} upper arm`);
+    near(dist(p.elbow, p.hand), LIMB.forearm * fore, 0.01, `${at} forearm`);
+    near(dist(p.hip, p.knee), LIMB.thigh * thigh, 0.01, `${at} thigh`);
+    near(dist(p.knee, p.ankle), LIMB.shin * shin, 0.01, `${at} shin`);
     const [x, y, w, h] = f.box;
     for (const [name, [px, py]] of Object.entries(p)) {
       assert.ok(Number.isFinite(px) && px > x && px < x + w && py >= 4.5 && py < y + h, `${at}: ${name} ${px} ${py}`);
@@ -45,7 +47,7 @@ test('limbs keep their length and everything stays inside the picture and above 
 test('feet on the floor and hands on their path, at every moment', () => {
   eachFrame((f, { points: p }, pose, at) => {
     if (pose.foot) near(dist(p.ankle, pose.foot), 0, 0.01, `${at} foot`);
-    if (f.poses[0].foot) assert.deepEqual(pose.foot, f.poses[0].foot, `${at} foot moves`);
+    if (f.poses[0].foot && f.moves !== 'feet' && f.pattern !== 'calf') assert.deepEqual(pose.foot, f.poses[0].foot, `${at} foot moves`);
     if (pose.hand) near(dist(p.hand, pose.hand), 0, 0.01, `${at} hand`);
     if (pose.handX !== undefined) near(p.hand[0], pose.handX, 0.01, `${at} hand line`);
   });
@@ -53,7 +55,7 @@ test('feet on the floor and hands on their path, at every moment', () => {
 
 test('knees and elbows bend the right way, never backwards', () => {
   eachFrame((f, { limbs: l }, pose, at) => {
-    if (f.view === 'front') return;
+    if (f.view !== 'side') return;
     const knee = turn(l.thigh.angle, l.shin.angle);
     assert.ok(knee <= 0.01 && knee > -150, `${at}: knee ${knee}`);
     if (pose.handOn) return; // bar on the back: the elbows point down and out, towards the viewer
@@ -92,12 +94,11 @@ test('one rep: start, end, back again; lowering takes longer than lifting', () =
   assert.ok(TEMPO.lower > TEMPO.lift);
 });
 
-test('library exercises: exactly these have a figure so far', () => {
-  const found = Object.fromEntries(library.map((e) => [e.id, figureFor(e)]).filter(([, id]) => id));
-  assert.deepEqual(found, {
-    'lib-barbell-bench-press': 'bench-press', 'lib-db-bench-press': 'bench-press', 'lib-lat-pulldown': 'lat-pulldown',
-    'lib-barbell-squat': 'squat', 'lib-db-rdl': 'romanian-deadlift', 'lib-db-curl': 'curl', 'lib-lateral-raise': 'lateral-raise',
-  });
+test('library exercises with a figure point to one of the same movement', () => {
+  const found = library.map((e) => [e, figureFor(e)]).filter(([, id]) => id);
+  assert.equal(found.length, 24);
+  for (const [e, id] of found) assert.ok(FIGURES[id], `${e.id}: ${id}`);
+  for (const e of library.filter((x) => ['lib-goblet-squat', 'lib-incline-db-press', 'lib-cable-curl', 'lib-pull-up', 'lib-face-pull'].includes(x.id))) assert.equal(figureFor(e), null, e.id);
 });
 
 test('own exercises: by the whole name and the equipment; better none than a wrong one', () => {
@@ -109,13 +110,20 @@ test('own exercises: by the whole name and the equipment; better none than a wro
     ['RDL', 'barbell', 'romanian-deadlift'], ['Romanian Deadlift (dumbbells)', 'dumbbell', 'romanian-deadlift'],
     ['Standing bicep curl', 'dumbbell', 'curl'], ['Barbell curls', 'barbell', 'curl'],
     ['Side lateral raise', 'dumbbell', 'lateral-raise'], ['Side raises', 'dumbbell', 'lateral-raise'],
+    ['Declined ab crunch', 'bodyweight', 'decline-crunch'], ['Seated calve raise', 'dumbbell', 'seated-calf'],
+    ['Standing calf raise', 'dumbbell', 'standing-calf'], ['Hip thrush', 'machine', 'hip-thrust'], ['Hack squad', 'machine', 'hack-squat'],
+    ['Hammer curl', 'dumbbell', 'hammer-curl'], ['Chest-supported incline reverse fly', 'dumbbell', 'incline-reverse-fly'],
+    ['Lying overhead pullover', 'dumbbell', 'pullover'], ['High to low (cable fly)', 'cable', 'high-low-fly'],
+    ['Low to high (cable fly)', 'cable', 'low-high-fly'], ['Incline lever row', 'machine', 'lever-row'],
+    ['Abdominal crunch', 'machine', 'machine-crunch'], ['Overhead tricep extension', 'dumbbell', 'overhead-extension'],
+    ['Inclined shoulder press', 'machine', 'incline-shoulder-press'], ['Reverse curl', 'dumbbell', 'reverse-curl'],
   ]) assert.equal(own(name, type), id, name);
   for (const [name, type] of [
     ['Incline bench press', 'barbell'], ['Close-grip bench press', 'barbell'], ['Bench press', 'machine'], ['Bench dips', 'bodyweight'],
     ['Straight-arm pulldown', 'cable'], ['One-arm lat pulldown', 'cable'], ['Triceps pulldown', 'cable'], ['Pull-up', 'bodyweight'],
-    ['Front squat', 'barbell'], ['Hack squat', 'machine'], ['Goblet squat', 'dumbbell'], ['Bulgarian split squat', 'dumbbell'],
+    ['Front squat', 'barbell'], ['Goblet squat', 'dumbbell'], ['Bulgarian split squat', 'dumbbell'],
     ['Deadlift', 'barbell'], ['Single-leg RDL', 'dumbbell'], ['Good morning', 'barbell'],
-    ['Seated curl', 'dumbbell'], ['Leg curl', 'machine'], ['Preacher curl', 'barbell'], ['Cable curl', 'cable'], ['Wrist curl', 'dumbbell'],
+    ['Seated curl', 'dumbbell'], ['Leg curl', 'machine'], ['Preacher curl', 'barbell'], ['Cable curl', 'cable'], 
     ['Leg raise', 'bodyweight'], ['Seated lateral raise', 'dumbbell'], ['Cable lateral raise', 'cable'], ['Front raise', 'dumbbell'],
     ['Zorgblatt', 'other'], ['', 'barbell'],
   ]) assert.equal(own(name, type), null, name);

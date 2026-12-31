@@ -1,6 +1,6 @@
 # Road to v1.0: plan and handoff
 
-Status 2026-12-29: **notes from the test week built in v1.1.0 (`NOTES-HANDOFF.md`).** Steps 1 (v0.6.0), 2 (v0.7.0), 3 (v0.8.0), 4 (v0.9.0, v0.10.0) and 5 (v0.11.0) built. Step 6 (execution figures): first 6 in v0.12.0, the rest postponed by the user (`STEP6-HANDOFF.md`). Step 7 built: v1.0.0, being tested for a week. Next: the user's notes from that week (`FEEDBACK.md`), then automatic backup.
+Status 2026-12-29: **notes from the test week built in v1.1.0 (`NOTES-HANDOFF.md`).** Steps 1 (v0.6.0), 2 (v0.7.0), 3 (v0.8.0), 4 (v0.9.0, v0.10.0) and 5 (v0.11.0) built. Step 6 (execution figures) finished in v1.3.0. Step 7 built: v1.0.0, being tested for a week. Next: the user's notes from that week (`FEEDBACK.md`), then automatic backup.
 The user's personal routine analysis (with their data) is NOT in this public repo: they keep it as
 `gym-tracker-v1-review.md` and will attach it, plus their latest backup JSON, when continuing.
 
@@ -61,7 +61,7 @@ The user's personal routine analysis (with their data) is NOT in this public rep
    - ✅ **v0.9.0 (4a)** Goals, targets per muscle, suggestions with reasons, adjusting the rest of a cycle.
    - ✅ **v0.10.0 (4b)** Shorter or longer today, supersets.
 5. ✅ **v0.11.0** Progression: weight and reps filled in with a reason, own weight step, help when there is no progress.
-6. Execution figures (~30 exercises the user does first). First 6 in **v0.12.0**, the rest postponed by the user (2026-12-29).
+6. ✅ Execution figures: first 6 in v0.12.0, redrawn and extended to 35 in **v1.3.0**.
 7. ✅ **v1.0.0** Insights: charts (History → Progress, Body), readiness, pain notes, posture check.
 
 Later: automatic backup to the user's Google Drive (VISION.md, phase 4; needs a script in their own account), weekly summary, lighter-week suggestions,

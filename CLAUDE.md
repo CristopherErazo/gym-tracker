@@ -18,7 +18,7 @@ The user's in-app notes (developer mode) arrive as a Markdown export: handle the
 - Goals and suggestions: targets per muscle `js/logic/goals.js`, search and reasons `js/logic/optimizer.js` (all weights in `COST`), screens `js/ui/suggest.js`.
 - Supersets: `js/logic/supersets.js` (pairs share a `supersetGroup`). Shorter or longer today: `js/logic/styles.js`, `js/ui/session-style.js`.
 - Progression: weight and reps for today `js/logic/progress.js` (own step per exercise: `stepKg`), shown by `suggestionBox` in `js/ui/workout.js`.
-- Execution figures: poses, tips and which exercise gets which figure `js/logic/figures.js`, drawing and sheet `js/ui/figure.js`. `docs/figures.html` shows all of them at 5 moments.
+- Execution figures: poses, tips and which exercise gets which figure `js/logic/figures.js`, drawing and sheet `js/ui/figure.js`. `docs/figures.html` shows all of them at 5 moments. The pose format, including moving pads, shortened limbs and the front and back views, is at the top of `figures.js`; ids never change.
 - Charts and progress: numbers `js/logic/insights.js`, drawing `js/ui/charts.js`, screen `js/ui/insights.js` (History → Progress; weight and waist in `js/ui/body.js`).
 - Readiness, pain notes, posture check: record formats at the top of `js/logic/wellbeing.js`, cards and sheets `js/ui/wellbeing.js`.
 - Today: `js/ui/today.js` (To do card, muscle card), rows of the muscle list `js/logic/muscleview.js`.

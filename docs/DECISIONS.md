@@ -312,3 +312,10 @@ From the notes export of 2026-12-26 and the user's answers:
 - **Request**: the picture of each exercise next to it in the lists of what to do in a session.
 - **Layout** (user's choice): name, sets × reps under it, picture on the right.
 - **Where**: the workout's exercise list, the session preview on Today, and editing a session. A still of the figure halfway through a rep; tapping it plays it. Without a figure: the muscle map; cardio: 🏃.
+
+## v1.4.0: new Workout tab (2026-12-31)
+
+- **Answers**: from two mock-ups the user chose one exercise per row, with a start button that is more subtle than before.
+- **Card**: name, sets × reps, dots and an outlined "▶ Start / Continue" on the left, a large picture on the right, ⋯ in the corner. Tapping the card starts it; tapping the picture plays the movement. The current exercise has a blue outline, finished ones are faded.
+- **Above the list**: one row of small buttons (Muscles, Cardio, Warm-up, Feel) replaces the muscle card, the two dashed buttons and the readiness card. What has been added shows as its own card. The title is the session's name.
+- **Pictures** are bigger in the session preview and editor too.
